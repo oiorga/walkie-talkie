@@ -33,7 +33,8 @@ import walkie.util.getInetAddressByName
 import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
-import walkie.util.`try`
+import walkie.util.tryExecute
+import walkie.util.tryExecuteSuspend
 import java.net.InetAddress
 import java.net.Socket
 import java.util.Scanner
@@ -198,8 +199,7 @@ suspend fun WTIPComm.wifiServerCallback(client: Socket, input: Scanner) {
     var jSon = ""
     while (input.hasNextLine()) {
         val nextLine = input.nextLine()
-        /* val str = client.inetAddress.hostAddress?.toString() + " " + nextLine.toString() */
-        delay(1L)
+        delay(1L.milliseconds)
         jSon += nextLine.toString()
     }
     ipInQueue.enqueue(jSon)
@@ -211,11 +211,10 @@ fun WTIPComm.wifiServerProcessInput(jSon: String) {
 
     logd(TAGKClass, tag,"Received(0): $jSon ")
 
-    var exc  =  `try`(TAGKClass, tag, rethrowException = false) { decodedJSon = Json.decodeFromString<WTIPPacketComm>(jSon) }
+    var exc  =  tryExecute(TAGKClass, tag, rethrowException = false) { decodedJSon = Json.decodeFromString<WTIPPacketComm>(jSon) }
     if (null != exc) {
         logd (tag, "Exception while decoding input jSon")
         throw (exc)
-        return
     }
 
     logd(TAGKClass,tag,"Received(1): ${decodedJSon!!.ipCommType} -> ${decodedJSon!!.toJson()} ")
@@ -224,7 +223,7 @@ fun WTIPComm.wifiServerProcessInput(jSon: String) {
         WTIPCommPacketType.Data -> {
             var commPacket: CommPacket? = null
             logd(TAGKClass, tag,"Decoding input Json CommPacket")
-            exc = `try`(TAGKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJSon!!.jsonString) }
+            exc = tryExecute(TAGKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJSon!!.jsonString) }
             if (null != exc) {
                 logd (tag, "Exception while decoding encoded input jSon")
                 /* Hiding a bug/crash */
@@ -368,34 +367,29 @@ suspend fun WTIPComm.wifiClient(
     s.wifiClientS = true
 
     val ioQueue = inOutQueue ?: ipOutQueue
-
     var count = 0
+
     while (isActive) {
-        try {
-            /***************************/
-            logd(
-                TAGKClass,
-                tag,
-                "$count: main loop ipOutQueue before deQueue"
-            )
-            val triple = ioQueue.dequeue()
-            val ipAddress = triple.first
-            val serverPort = triple.second
-            val byteArray = triple.third
-            val logF: Boolean = true
+        var currentItem: Triple<InetAddress, Int, ByteArray>? = null
+        tryExecuteSuspend (
+            tryBlock = {
+                logd(
+                    TAGKClass,
+                    tag,
+                    "$count: main loop ipOutQueue before deQueue"
+                )
+                currentItem = ioQueue.dequeue()
+                val ipAddress = currentItem.first
+                val serverPort = currentItem.second
+                val byteArray = currentItem.third
+                val logF: Boolean = true
 
-            //wtTry(TAGKClass, tag) { logF = ((byteArray?.decodeToString()?.let { Json.decodeFromString<WTIPPacketComm>(it) })?.ipCommType == WTIPCommPacketType.ControlMesh) }
+                logd(
+                    TAGKClass,
+                    tag,
+                    "$count: main loop ipOutQueue after deQueue"
+                )
 
-            logd(
-                TAGKClass,
-                tag,
-                "$count: main loop ipOutQueue after deQueue"
-            )
-
-            if (null != ipAddress &&
-                null != serverPort &&
-                null != byteArray
-            ) {
                 logd(
                     TAGKClass,
                     tag,
@@ -421,24 +415,24 @@ suspend fun WTIPComm.wifiClient(
                         tag,
                         "$count: Creating Client Socket Failed to: $ipAddress:$serverPort ${byteArray.decodeToString()}"
                     )
-                    delay(1000L)
+                    delay(1000L.milliseconds)
                 }
                 count++
-            }
-            /***************************/
-        } catch (e: Exception) {
-            val triple = ioQueue.dequeue()
-            val ipAddress = triple.first
-            val serverPort = triple.second
-            val byteArray = triple.third
+            },
+            onException = { e ->
+                val ipAddress = currentItem?.first
+                val serverPort = currentItem?.second
+                val byteArray = currentItem?.third
 
-            logd(TAGKClass, tag,
-                "$count: Main loop: Got Exception when sending to: " +
-                        "$ipAddress:$serverPort ${byteArray?.decodeToString()}" +
-                        "\n" + exceptionToString(e)
-            )
-            throw (e)
-        }
+                logd(
+                    TAGKClass, tag,
+                    "$count: Main loop: Got Exception when sending to: " +
+                            "$ipAddress:$serverPort ${byteArray?.decodeToString()}" +
+                            "\n" + exceptionToString(e)
+                )
+                /* throw (e) */
+            }
+        )
     }
 }
 

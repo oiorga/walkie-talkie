@@ -11,9 +11,8 @@ import walkie.talkie.api.wtsystem.uidToId
 import walkie.talkie.api.wtsystem.uidToUnique
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
-import walkie.util.api.MeshApi
 import walkie.util.api.MeshKey
-import walkie.util.`try`
+import walkie.util.tryExecute
 import walkie.util.logd
 import walkie.util.logging
 import walkie.util.mesh.Mesh
@@ -74,7 +73,7 @@ class WTIPMesh(
         val tag = "encodeToString/${randomString(2U)}"
         var jSon: String? = null
 
-        `try`(TAGKClass, tag) {
+        tryExecute(TAGKClass, tag) {
             logd(TAGKClass, tag, "Encoding kToVTable to json")
             jSon = json.encodeToString(kToVTable)
         }
@@ -89,7 +88,7 @@ class WTIPMesh(
         val tag = "decodeFromString/${randomString(2U)}"
         var kToVTable: Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>? = null
 
-        val exc = `try`(TAGKClass, tag, rethrowException = false) {
+        val exc = tryExecute(TAGKClass, tag, rethrowException = false) {
             logd(TAGKClass, tag, "Decoding input jSon to kToVTable")
             kToVTable = json.decodeFromString<Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>>(input)
         }

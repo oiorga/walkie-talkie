@@ -68,6 +68,8 @@ import walkie.util.api.LoggingApi
 import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
+import walkie.util.tryExecute
+import walkie.util.tryExecuteSuspend
 import kotlin.getValue
 import kotlin.system.exitProcess
 
@@ -352,12 +354,17 @@ internal fun WTActivity.wifiBindReceiver() {
 
     logd(tag, "Entry")
 
-    wtHub.wtBcastReceiver.also { bcastReceiver ->
-        try {
-            unregisterReceiver(bcastReceiver)
-        } catch (e: IllegalArgumentException) {
-            logd(tag, "Broadcast receiver not registered: ${e.toString()}")
-        }
+    wtHub.wtBcastReceiver.let { bCastReceiver ->
+        tryExecute (
+            rethrowException = false,
+            crashOnException = false,
+            tryBlock = {
+                unregisterReceiver(bCastReceiver)
+            },
+            onException = { e ->
+                logd(tag, "Broadcast receiver not registered: ${e.toString()}")
+            }
+        )
 
         ContextCompat.registerReceiver(
             this,
