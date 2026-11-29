@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.compose.compiler)
     id ("kotlinx-serialization")
 }
@@ -64,10 +63,6 @@ android {
         }
     }
     buildToolsVersion = "36.0.0"
-}
-
-kotlin {
-    jvmToolchain(17)
 }
 
 dependencies {

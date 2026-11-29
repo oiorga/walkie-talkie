@@ -3,7 +3,6 @@ import walkie.talkie.git.*
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.compose.compiler)
     kotlin("plugin.serialization")
 }
@@ -160,10 +159,6 @@ android {
     */
 
     buildToolsVersion = "36.0.0"
-}
-
-kotlin {
-    jvmToolchain(17)
 }
 
 dependencies {
