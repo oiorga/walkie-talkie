@@ -1,4 +1,3 @@
-//import org.jetbrains.kotlin.incremental.BuildInfo
 import java.time.Instant.now
 import walkie.talkie.git.*
 
@@ -46,7 +45,9 @@ android {
     val baseName = "Walkie Talkie"
 
     namespace = "walkie.talkie"
-    compileSdk = 36
+
+    compileSdk = 37
+    compileSdkMinor = 2
 
     buildFeatures {
         buildConfig = true
