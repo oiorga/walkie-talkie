@@ -148,9 +148,19 @@ android {
 
     sourceSets {
         getByName("main") {
+            kotlin.directories.add(
+                layout.buildDirectory.dir("generated/source/buildInfo/walkie/talkie").get().asFile.toString()
+            )
+        }
+    }
+
+    /*
+    sourceSets {
+        getByName("main") {
             java.srcDir(layout.buildDirectory.dir("generated/source/buildInfo/walkie/talkie").get())
         }
     }
+    */
 
     buildToolsVersion = "36.0.0"
 }
