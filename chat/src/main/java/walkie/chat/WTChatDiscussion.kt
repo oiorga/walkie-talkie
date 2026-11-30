@@ -1,79 +1,112 @@
 package walkie.chat
 
-import android.util.Log
 import walkie.util.GenericListAbs
 import walkie.talkie.api.wtchat.ChatGroupIdInt
 import walkie.talkie.api.wtchat.ChatMessageAbs
 import walkie.talkie.api.wtchat.DiscussionAbs
 import walkie.talkie.api.wtchat.DiscussionMapAbs
+import walkie.talkie.api.wtchat.ReceiverInt
+import walkie.talkie.api.wtchat.SenderInt
+import walkie.util.Logging
+import walkie.util.api.LoggingApi
+import walkie.util.logd
+import walkie.util.randomString
 
-data class ChatDiscussion(
+class ChatDiscussion(
     override val discussionId: ChatGroupIdInt,
     private val discussionMessageList: DiscussionItemList = DiscussionItemList(),
-) : DiscussionAbs(discussionId, discussionMessageList) {
-    private val tag = "ChatDiscussion"
+) : DiscussionAbs(discussionId, discussionMessageList),
+    LoggingApi by Logging {
 
-    private val _timeStampCreation: Long =
-        java.time.Instant.now().toEpochMilli()
+    companion object {
+        const val TAG = "ChatDiscussion"
+        val TAGKClass = ChatDiscussion::class
+    }
+
+    private val _timeStampCreation = System.currentTimeMillis()
     private var _timeStampLastUpdated = _timeStampCreation
-
     override val timeStampCreation: Long
         get() = _timeStampCreation
-
     override val timeStampLastUpdated: Long
         get() = _timeStampLastUpdated
 
     init {
-        Log.d(tag, "$tag:init")
+        logd(TAG, "init: ${discussionId.groupId}")
+    }
 
+    private fun appendOrCreateGroup(chatMessage: ChatMessageAbs) {
+        val lastMessage = discussionMessageList.lastOrNull()
+
+        if (lastMessage != null &&
+            lastMessage.sender.node.uid() == chatMessage.sender.node.uid()
+        ) {
+            lastMessage.add(chatMessage.last())
+        } else {
+            discussionMessageList.add(chatMessage)
+        }
+    }
+
+    private fun addDummyMessage(chatMessage: ChatMessageAbs) {
+        discussionMessageList.add(
+            ChatMessage(
+                chatMessage.receiver,
+                chatMessage.sender,
+                chatMessage.groupId
+            )
+        )
+    }
+
+    private fun removeDummyMessage() {
+        if (discussionMessageList.isNotEmpty()) {
+            discussionMessageList.removeLast()
+        }
     }
 
     override fun addChatMessage(chatMessage: ChatMessageAbs) {
-        Log.d(tag, "$tag:add 0")
+        val tag = "addChatMessage/${discussionId.groupId}"
 
-        if (discussionMessageList.isNotEmpty()) discussionMessageList.removeLast()
+        logd(tag, "Entry")
 
-        if (discussionMessageList.isNotEmpty() && (discussionMessageList.last().sender.node.uid() == chatMessage.sender.node.uid())) {
-            Log.d(tag, "$tag:add 1 0")
-            discussionMessageList.last().add(chatMessage.last())
-        } else {
-            discussionMessageList.add(chatMessage)
-            Log.d(tag, "$tag:add 1 1")
-        }
+        removeDummyMessage()
 
-        /* Dummy. Why? */
-        discussionMessageList.add(ChatMessage(
-            chatMessage.receiver,
-            chatMessage.sender,
-            chatMessage.groupId))
+        appendOrCreateGroup(chatMessage)
+
+        addDummyMessage(chatMessage)
 
         _timeStampLastUpdated =
-            java.time.Instant.now().toEpochMilli()
+            System.currentTimeMillis()
 
         read = false
-
-        Log.d(tag, "$tag:add 1")
     }
 }
 
-data class DiscussionItemList(
-    private val itemList: MutableList<ChatMessageAbs> = mutableListOf()
-) : GenericListAbs<ChatMessageAbs>(itemList) {
-    private val tag = "DiscussionItemList"
+class DiscussionItemList(
+    itemList: MutableList<ChatMessageAbs> = mutableListOf()
+) : GenericListAbs<ChatMessageAbs>(itemList),
+    LoggingApi by Logging {
+
+    companion object {
+        const val TAG = "DiscussionItemList"
+        val TAGKClass = DiscussionItemList::class
+    }
 
     init {
         if (itemList.isEmpty()) {
-            Log.d(tag, "ChatMessageItemList called empty on init")
+            logd(TAG, "ChatMessageItemList called empty on init")
         }
     }
 }
 
-data class ChatDiscussionMap(
-    private val discussionMessageMap: MutableMap<ChatGroupIdInt, DiscussionAbs> = mutableMapOf<ChatGroupIdInt, DiscussionAbs>()
-) : DiscussionMapAbs(discussionMessageMap) {
-    private val tag = "ChatDiscussionMap"
+class ChatDiscussionMap(
+    discussionMessageMap: MutableMap<ChatGroupIdInt, DiscussionAbs> = mutableMapOf<ChatGroupIdInt, DiscussionAbs>()
+) : DiscussionMapAbs(discussionMessageMap),
+    LoggingApi by Logging {
+    companion object {
+        const val TAG = "ChatDiscussionMap"
+        val TAGKClass = ChatDiscussionMap::class
+    }
 
     init {
-        Log.d(tag, "$tag:init")
+        logd(TAG, "Init")
     }
 }

@@ -1,7 +1,6 @@
 package walkie.chat
 
 import android.util.Log
-import walkie.talkie.api.wtchat.AuthorInt
 import walkie.talkie.api.wtchat.ChatGroupIdInt
 import walkie.talkie.api.wtchat.ChatGroupListAbs
 import walkie.talkie.api.wtchat.ChatGroupMapAbs
@@ -12,10 +11,10 @@ import walkie.talkie.api.wtsystem.NodeIdInt
 import walkie.util.logd
 import walkie.util.logging
 
-data class ChatGroupMap(
+class ChatGroupMap(
     private val groupMap: MutableMap<ChatGroupIdInt, ChatGroupListAbs> = mutableMapOf()
 ) : ChatGroupMapAbs(groupMap) {
-    private val tag = "ChatMessageItemList"
+    private val tag = "ChatGroupMap"
 
     init {
         if (groupMap.isEmpty()) {
@@ -23,26 +22,17 @@ data class ChatGroupMap(
         }
     }
 
-    private fun createGroup (chatGroupId: ChatGroupIdInt) : ChatGroupListAbs? {
-        val chatGroupL: ChatGroupListAbs?
-
-        if (null == groupMap[chatGroupId]) {
-            chatGroupL = ChatGroupList(chatGroupId)
-            groupMap[chatGroupId] = chatGroupL
-        } else {
-            chatGroupL = groupMap[chatGroupId]
+    private fun createGroup (chatGroupId: ChatGroupIdInt) : ChatGroupListAbs {
+        return groupMap.getOrPut(chatGroupId) {
+            ChatGroupList(chatGroupId)
         }
-
-        return chatGroupL
     }
 
     fun addNode (chatGroupId: ChatGroupId, nodeId: NodeIdInt) {
         val chatGroupL = createGroup(chatGroupId)
 
-        if (chatGroupL != null) {
-            if (nodeId !in chatGroupL) {
-                chatGroupL.add(nodeId)
-            }
+        if (nodeId !in chatGroupL) {
+            chatGroupL.add(nodeId)
         }
     }
 
@@ -52,12 +42,11 @@ data class ChatGroupMap(
     }
 
     fun groupExists(chatGroupId: ChatGroupIdInt) : Boolean {
-        val exist = groupMap[chatGroupId] != null
-        return exist
+        return groupMap.containsKey(chatGroupId)
     }
 }
 
-data class ChatGroupList(
+class ChatGroupList(
     override val groupId: ChatGroupIdInt,
     private var groupIdList: MutableList<NodeIdInt> = mutableListOf()
 ) : ChatGroupListAbs(groupId, groupIdList) {
@@ -76,12 +65,14 @@ data class ChatGroupId(
     override var groupName: String? = null,
     override val type: ChatGroupType
 ) : ChatGroupIdInt {
-    private val tag = "ChatDiscussionId"
+    private val tag = "ChatGroupId"
 
     init {
         Log.d(tag, "$tag: $groupId")
         if (debug && (null == groupName)) groupName = groupId
-        groupName!!
+        require(groupName != null) {
+            "ChatGroupId.groupName for $groupId must not be null"
+        }
     }
 }
 
@@ -96,9 +87,3 @@ data class Receiver (
 
 }
 
-data class Author (
-    override val firstName: String = "",
-    override val lastName: String = "",
-) : AuthorInt {
-    override val name = "$firstName.$lastName"
-}

@@ -16,25 +16,36 @@ import walkie.util.logging
 import walkie.util.randomString
 import walkie.util.timeNow
 
-data class ChatMessage(
+class ChatMessage(
     override val receiver: ReceiverInt,
     override val sender: SenderInt,
     override val groupId: ChatGroupIdInt,
     val chatMessageItemList: GenericListAbs<ChatMessageItemInt> = ChatMessageItemList()
     ) : ChatMessageAbs(receiver, sender, groupId, chatMessageItemList) {
-    private val tag = "ChatMessage"
     override val timeStampCreation: Long
+
+    companion object {
+        const val TAG = "ChatMessage"
+        val TAGKClass = ChatMessage::class
+    }
 
     init {
         if (chatMessageItemList.isEmpty()) {
-            Log.d(tag, "ChatMessage called empty on init")
+            logd(TAG, "ChatMessage called empty on init")
         }
         timeStampCreation = timeNow()
     }
 
     override fun toCommPacket(): CommPacketInt {
+        val payload = requireNotNull(getPayloadLast()) {
+            "$TAG. Cannot create CommPacket: ChatMessage has no payload"
+        }
+
+        val payloadValue = requireNotNull(payload.byteArrayValue) {
+            "$TAG. Cannot create CommPacket: payload has no byte array"
+        }
+
         val commPacket = CommPacket(
-            /* commType = WTCommType.Data, */
             receiverId = receiver.node.id(),
             receiverUnique = receiver.node.unique(),
             groupId = groupId.groupId,
@@ -42,30 +53,23 @@ data class ChatMessage(
             groupIdType = groupId.type,
             senderId = sender.node.id(),
             senderUnique = sender.node.unique(),
-            payloadType = getPayloadLast()?.type.toString(),
-            payloadTimeStampCreation = getPayloadLast()?.timeStampCreation!!,
-            payloadValue = getPayloadLast()?.valueString.toString().toByteArray()
+            payloadType = payload.type.toString(),
+            payloadTimeStampCreation = payload.timeStampCreation,
+            payloadValue = payloadValue
         )
         return commPacket
     }
 }
 
-data class ChatMessageItem(
+class ChatMessageItem(
     private var _byteArrayValue : ByteArray? = null,
     private var _type: String? = null,
     private var _timeStampCreation: Long = 0,
     private var _timeStampReceived: Long = 0
 ) : ChatMessageItemInt {
 
-    companion object {
-        val nonDefaultValueType = mapOf(
-            "Bubiko" to ("Bubiko"),
-        )
-    }
-
     init {
-        //_timeStampReceived =
-        timeStampCreation()
+        _timeStampReceived = timeStampCreation()
     }
 
     private fun timeStampCreation(timeStamp: Long = 0L): Long {
@@ -77,7 +81,7 @@ data class ChatMessageItem(
         return temp
     }
 
-    data class Builder(
+    class Builder(
         var value: Any? = null,
         var type: String? = null,
         var timeStampCreation: Long = 0
@@ -108,7 +112,7 @@ data class ChatMessageItem(
     override val type: String?
         get() = _type
 
-    override var valueString: String? =
+    override val valueString: String? =
         if (null == type) {
             null
         } else {
@@ -121,8 +125,9 @@ data class ChatMessageItem(
         }
 
     override val byteArrayValue: ByteArray?
-        get() = _byteArrayValue
+        get() = _byteArrayValue?.copyOf()
 
+    /*
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
@@ -135,22 +140,23 @@ data class ChatMessageItem(
         } else if (other._byteArrayValue != null) return false
         if (type != other.type) return false
         if (_timeStampCreation != other._timeStampCreation) return false
-        if (valueString != other.valueString) return false
+        /* if (valueString != other.valueString) return false */
 
         return true
     }
 
     override fun hashCode(): Int {
         var result = _byteArrayValue?.contentHashCode() ?: 0
-        result = 31 * result + (type?.hashCode() ?: 0)
+        result = 31 * result + type.hashCode()
         result = 31 * result + _timeStampCreation.hashCode()
-        result = 31 * result + (valueString?.hashCode() ?: 0)
+        /* result = 31 * result + (valueString?.hashCode() ?: 0) */
         return result
     }
+    */
 }
 
-data class ChatMessageItemList(
-    private val itList: MutableList<ChatMessageItemInt> = mutableListOf<ChatMessageItemInt>()
+class ChatMessageItemList(
+    private val itList: MutableList<ChatMessageItemInt> = mutableListOf()
 ) : GenericListAbs<ChatMessageItemInt>(itList),
     LoggingApi by Logging {
 
@@ -165,13 +171,12 @@ data class ChatMessageItemList(
 
     override fun add(element: ChatMessageItemInt): Boolean {
         val tag = "add/${randomString(2U)}"
-        val chatMessageItem = element as ChatMessageItem
 
-        chatMessageItem.timeStampReceived = timeNow()
+        element.timeStampReceived = timeNow()
 
-        logd(tag, "Adding chatMessage with timeStampReceived: ${chatMessageItem.timeStampReceived}")
+        logd(tag, "Adding chatMessage with timeStampReceived: ${element.timeStampReceived}")
 
-        return super.add(chatMessageItem)
+        return super.add(element)
     }
 
     init {

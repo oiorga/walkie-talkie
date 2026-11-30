@@ -37,12 +37,6 @@ abstract class ChatMessageAbs (
     }
 }
 
-interface AuthorInt {
-    val firstName: String
-    val lastName: String
-    val name: String
-}
-
 interface SenderInt {
     val node: NodeIdInt
 }
@@ -53,7 +47,7 @@ interface ReceiverInt {
 }
 
 interface ChatMessageItemInt {
-    var valueString: String?
+    val valueString: String?
     val byteArrayValue: ByteArray?
     val type: String?
     val timeStampCreation: Long
