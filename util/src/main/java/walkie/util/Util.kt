@@ -111,15 +111,10 @@ suspend fun getInetAddressByName(name: String?): InetAddress? =
         }
     }
 
-/**
- * delayExec
- * Exec delayed block
- *
- */
 fun delayExec(
+    scope: CoroutineScope,
     millis: Long = 0L,
-    scope: CoroutineScope = MainScope(),
-    block: () -> Unit
+    block: suspend () -> Unit
 ): Job = scope.launch {
     delay(millis.milliseconds)
     block()
