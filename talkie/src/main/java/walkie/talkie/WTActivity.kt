@@ -85,9 +85,9 @@ class WTActivity(
     WTRemoteCallApi by _callMap {
 
         companion object {
-        const val TAG = "WTActivity"
-        val TAGKClass = WTActivity::class
-        const val PERMISSION_REQUEST_CODE = 2
+            const val TAG = "WTActivity"
+            val TAGKClass = WTActivity::class
+            const val PERMISSION_REQUEST_CODE = 2
     }
 
     val intentFilter = IntentFilter().apply {
