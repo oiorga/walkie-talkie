@@ -2,6 +2,7 @@ package walkie.talkie.globalmap
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import walkie.chat.ChatDiscussion
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatGroupMap
@@ -89,37 +90,35 @@ data class DiscussionMap(
         val gIdMe = ChatGroupId(systemNode.uid(), systemNode.id(), type = type)
         val gIdBogus = ChatGroupId("Bogus", "Bogus", type = ChatGroupType.Etc)
 
-        mutex.lock()
+        mutex.withLock {
+            val gId: ChatGroupId =
+                if (gIdMe == gIdSender && groupMap.groupExists(gIdGroup)) gIdGroup
+                else if (groupMap.groupExists(gIdSender) && gIdGroup == gIdReceiver) gIdSender
+                else if (groupMap.groupExists(gIdGroup)) gIdGroup
+                else gIdBogus
+            logd(
+                tag,
+                "\ngIdSender: $gIdSender " + groupMap.groupExists(gIdSender) + " " +
+                        "\ngIdReceiver: $gIdReceiver " + groupMap.groupExists(gIdReceiver) + " " +
+                        "\ngIdGroup: $gIdGroup " + groupMap.groupExists(gIdGroup) + " " +
+                        "\ngIdBogus: $gIdBogus " + groupMap.groupExists(gIdBogus) + " " +
+                        "\ngId ELECTED: $gId",
+                logF
+            )
+            chatMessage.logD(tag, logF)
 
-        val gId: ChatGroupId =
-            if (gIdMe == gIdSender && groupMap.groupExists(gIdGroup)) gIdGroup
-            else if (groupMap.groupExists(gIdSender) && gIdGroup == gIdReceiver) gIdSender
-            else if (groupMap.groupExists(gIdGroup)) gIdGroup
-            else gIdBogus
-        logd(
-            tag,
-            "\ngIdSender: $gIdSender " + groupMap.groupExists(gIdSender) + " " +
-                    "\ngIdReceiver: $gIdReceiver " + groupMap.groupExists(gIdReceiver) + " " +
-                    "\ngIdGroup: $gIdGroup " + groupMap.groupExists(gIdGroup) + " " +
-                    "\ngIdBogus: $gIdBogus " + groupMap.groupExists(gIdBogus) + " " +
-                    "\ngId ELECTED: $gId",
-            logF
-        )
-        chatMessage.logD(tag, logF)
+            var tempVar: DiscussionAbs? = discussionMap[gId]
 
-        var tempVar: DiscussionAbs? = discussionMap[gId]
+            if (null == tempVar) {
+                tempVar = ChatDiscussion(gId)
+                logd(tag, "(1) ${discussionMap[gId]} was null", logF)
+            } else {
+                discussionMap.remove(gId)
+            }
 
-        if (null == tempVar) {
-            tempVar = ChatDiscussion(gId)
-            logd(tag, "(1) ${discussionMap[gId]} was null", logF)
-        } else {
-            discussionMap.remove(gId)
+            tempVar.addChatMessage(chatMessage)
+            discussionMap[gId] = tempVar
         }
-
-        tempVar.addChatMessage(chatMessage)
-        discussionMap[gId] = tempVar
-
-        mutex.unlock()
 
         send(
             to = WTModOpMod.To.CommonData,
@@ -133,44 +132,42 @@ data class DiscussionMap(
     suspend fun createDiscussion(chatGroupId: ChatGroupId) : ChatDiscussion {
         var chatDiscussion = ChatDiscussion(chatGroupId)
 
-        mutex.lock()
-        if (null != discussionMap[chatGroupId]) {
-            chatDiscussion = discussionMap[chatGroupId] as ChatDiscussion
-        } else {
-            discussionMap[chatGroupId] = chatDiscussion
+        mutex.withLock {
+            if (null != discussionMap[chatGroupId]) {
+                chatDiscussion = discussionMap[chatGroupId] as ChatDiscussion
+            } else {
+                discussionMap[chatGroupId] = chatDiscussion
+            }
         }
-        mutex.unlock()
         return chatDiscussion
     }
 
     suspend fun createDiscussion(chatGroupId: ChatGroupId, nodeId: NodeIdInt) : ChatDiscussion {
         var chatDiscussion = ChatDiscussion(chatGroupId)
 
-        mutex.lock()
-        groupMap.addNode(chatGroupId, nodeId)
+        mutex.withLock {
+            groupMap.addNode(chatGroupId, nodeId)
 
-        if (null != discussionMap[chatGroupId]) {
-            chatDiscussion = discussionMap[chatGroupId] as ChatDiscussion
-        } else {
-            discussionMap[chatGroupId] = chatDiscussion
+            if (null != discussionMap[chatGroupId]) {
+                chatDiscussion = discussionMap[chatGroupId] as ChatDiscussion
+            } else {
+                discussionMap[chatGroupId] = chatDiscussion
+            }
         }
-        mutex.unlock()
         return chatDiscussion
     }
 
     suspend fun removeDiscussion(chatGroupId: ChatGroupId) : DiscussionAbs? {
-        mutex.lock()
-        val chat = discussionMap.remove(chatGroupId)
-        mutex.unlock()
-
-        return chat
+        return mutex.withLock {
+            discussionMap.remove(chatGroupId)
+        }
     }
 
     suspend fun replaceDiscussion(chatGroupId: ChatGroupId, chatDiscussion: ChatDiscussion) : DiscussionAbs? {
-        mutex.lock()
-        discussionMap[chatGroupId] = chatDiscussion
-        mutex.unlock()
-        return discussionMap[chatGroupId]
+        return mutex.withLock {
+            discussionMap[chatGroupId] = chatDiscussion
+            discussionMap[chatGroupId]
+        }
     }
 
     suspend fun sendMessage(chatMessage: ChatMessageAbs) {
@@ -186,9 +183,9 @@ data class DiscussionMap(
         logd(tag, "$tag 0 group?.groupId?.type == " + group?.groupId?.type, logF)
         */
 
-        mutex.lock()
-        val group = groupMap[chatMessage.groupId]
-        mutex.unlock()
+        val group = mutex.withLock {
+            groupMap[chatMessage.groupId]
+        }
 
         group?.logD(tag, logF)
         chatMessage.logD(tag, logF)
@@ -274,30 +271,26 @@ data class DiscussionMap(
                 ChatGroupId(commPacket.groupId, commPacket.groupName, type = commPacket.groupIdType)
             }
 
-        mutex.lock()
+        return mutex.withLock {
+            if ((commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting)) {
+                groupMap.addNode(gId, NodeId.Builder().id(commPacket.senderId).unique(commPacket.senderUnique).build())
+                groupMap.addNode(gId, systemNode)
+                commPacket.logD(tag, logF)
+                groupMap[gId]?.logD(tag, logF)
+            }
 
-        if ((commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting)) {
-            groupMap.addNode(gId, NodeId.Builder().id(commPacket.senderId).unique(commPacket.senderUnique).build())
-            groupMap.addNode(gId, systemNode)
-            commPacket.logD(tag, logF)
-            groupMap[gId]?.logD(tag, logF)
+            val chatItem = ChatMessageItem.Builder().
+                value(commPacket.payloadValue.decodeToString()).
+                type(commPacket.payloadType).
+                timeStamp(commPacket.payloadTimeStampCreation).
+                build()
+            ChatMessage(
+                receiver = Receiver(NodeId.Builder().id(commPacket.receiverId).unique(commPacket.receiverUnique).build(), gId),
+                groupId = gId,
+                sender = Sender(NodeId.Builder().id(commPacket.senderId).unique(commPacket.senderUnique).build()),
+                chatMessageItemList = ChatMessageItemList(mutableListOf(chatItem))
+            )
         }
-
-        val chatItem = ChatMessageItem.Builder().
-            value(commPacket.payloadValue.decodeToString()).
-            type(commPacket.payloadType).
-            timeStamp(commPacket.payloadTimeStampCreation).
-            build()
-        val chatMessage = ChatMessage(
-            receiver = Receiver(NodeId.Builder().id(commPacket.receiverId).unique(commPacket.receiverUnique).build(), gId),
-            groupId = gId,
-            sender = Sender(NodeId.Builder().id(commPacket.senderId).unique(commPacket.senderUnique).build()),
-            chatMessageItemList = ChatMessageItemList(mutableListOf(chatItem))
-        )
-
-        mutex.unlock()
-
-        return chatMessage
     }
 
     private suspend fun recvFromComm(commPacket: CommPacket){
