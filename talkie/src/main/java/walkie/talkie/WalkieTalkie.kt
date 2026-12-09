@@ -17,6 +17,7 @@ import walkie.talkie.api.wtdebug.WTDebugInt
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData
 import walkie.talkie.common.WTDataHub
+import walkie.talkie.common.WTRoot
 import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.node.NodeId
 import walkie.talkie.playground.commSquirrelWheel
@@ -44,7 +45,8 @@ class WalkieTalkie():
     }
     val tag = TAG
 
-    val wtHub: WTDataHub = WTDataHub.ONE
+    val wtRoot: WTRoot = WTRoot()
+    val wtHub: WTDataHub = wtRoot.legacyHub
 
     init {
         Logging.setGlobal(true)
