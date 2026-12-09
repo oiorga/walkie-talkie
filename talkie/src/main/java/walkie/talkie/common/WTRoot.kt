@@ -15,6 +15,8 @@ import walkie.util.CoroutineRuntime
  * facade.
  */
 class WTRoot {
+    val wtState: WTState = WTState()
+
     private val callMap: WTRemoteCallApi by lazy { WTRemoteCall() }
     private val busMux: WTMessageBus by lazy { WTMessageBus() }
     private val moduleOp: WTModuleOpModApi by lazy {
@@ -25,7 +27,7 @@ class WTRoot {
     }
 
     val legacyHub: WTDataHub by lazy {
-        WTDataHub.install(callMap, busMux, moduleOp)
+        WTDataHub.install(callMap, busMux, moduleOp, wtState)
     }
 
     private var wtRuntime: CoroutineRuntime? = null

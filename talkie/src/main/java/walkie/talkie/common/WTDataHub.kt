@@ -37,6 +37,7 @@ class WTDataHub internal constructor (
     private val _callMap: WTRemoteCallApi,
     private val _busMux: WTMessageBus,
     private val _moduleOp: WTModuleOpModApi,
+    private val wtState: WTState,
 ) :
     LoggingApi by Logging,
     WTRemoteCallApi by _callMap,
@@ -56,9 +57,10 @@ class WTDataHub internal constructor (
             callMap: WTRemoteCallApi,
             busMux: WTMessageBus,
             moduleOp: WTModuleOpModApi,
+            state: WTState,
         ): WTDataHub = synchronized(this) {
             check(installed == null) { "WTDataHub has already been installed" }
-            WTDataHub(callMap, busMux, moduleOp).also { installed = it }
+            WTDataHub(callMap, busMux, moduleOp, state).also { installed = it }
         }
 
         const val TAG = "WTDataHub"
@@ -77,8 +79,17 @@ class WTDataHub internal constructor (
     // They say view model should not be exposed here, in the global data structures that keeps general info related to app modules
     var wtVModel: WTViewModel? = null
 
-    lateinit var wtSystemNodeId: NodeIdInt
-    lateinit var wtDeviceName: String
+    var wtSystemNodeId: NodeIdInt
+        get() = wtState.systemNodeId
+        set(value) {
+            wtState.systemNodeId = value
+        }
+
+    var wtDeviceName: String
+        get() = wtState.deviceName
+        set(value) {
+            wtState.deviceName = value
+        }
 
     lateinit var updateUiLiveData: UpdateUiLiveData
     lateinit var wtCurrentDiscussionId: ChatGroupIdInt
