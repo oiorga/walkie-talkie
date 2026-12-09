@@ -11,6 +11,7 @@ import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtcomm.CommPacket
@@ -92,7 +93,7 @@ class WTComm (
             onEvent = WTModOpMod.OnEvent(
                 scope = scope,
                 onEventCall = { busId, message ->
-                    onBusMessage(busId, WTBusMessage(message.type, message.value))
+                    onBusMessage(busId, WTBusMessage(message.value!!))
                 })
         )
 
@@ -100,8 +101,7 @@ class WTComm (
             send(
                 to = WTModOpMod.To.CommonData,
                 modMsg = WTModOpMod.Msg(
-                    type = WTBusMessageType.UpdatePeersUI,
-                    value = null
+                    event = WTBusEvent.UpdatePeersUI
                 )
             )
         }
@@ -111,8 +111,7 @@ class WTComm (
             send(
                 to = WTModOpMod.To.Wifi,
                 modMsg = WTModOpMod.Msg(
-                    WTBusMessageType.LocalServerPort,
-                    serverPort!!
+                    WTBusEvent.LocalServerPort(serverPort!! as Int)
                 )
             )
         }
@@ -135,8 +134,7 @@ class WTComm (
         send(
             to = WTModOpMod.To.Chat,
             modMsg = WTModOpMod.Msg(
-                WTBusMessageType.CommToChatPacket,
-                commPacket
+                WTBusEvent.CommToChatPacket(commPacket as CommPacket)
             )
         )
     }
@@ -154,38 +152,36 @@ class WTComm (
 
     override suspend fun onBusMessage(busId: WTMessageBusId, msg: WTBusMessageApi) {
         val tag = "channelOnReceive/${randomString(2U)}"
-        val type = msg.type
-        val data = msg.data
-        val logF = (type == WTBusMessageType.ChatMessage || type == WTBusMessageType.ChatMessageLoopback)
+        val event = msg.data ?: return
+        val type = event.type
+        val logF = (event is WTBusEvent.ChatMessage || event is WTBusEvent.ChatMessageLoopback)
         logd(tag, "channelOnReceive: channelId: $busId inputType: $type")
 
         when (busId) {
             WTMessageBusId.ToComm -> {
-                when (type) {
-                    WTBusMessageType.WifiMessage -> {
-                        commPacketIn(data as CommPacketInt)
+                when (event) {
+                    is WTBusEvent.WifiMessage -> {
+                        commPacketIn(event.packet)
                     }
-                    WTBusMessageType.ChatMessage -> {
-                        commPacketOut(data as CommPacketInt)
+                    is WTBusEvent.ChatMessage -> {
+                        commPacketOut(event.packet)
                     }
-                    WTBusMessageType.ChatMessageLoopback -> {
-                        chatMessageLoopback(data as CommPacketInt)
+                    is WTBusEvent.ChatMessageLoopback -> {
+                        chatMessageLoopback(event.packet)
                     }
-                    WTBusMessageType.LocalIp -> {
+                    is WTBusEvent.LocalIp -> {
                         send(
                             to = WTModOpMod.To.PRMComm,
                             modMsg = WTModOpMod.Msg(
-                                WTBusMessageType.LocalIp,
-                                data
+                                event
                             )
                         )
                     }
-                    WTBusMessageType.GroupInfo -> {
+                    is WTBusEvent.GroupInfo -> {
                         send(
                             to = WTModOpMod.To.PRMComm,
                             modMsg = WTModOpMod.Msg(
-                                WTBusMessageType.GroupInfo,
-                                data
+                                event
                             )
                         )
                     }

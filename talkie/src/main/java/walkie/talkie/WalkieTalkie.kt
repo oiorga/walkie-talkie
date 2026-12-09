@@ -116,7 +116,7 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
                     onEventCall = { busId, message ->
                         wtHub.onBusMessage(
                             busId = busId,
-                            msg = WTBusMessage(message.type, message.value)
+                            msg = WTBusMessage(message.value!!)
                         )
                     }
                 )

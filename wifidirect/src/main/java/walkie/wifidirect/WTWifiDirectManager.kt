@@ -24,12 +24,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtdebug.wtError
 import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.api.WTMessageBus
@@ -183,7 +183,7 @@ class WTWifiDirectManager(
         subscribe(
             to = WTModOpMod.To.Wifi,
             onEvent = WTModOpMod.OnEvent(scope = scope, onEventCall = { busId, message ->
-                onBusMessage(busId, WTBusMessage(message.type, message.value))
+                onBusMessage(busId, WTBusMessage(message.value!!))
             })
         )
     }
@@ -197,17 +197,13 @@ class WTWifiDirectManager(
         logd(tag, "channelId: $busId inputType: ${msg.type}")
         when (busId) {
             WTMessageBusId.ToWifi -> {
-                when (msg.type) {
-                    WTBusMessageType.WifiBroadcastReceiver -> {
-                        if (null != msg.data) {
-                            processBcastReceiverMessage(msg.data as Intent)
-                        } else {
-                            /***************************/
-                        }
+                when (val event = msg.data) {
+                    is WTBusEvent.WifiBroadcastReceiver -> {
+                        processBcastReceiverMessage(event.intent)
                     }
 
-                    WTBusMessageType.LocalServerPort -> {
-                        mainLoopInbox.send(WTWifiEvent.WTWifi.LocalServerPort(msg.data as Int))
+                    is WTBusEvent.LocalServerPort -> {
+                        mainLoopInbox.send(WTWifiEvent.WTWifi.LocalServerPort(event.port))
                     }
 
                     else -> {
@@ -229,8 +225,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Comm,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.GroupInfo,
-                value = Triple(null, null, null)
+                event = WTBusEvent.GroupInfo(null, null, null)
             )
         )
 
@@ -628,8 +623,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.WifiDebugInfoMessage,
-                value = wtWifiDirectInfo()
+                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
             )
         )
     }
@@ -670,8 +664,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.WifiDebugInfoMessage,
-                value = wtWifiDirectInfo()
+                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
             )
         )
 
@@ -682,8 +675,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Comm,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.GroupInfo,
-                value = Triple(null, null, null)
+                event = WTBusEvent.GroupInfo(null, null, null)
             )
         )
 
@@ -721,8 +713,7 @@ class WTWifiDirectManager(
                 send(
                     to = WTModOpMod.To.Comm,
                     modMsg = WTModOpMod.Msg(
-                        type = WTBusMessageType.GroupInfo,
-                        value = Triple(null, null, null)
+                        event = WTBusEvent.GroupInfo(null, null, null)
                     )
                 )
             }
@@ -741,24 +732,21 @@ class WTWifiDirectManager(
                 send(
                     to = WTModOpMod.To.Comm,
                     modMsg = WTModOpMod.Msg(
-                        type = WTBusMessageType.GroupInfo,
-                        value = Triple(null, null, null)
+                        event = WTBusEvent.GroupInfo(null, null, null)
                     )
                 )
 
                 send(
                     to = WTModOpMod.To.Comm,
                     modMsg = WTModOpMod.Msg(
-                        type = WTBusMessageType.GroupInfo,
-                        value = Triple(wtGroupOwnerName, wtGroupIp, wtGroupServerPort)
+                        event = WTBusEvent.GroupInfo(wtGroupOwnerName, wtGroupIp, wtGroupServerPort)
                     )
                 )
 
                 send(
                     to = WTModOpMod.To.Comm,
                     modMsg = WTModOpMod.Msg(
-                        type = WTBusMessageType.LocalIp,
-                        value = wtLocalIp
+                        event = WTBusEvent.LocalIp(wtLocalIp)
                     )
                 )
 
@@ -778,8 +766,7 @@ class WTWifiDirectManager(
                 send(
                     to = WTModOpMod.To.Comm,
                     modMsg = WTModOpMod.Msg(
-                        type = WTBusMessageType.LocalIp,
-                        value = wtLocalIp
+                        event = WTBusEvent.LocalIp(wtLocalIp)
                     )
                 )
             }
@@ -1192,16 +1179,14 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.WifiDebugInfoMessage,
-                value = wtWifiDirectInfo()
+                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
             )
         )
 
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.WifiRestartChannel,
-                value = null
+                event = WTBusEvent.WifiRestartChannel
             )
         )
 

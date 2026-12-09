@@ -13,6 +13,7 @@ import walkie.chat.Receiver
 import walkie.chat.Sender
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
@@ -22,7 +23,6 @@ import walkie.talkie.api.wtchat.DiscussionAbs
 import walkie.talkie.api.wtchat.DiscussionMapAbs
 import walkie.talkie.api.wtcomm.CommPacket
 import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.WTRemoteCall
@@ -72,7 +72,7 @@ data class DiscussionMap(
                 onEventCall = { busId, message ->
                     onBusMessage(
                         busId = busId,
-                        msg = WTBusMessage(message.type, message.value)
+                        msg = WTBusMessage(message.value!!)
                     )
                 }
             )
@@ -123,8 +123,7 @@ data class DiscussionMap(
         send(
             to = WTModOpMod.To.CommonData,
             modMsg = WTModOpMod.Msg(
-                type = WTBusMessageType.UpdateChatUI,
-                value = chatMessage.groupId.type
+                event = WTBusEvent.UpdateChatUI(chatMessage.groupId.type)
             )
         )
     }
@@ -212,10 +211,13 @@ data class DiscussionMap(
         busId: WTMessageBusId,
         msg: WTBusMessageApi
         ) {
-        val data = msg.data
+        val event = msg.data ?: return
         when (busId) {
             WTMessageBusId.ToChat -> {
-                recvFromComm(data as CommPacket)
+                when (event) {
+                    is WTBusEvent.CommToChatPacket -> recvFromComm(event.packet)
+                    else -> throw (NotImplementedError("$TAG: unexpected event ${event.type}"))
+                }
             }
             else -> {
                 logd(TAG, "$TAG: channelOnReceive: $busId not handled")
@@ -228,7 +230,6 @@ data class DiscussionMap(
         val tag = "sendToComm/${randomString(2U)}"
         val logF = chatMessage.groupId.type == ChatGroupType.RemoteChat || chatMessage.groupId.type == ChatGroupType.RemoteChatTesting
 
-        val messageType = if (null == receiver) WTBusMessageType.ChatMessageLoopback else WTBusMessageType.ChatMessage
         val receiverId = receiver?.node?.id() ?: chatMessage.sender.node.id()
         val receiverUnique = receiver?.node?.unique() ?: chatMessage.sender.node.unique()
 
@@ -251,8 +252,11 @@ data class DiscussionMap(
         send(
             to = WTModOpMod.To.Comm,
             modMsg = WTModOpMod.Msg(
-                type = messageType,
-                value = commPacket
+                event = if (null == receiver) {
+                    WTBusEvent.ChatMessageLoopback(commPacket)
+                } else {
+                    WTBusEvent.ChatMessage(commPacket)
+                }
             )
         )
     }

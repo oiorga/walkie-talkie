@@ -46,13 +46,13 @@ import walkie.chat.Sender
 import walkie.comm.WTComm
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtmisc.InfoMap
 import walkie.talkie.api.wtmisc.WTNavigation
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.WTMessageBus
 import walkie.talkie.api.WTRemoteCallApi
@@ -258,14 +258,13 @@ class WTActivity(
         busId: WTMessageBusId,
         msg: WTBusMessageApi
     ) {
-        val type = msg.type
-        val data = msg.data
         when (busId) {
             WTMessageBusId.ToActivity -> {
-                when (type) {
-                    WTBusMessageType.WifiDebugInfoMessage -> {
+                when (val event = msg.data) {
+                    is WTBusEvent.WifiDebugInfoMessage -> {
+                        val data = event.message
                         val groupId = groupIdWDI
-                        if (info1["b"] != data as String) {
+                        if (info1["b"] != data) {
                             info1["b"] = data
                             wtHub.wtGlobalDiscussionMap.replaceDiscussion(
                                 ChatGroupId(
@@ -289,9 +288,10 @@ class WTActivity(
                             wtHub.sendChatMessage(message)
                         }
                     }
-                    WTBusMessageType.MeshDebugInfoMessage -> {
+                    is WTBusEvent.MeshDebugInfoMessage -> {
+                        val data = event.message
                         val groupId = groupIdWDI
-                        if (info1["a"] != data as String) {
+                        if (info1["a"] != data) {
                             info1["a"] = data
                             wtHub.wtGlobalDiscussionMap.replaceDiscussion(
                                 ChatGroupId(
@@ -315,14 +315,14 @@ class WTActivity(
                             wtHub.sendChatMessage(message)
                         }
                     }
-                    WTBusMessageType.WifiRestartChannel -> {
+                    WTBusEvent.WifiRestartChannel -> {
                         logd(tag, "RCWifiRestartChannel")
                         wifiRestartChannel()
                         wtHub.wtComm.wtPRMComm.wtIPComm.stop()
                     }
                     else -> {
-                        logd(tag, "channelOnReceive channelMessageType $busId/$type. Not implemented.")
-                        throw (NotImplementedError("$tag: channelOnReceive channelMessageType $busId/$type. Not implemented."))
+                        logd(tag, "channelOnReceive channelMessageType $busId/${event?.type}. Not implemented.")
+                        throw (NotImplementedError("$tag: channelOnReceive channelMessageType $busId/${event?.type}. Not implemented."))
                     }
                 }
             }
@@ -453,7 +453,7 @@ internal fun WTActivity.wtCustomInit(){
             onEventCall = { busId, message ->
                 onBusMessage(
                     busId,
-                    WTBusMessage(message.type, message.value))
+                    WTBusMessage(message.value!!))
             }
         )
     )

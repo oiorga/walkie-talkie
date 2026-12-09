@@ -12,6 +12,7 @@ import walkie.comm.WTCommDispatchEventId
 import walkie.comm.ip.WTIPComm.Companion.TAGKClass
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
@@ -88,7 +89,7 @@ class WTIPComm (
             onEvent = WTModOpMod.OnEvent(
                 scope = scope,
                 onEventCall = { busId, message ->
-                    onBusMessage(busId, WTBusMessage(message.type, message.value))
+                    onBusMessage(busId, WTBusMessage(message.value!!))
                 }
             )
         )
@@ -145,27 +146,27 @@ class WTIPComm (
         msg: WTBusMessageApi
         ) {
         val tag = "channelOnReceive/${randomString(2u)}"
-        val type = msg.type
-        val data = msg.data
+        val event = msg.data ?: return
+        val type = event.type
 
-        logd(tag, "channelId: $busId inputType: $type input: $data")
+        logd(tag, "channelId: $busId inputType: $type input: $event")
 
         when (busId) {
             WTMessageBusId.ToIpComm -> {
-                when (type) {
+                when (event) {
                     /*
                     WTChannelMessageType.RCStop -> {
                         logd(tag, "Stopping IPComm")
                         /* stop() */
                     }
                     */
-                    WTBusMessageType.LocalIp -> {
-                        localServerIpAddress = if (null != data) data as InetAddress else null
+                    is WTBusEvent.LocalIp -> {
+                        localServerIpAddress = event.address
                         logd(
                             tag,
                             "\nchannelId: $busId " +
                                     "\ninputType: $type " +
-                                    "\ninput: $data " +
+                                    "\ninput: $event " +
                                     "\nlocalServerIpAddress: $localServerIpAddress"
                         )
                         if (null == localServerIpAddress) {
@@ -179,7 +180,7 @@ class WTIPComm (
                             "Not Implemented: " +
                                     "\nchannelId: $busId " +
                                     "\ninputType: $type " +
-                                    "\ninput: $data "
+                                    "\ninput: $event "
                         ))
                     }
                 }
@@ -234,8 +235,7 @@ fun WTIPComm.wifiServerProcessInput(jSon: String) {
             send(
                 to = WTModOpMod.To.Comm,
                 modMsg = WTModOpMod.Msg(
-                    WTBusMessageType.WifiMessage,
-                    commPacket
+                    WTBusEvent.WifiMessage(commPacket!!)
                 )
             )
         }
@@ -243,8 +243,7 @@ fun WTIPComm.wifiServerProcessInput(jSon: String) {
             send(
                 to = WTModOpMod.To.PRMComm,
                 modMsg = WTModOpMod.Msg(
-                    WTBusMessageType.ControlMesh,
-                    decodedJSon.jsonString
+                    WTBusEvent.ControlMesh(decodedJSon.jsonString)
                 )
             )
         }

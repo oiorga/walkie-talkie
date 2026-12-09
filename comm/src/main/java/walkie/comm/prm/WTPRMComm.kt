@@ -11,6 +11,7 @@ import walkie.comm.ip.WTIPComm
 import walkie.comm.ip.WTIPCommPacketType
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
@@ -81,7 +82,7 @@ class WTPRMComm (
             onEvent = WTModOpMod.OnEvent(
                 scope = scope,
                 onEventCall = { busId, message ->
-                    onBusMessage(busId, WTBusMessage(message.type, message.value))
+                    onBusMessage(busId, WTBusMessage(message.value!!))
                 }
             )
         )
@@ -181,8 +182,8 @@ class WTPRMComm (
         msg: WTBusMessageApi
     ) {
         val tag = "channelOnReceive/${randomString(2u)}"
-        val type = msg.type
-        val data = msg.data
+        val event = msg.data ?: return
+        val type = event.type
 
         logd(
             TAGKClass,
@@ -192,12 +193,12 @@ class WTPRMComm (
 
         when (busId) {
             WTMessageBusId.ToPRMComm -> {
-                when (type) {
-                    WTBusMessageType.ControlMesh -> {
-                        wtMesh.addPeersJson(data as String)
+                when (event) {
+                    is WTBusEvent.ControlMesh -> {
+                        wtMesh.addPeersJson(event.json)
                     }
-                    WTBusMessageType.LocalIp -> {
-                        val localIpAddress = (if (null != data) data as InetAddress else null)
+                    is WTBusEvent.LocalIp -> {
+                        val localIpAddress = event.address
                         logd(TAGKClass,
                             tag,
                             "$type localIpAddress: $localIpAddress")
@@ -205,8 +206,7 @@ class WTPRMComm (
                         send(
                             to = WTModOpMod.To.IpComm,
                             modMsg = WTModOpMod.Msg(
-                                WTBusMessageType.LocalIp,
-                                localIpAddress
+                                WTBusEvent.LocalIp(localIpAddress)
                             )
                         )
                         if (null != localIpAddress) {
@@ -227,14 +227,11 @@ class WTPRMComm (
                             */
                         }
                     }
-                    WTBusMessageType.GroupServerPort -> {
-
-                    }
-                    WTBusMessageType.GroupInfo -> {
-                        val (name, ipAddress, serverPort) = data as Triple<*, *, *>
-                        val groupOwnerName = (if (null != name ) name as String else null)
-                        val groupIpAddress = (if (null != ipAddress ) ipAddress as InetAddress else null)
-                        val groupServerPort = (if (null != serverPort ) serverPort as Int else null)
+                    is WTBusEvent.GroupInfo -> {
+                        val groupInfo = event
+                        val groupOwnerName = groupInfo.ownerName
+                        val groupIpAddress = groupInfo.address
+                        val groupServerPort = groupInfo.serverPort
                         logd(TAGKClass,
                             tag,
                             "$type groupOwnerName/groupIpAddress: $groupOwnerName/$groupIpAddress/$groupServerPort")
@@ -272,7 +269,7 @@ class WTPRMComm (
                             "Not Implemented: " +
                                     "\nchannelId: $busId " +
                                     "\ninputType: $type " +
-                                    "\ninput: $data "
+                                    "\ninput: $event "
                         ))
                     }
                 }
@@ -296,8 +293,7 @@ class WTPRMComm (
             send(
                 to = WTModOpMod.To.Activity,
                 modMsg = WTModOpMod.Msg(
-                    WTBusMessageType.MeshDebugInfoMessage,
-                    str
+                    WTBusEvent.MeshDebugInfoMessage(str)
                 )
             )
         }

@@ -9,6 +9,7 @@ import walkie.chat.ChatGroupMap
 import walkie.comm.WTComm
 import walkie.talkie.BuildConfig
 import walkie.talkie.api.WTBusMessageApi
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtchat.ChatGroupIdInt
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtchat.ChatMessageAbs
@@ -21,7 +22,6 @@ import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtdebug.WTDebugInt
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.WTMessageBus
 import walkie.talkie.api.WTRemoteCall
@@ -97,13 +97,13 @@ class WTDataHub private constructor (
         msg: WTBusMessageApi
         ) {
         val tag = "channelOnReceive/${randomString(2U)}"
-        val type = msg.type
-        val data = msg.data
+        val event = msg.data ?: return
+        val type = event.type
 
-        logd(tag, "channelId: $busId inputType: $type input: $data")
+        logd(tag, "channelId: $busId inputType: $type input: $event")
         when (busId) {
             WTMessageBusId.TOCommonData -> {
-                if (updateUI(type, data))
+                if (updateUI(event))
                     updateUiLiveData.update()
             }
             else -> {
@@ -120,13 +120,12 @@ class WTDataHub private constructor (
 }
 
 internal fun WTDataHub.updateUI(
-    uiScreenMajor: WTBusMessageType,
-    uiScreenMinor: Any?
+    event: WTBusEvent
 ): Boolean {
     val tag = "updateUI/${randomString(2U)}"
-    val updateUI: Boolean = when (uiScreenMajor) {
-        WTBusMessageType.UpdateChatUI -> {
-            wtChatUpdateUI(uiScreenMinor as ChatGroupType, wtVModel?.currentScreen())
+    val updateUI: Boolean = when (event) {
+        is WTBusEvent.UpdateChatUI -> {
+            wtChatUpdateUI(event.groupType, wtVModel?.currentScreen())
         }
         else -> {
             true

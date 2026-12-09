@@ -26,9 +26,9 @@ import android.net.wifi.p2p.WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION
 import android.net.wifi.p2p.WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION
 import kotlinx.coroutines.CoroutineScope
 import walkie.talkie.api.WTBusMessage
+import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.api.WTMessageBus
@@ -47,12 +47,7 @@ class WiFiDirectBroadcastReceiver (
     private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
         messageBus = _busMux,
         remoteCall = null,
-        busMessageFactory = { type, data ->
-            WTBusMessage(
-                type = type,
-                data = data
-            )
-        }),
+        busMessageFactory = { _, event -> WTBusMessage(event!!) }),
 ) : BroadcastReceiver(),
     LoggingApi by Logging,
     WTModuleOpModApi by _moduleOp,
@@ -88,8 +83,7 @@ class WiFiDirectBroadcastReceiver (
                 send(
                     to = WTModOpMod.To.Wifi,
                     modMsg = WTModOpMod.Msg(
-                        type = WTBusMessageType.WifiBroadcastReceiver,
-                        value = intent)
+                        event = WTBusEvent.WifiBroadcastReceiver(intent))
                 )
             }
 
