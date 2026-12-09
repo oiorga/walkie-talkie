@@ -18,13 +18,13 @@ import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.ui.nav.wtChatUpdateUI
 import walkie.talkie.ui.screens.WTUITheme
 import walkie.talkie.viewmodel.WTViewModel
-import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtdebug.WTDebugInt
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.WTMessageBus
-import walkie.talkie.api.WTRemoteCall
+import walkie.talkie.runtime.WTMessageBus
+import walkie.talkie.runtime.WTRemoteCall
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.util.CoroutineRuntime
 import walkie.util.Logging

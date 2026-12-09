@@ -2,7 +2,6 @@ package walkie.talkie.api
 
 import android.content.Intent
 import java.net.InetAddress
-import walkie.util.MessageBus
 import walkie.util.api.BusMessageApi
 import walkie.util.api.MessageBusId
 import walkie.util.api.BusMessageType
@@ -11,7 +10,6 @@ import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtcomm.CommPacket
 
 interface WTMessageBusApi: MessageBusApi<WTMessageBusId, WTBusMessageApi, WTBusMessageType, WTBusEvent>
-class WTMessageBus: MessageBus<WTMessageBusId, WTBusMessageApi, WTBusMessageType, WTBusEvent>(), WTMessageBusApi
 class WTBusMessage(
     override val data: WTBusEvent
 ): WTBusMessageApi {

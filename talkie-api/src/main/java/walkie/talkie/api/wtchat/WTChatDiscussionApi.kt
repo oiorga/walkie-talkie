@@ -1,7 +1,7 @@
 package walkie.talkie.api.wtchat
 
-import walkie.util.GenericListAbs
-import walkie.util.GenericMapAbs
+import walkie.util.api.GenericListAbs
+import walkie.util.api.GenericMapAbs
 
 abstract class DiscussionAbs (
     open val discussionId: ChatGroupIdInt,

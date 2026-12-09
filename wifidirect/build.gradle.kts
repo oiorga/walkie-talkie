@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.androidx.navigation.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(project(":talkie-api"))
+    implementation(project(":talkie-runtime"))
     implementation(project(":util"))
     implementation(project(":util-api"))
 }

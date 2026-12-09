@@ -1,7 +1,6 @@
 package walkie.talkie.api.wtModule
 
 import kotlinx.coroutines.CoroutineScope
-import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.WTBusMessageType
@@ -9,7 +8,6 @@ import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.WTRemoteCallId
-import walkie.util.ModuleOpMod
 import walkie.util.api.ModOpMod
 import walkie.util.api.ModuleOpModApi
 
@@ -22,22 +20,6 @@ interface WTModuleOpModApi: ModuleOpModApi<
         WTBusMessageApi,
         WTMessageBusApi,
         WTRemoteCallApi>
-
-class WTModuleOpMod(
-    override val messageBus: WTMessageBusApi?,
-    override val remoteCall: WTRemoteCallApi?,
-    override val busMessageFactory: (WTBusMessageType, WTBusEvent?) -> WTBusMessageApi = { _, event ->
-        WTBusMessage(event ?: error("A bus message requires an event"))
-    }
-): ModuleOpMod<WTRemoteCallId,
-        WTMessageBusId,
-        WTRemoteCallId,
-        WTBusMessageType,
-        WTBusEvent,
-        WTBusMessageApi,
-        WTMessageBusApi,
-        WTRemoteCallApi>(messageBus, remoteCall, busMessageFactory = busMessageFactory),
-    WTModuleOpModApi
 
 inline fun <reified Out> WTModuleOpModApi.getPropVal(
     prop: WTModOpMod.Prop

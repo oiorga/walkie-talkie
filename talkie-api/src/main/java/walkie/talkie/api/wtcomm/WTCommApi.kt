@@ -6,7 +6,6 @@ import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtsystem.nodeUniqueId
-import walkie.util.Logging
 import walkie.util.api.LoggingApi
 
 enum class CommTransmissionMedium {BlueTooth, WIFIDirect}
@@ -52,7 +51,7 @@ data class CommPacket (
     override val payloadTimeStampCreation: Long,
     override val payloadValue: ByteArray
 ) : CommPacketInt,
-    LoggingApi by Logging {
+    LoggingApi {
 
     fun toJson() : String {
         val json = Json { encodeDefaults = true }

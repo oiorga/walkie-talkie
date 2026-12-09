@@ -1,7 +1,7 @@
 package walkie.talkie.api.wtmisc
 
 import kotlinx.serialization.Serializable
-import walkie.util.GenericMapAbs
+import walkie.util.api.GenericMapAbs
 
 /*
 @Serializable

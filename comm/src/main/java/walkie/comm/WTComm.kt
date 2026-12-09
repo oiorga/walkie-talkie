@@ -3,10 +3,10 @@ package walkie.comm
 import kotlinx.coroutines.CoroutineScope
 import walkie.comm.ip.wtIPCommMain
 import walkie.comm.prm.WTPRMComm
-import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTBusMessageType
-import walkie.talkie.api.WTMessageBus
+import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.api.WTBusMessage

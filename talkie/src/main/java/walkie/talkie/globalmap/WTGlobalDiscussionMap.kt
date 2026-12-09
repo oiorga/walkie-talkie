@@ -14,8 +14,8 @@ import walkie.chat.Sender
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtModule.WTModuleOpMod
 import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtchat.ChatMessageAbs
@@ -23,9 +23,9 @@ import walkie.talkie.api.wtchat.DiscussionAbs
 import walkie.talkie.api.wtchat.DiscussionMapAbs
 import walkie.talkie.api.wtcomm.CommPacket
 import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.talkie.api.WTMessageBus
+import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.WTRemoteCall
+import walkie.talkie.runtime.WTRemoteCall
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData

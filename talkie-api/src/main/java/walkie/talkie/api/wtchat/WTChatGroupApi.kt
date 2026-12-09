@@ -2,10 +2,9 @@ package walkie.talkie.api.wtchat
 
 import android.util.Log
 import kotlinx.serialization.Serializable
-import walkie.util.GenericListAbs
-import walkie.util.GenericMapAbs
+import walkie.util.api.GenericListAbs
+import walkie.util.api.GenericMapAbs
 import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.util.Logging
 import walkie.util.api.LoggingApi
 
 @Serializable
@@ -50,5 +49,5 @@ abstract class ChatGroupMapAbs (
 abstract class ChatGroupListAbs (
     open val groupId: ChatGroupIdInt,
     private val groupIdList: MutableList<NodeIdInt>
-) : LoggingApi by Logging,
+) : LoggingApi,
     GenericListAbs<NodeIdInt>(groupIdList)

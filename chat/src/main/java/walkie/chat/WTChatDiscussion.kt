@@ -1,6 +1,6 @@
 package walkie.chat
 
-import walkie.util.GenericListAbs
+import walkie.util.api.GenericListAbs
 import walkie.talkie.api.wtchat.ChatGroupIdInt
 import walkie.talkie.api.wtchat.ChatMessageAbs
 import walkie.talkie.api.wtchat.DiscussionAbs

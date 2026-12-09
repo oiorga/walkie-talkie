@@ -1,10 +1,9 @@
 package walkie.talkie.api.wtchat
 
 import android.util.Log
-import walkie.util.GenericListAbs
+import walkie.util.api.GenericListAbs
 import walkie.talkie.api.wtcomm.CommPacketInt
 import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.util.Logging
 import walkie.util.api.LoggingApi
 
 abstract class ChatMessageAbs (
@@ -13,7 +12,7 @@ abstract class ChatMessageAbs (
     open val groupId: ChatGroupIdInt,
     private val chatMessageItemList: GenericListAbs<ChatMessageItemInt>,
 ) : GenericListAbs<ChatMessageItemInt>(chatMessageItemList),
-    LoggingApi by Logging {
+    LoggingApi {
     abstract val timeStampCreation: Long
     abstract fun toCommPacket(): CommPacketInt
 
