@@ -68,7 +68,8 @@ class WTDataHub internal constructor (
 
     val tag = TAG
 
-    val initStage = arrayOf(false, false, false, false)
+    val initStage: Array<Boolean>
+        get() = wtState.initStage
 
     init {
         logging(true)
@@ -92,7 +93,11 @@ class WTDataHub internal constructor (
         }
 
     lateinit var updateUiLiveData: UpdateUiLiveData
-    lateinit var wtCurrentDiscussionId: ChatGroupIdInt
+    var wtCurrentDiscussionId: ChatGroupIdInt
+        get() = wtState.currentDiscussionId
+        set(value) {
+            wtState.currentDiscussionId = value
+        }
     lateinit var wtGlobalDiscussionMap: DiscussionMap
     lateinit var wtGlobalGroupMap: ChatGroupMap
 
