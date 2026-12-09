@@ -6,10 +6,8 @@ import android.net.wifi.p2p.WifiP2pManager
 import android.provider.Settings
 import androidx.compose.foundation.lazy.LazyListState
 import kotlinx.coroutines.CoroutineScope
-import walkie.chat.ChatDiscussionMap
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatGroupList
-import walkie.chat.ChatGroupMap
 import walkie.comm.WTComm
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.wtchat.ChatGroupType
@@ -19,7 +17,6 @@ import walkie.talkie.common.UpdateUiLiveData
 import walkie.talkie.common.WTDataHub
 import walkie.talkie.common.WTRoot
 import walkie.talkie.common.InitializationStage
-import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.node.NodeId
 import walkie.talkie.playground.commSquirrelWheel
 import walkie.util.Logging
@@ -132,15 +129,7 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
         1 -> {
             wifiDInit()
             wtHub.updateUiLiveData = UpdateUiLiveData()
-            wtHub.wtGlobalGroupMap = ChatGroupMap()
-
-            wtHub.wtGlobalDiscussionMap =
-                DiscussionMap(
-                    discussionMap = ChatDiscussionMap(),
-                    groupMap = wtHub.wtGlobalGroupMap,
-                    systemNode = wtHub.wtSystemNodeId,
-                    wtHub.wtScope
-                )
+            wtHub.wtChat = wtRoot.initializeChat()
             wtHub.wtGlobalDiscussionMap.updateUiLiveData =
                 wtHub.updateUiLiveData
 

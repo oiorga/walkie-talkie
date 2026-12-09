@@ -2,6 +2,9 @@ package walkie.talkie.common
 
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.chat.ChatDiscussionMap
+import walkie.chat.ChatGroupMap
+import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.runtime.WTRemoteCall
@@ -48,5 +51,25 @@ class WTRoot {
 
     internal fun failInitialization(stage: InitializationStage, error: Throwable) {
         wtState.failInitialization(stage, error)
+    }
+
+    private var wtChat: WTChat? = null
+
+    internal fun initializeChat(): WTChat = synchronized(this) {
+        check(wtChat == null) { "WTChat has already been initialized" }
+        val runtime = wtRuntime
+            ?: error("Coroutine runtime must be initialized before WTChat")
+        val groupMap = ChatGroupMap()
+        val discussionMap = DiscussionMap(
+            discussionMap = ChatDiscussionMap(),
+            groupMap = groupMap,
+            systemNode = wtState.systemNodeId,
+            scope = runtime.scope
+        )
+        WTChat(
+            state = wtState,
+            groupMap = groupMap,
+            discussionMap = discussionMap
+        ).also { wtChat = it }
     }
 }

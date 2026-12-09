@@ -90,13 +90,18 @@ class WTDataHub internal constructor (
         }
 
     lateinit var updateUiLiveData: UpdateUiLiveData
-    var wtCurrentDiscussionId: ChatGroupIdInt
+    var wtCurrentDiscussionId: ChatGroupIdInt?
         get() = wtState.currentDiscussionId
         set(value) {
             wtState.currentDiscussionId = value
         }
-    lateinit var wtGlobalDiscussionMap: DiscussionMap
-    lateinit var wtGlobalGroupMap: ChatGroupMap
+    lateinit var wtChat: WTChat
+
+    val wtGlobalDiscussionMap: DiscussionMap
+        get() = wtChat.discussionMap
+
+    val wtGlobalGroupMap: ChatGroupMap
+        get() = wtChat.groupMap
 
     lateinit var wtComm: WTComm
     lateinit var wtWifiD: WTWifiDirectManager
@@ -138,8 +143,7 @@ class WTDataHub internal constructor (
     }
 
     suspend fun sendChatMessage(chatMessage: ChatMessageAbs) {
-        val globalDiscussionMap = wtGlobalDiscussionMap
-        globalDiscussionMap.sendMessage(chatMessage)
+        wtChat.sendMessage(chatMessage)
     }
 }
 

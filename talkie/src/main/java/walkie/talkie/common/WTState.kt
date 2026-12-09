@@ -27,7 +27,7 @@ sealed interface InitializationState {
 class WTState {
     lateinit var systemNodeId: NodeIdInt
     lateinit var deviceName: String
-    lateinit var currentDiscussionId: ChatGroupIdInt
+    var currentDiscussionId: ChatGroupIdInt? = null
 
     private var _initializationState: InitializationState = InitializationState.NotStarted
     private var completedThrough: InitializationStage? = null
