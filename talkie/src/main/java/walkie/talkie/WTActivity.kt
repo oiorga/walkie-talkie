@@ -110,8 +110,12 @@ class WTActivity(
         application as WalkieTalkie
     }
 
+    private val wtRoot by lazy {
+        walkieTalkie.wtRoot
+    }
+
     val wtHub by lazy {
-        walkieTalkie.wtHub
+        wtRoot.legacyHub
     }
 
     val wtVModel by viewModels<WTViewModel> {

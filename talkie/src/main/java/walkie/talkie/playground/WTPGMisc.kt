@@ -84,6 +84,7 @@ fun WalkieTalkie.squirrelWheel (scope: CoroutineScope = MainScope(), delay: Long
 
 fun WalkieTalkie.commSquirrelWheel (scope: CoroutineScope, delay: Long = 3003L, addRandom: Long = 10L): Job {
     val tag: String = "commSquirrelWheel/${randomString(2U)}"
+    val wtHub = wtRoot.legacyHub
 
     logd(tag, "Entry")
 
