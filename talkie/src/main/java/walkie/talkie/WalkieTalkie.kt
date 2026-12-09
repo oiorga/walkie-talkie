@@ -18,6 +18,7 @@ import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData
 import walkie.talkie.common.WTDataHub
 import walkie.talkie.common.WTRoot
+import walkie.talkie.common.InitializationStage
 import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.node.NodeId
 import walkie.talkie.playground.commSquirrelWheel
@@ -82,25 +83,31 @@ class WalkieTalkie():
 internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
     logd(tag,"WalkieTalkie.wtHubInit called stage: $stage init")
 
-    for (i in 0..<stage) {
-        if (!wtHub.initStage[i]) {
-            logd(
-                tag,
-                "WalkieTalkie.wtHubInit called stage: $stage init before  stage: $i: ${wtHub.initStage[i]}?"
-            )
-            return wtHub
-        }
+    val initializationStage = when (stage) {
+        0 -> InitializationStage.Core
+        1 -> InitializationStage.Services
+        2 -> InitializationStage.Debug
+        else -> null
     }
 
-    if (wtHub.initStage[stage]) {
+    if (initializationStage == null) {
         logd(
             tag,
-            "WalkieTalkie.wtHubInit stage: $stage already initialized?"
+            "WalkieTalkie.wtHubInit stage: $stage out of range?"
         )
         return wtHub
     }
 
-    when (stage) {
+    if (!wtRoot.beginInitialization(initializationStage)) {
+        logd(
+            tag,
+            "WalkieTalkie.wtHubInit stage: $stage unavailable for current initialization state"
+        )
+        return wtHub
+    }
+
+    try {
+        when (stage) {
         0 -> {
             wtDebug(onOff = BuildConfig.DEBUG)
             wtHub.wtDeviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
@@ -151,16 +158,13 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
         2 -> {
             customDebugInit()
         }
-        else -> {
-            logd(
-                tag,
-                "WalkieTalkie.wtHubInit stage: $stage out of range?"
-            )
-            return wtHub
         }
+    } catch (error: Throwable) {
+        wtRoot.failInitialization(initializationStage, error)
+        throw error
     }
 
-    wtHub.initStage[stage] = true
+    wtRoot.completeInitialization(initializationStage)
     return wtHub
 }
 

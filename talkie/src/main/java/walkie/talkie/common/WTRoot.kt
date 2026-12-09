@@ -38,4 +38,15 @@ class WTRoot {
             CoroutineRuntime.RunDispatcher.Main
         ).also { wtRuntime = it }
     }
+
+    internal fun beginInitialization(stage: InitializationStage): Boolean =
+        wtState.beginInitialization(stage)
+
+    internal fun completeInitialization(stage: InitializationStage) {
+        wtState.completeInitialization(stage)
+    }
+
+    internal fun failInitialization(stage: InitializationStage, error: Throwable) {
+        wtState.failInitialization(stage, error)
+    }
 }

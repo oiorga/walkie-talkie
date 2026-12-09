@@ -68,9 +68,6 @@ class WTDataHub internal constructor (
 
     val tag = TAG
 
-    val initStage: Array<Boolean>
-        get() = wtState.initStage
-
     init {
         logging(true)
         logd(tag, "init")
