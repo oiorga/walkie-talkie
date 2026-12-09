@@ -19,12 +19,10 @@ import walkie.talkie.ui.nav.wtChatUpdateUI
 import walkie.talkie.ui.screens.WTUITheme
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.talkie.api.wtModule.WTModuleOpModApi
-import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtdebug.WTDebugInt
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.runtime.WTMessageBus
-import walkie.talkie.runtime.WTRemoteCall
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.util.CoroutineRuntime
 import walkie.util.Logging
@@ -35,12 +33,10 @@ import walkie.util.randomString
 import walkie.wifidirect.WTWifiDirectManager
 import walkie.wifidirect.WiFiDirectBroadcastReceiver
 
-class WTDataHub private constructor (
-    private val _callMap: WTRemoteCallApi = WTRemoteCall(),
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
-        messageBus = _busMux,
-        remoteCall = _callMap),
+class WTDataHub internal constructor (
+    private val _callMap: WTRemoteCallApi,
+    private val _busMux: WTMessageBus,
+    private val _moduleOp: WTModuleOpModApi,
 ) :
     LoggingApi by Logging,
     WTRemoteCallApi by _callMap,
@@ -49,7 +45,22 @@ class WTDataHub private constructor (
     WTDebugInt
 {
     companion object {
-        val ONE: WTDataHub by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { WTDataHub() }
+        private var installed: WTDataHub? = null
+
+        val ONE: WTDataHub
+            get() = synchronized(this) {
+                installed ?: error("WTDataHub has not been installed by WTRoot")
+            }
+
+        internal fun install(
+            callMap: WTRemoteCallApi,
+            busMux: WTMessageBus,
+            moduleOp: WTModuleOpModApi,
+        ): WTDataHub = synchronized(this) {
+            check(installed == null) { "WTDataHub has already been installed" }
+            WTDataHub(callMap, busMux, moduleOp).also { installed = it }
+        }
+
         const val TAG = "WTDataHub"
     }
 

@@ -1,11 +1,39 @@
 package walkie.talkie.common
 
+import walkie.talkie.api.WTRemoteCallApi
+import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.runtime.WTMessageBus
+import walkie.talkie.runtime.WTModuleOpMod
+import walkie.talkie.runtime.WTRemoteCall
+import walkie.util.CoroutineRuntime
+
 /**
- * Temporary composition-root shell for the incremental WTDataHub refactor.
+ * Composition root for the incremental WTDataHub refactor.
  *
- * Ownership and construction remain delegated to the existing singleton until
- * later migration steps transfer them here.
+ * The legacy hub remains the compatibility facade, while construction of the
+ * shared runtime objects is owned here until later migration steps remove the
+ * facade.
  */
 class WTRoot {
-    val legacyHub: WTDataHub = WTDataHub.ONE
+    private val callMap: WTRemoteCallApi by lazy { WTRemoteCall() }
+    private val busMux: WTMessageBus by lazy { WTMessageBus() }
+    private val moduleOp: WTModuleOpModApi by lazy {
+        WTModuleOpMod(
+            messageBus = busMux,
+            remoteCall = callMap
+        )
+    }
+
+    val legacyHub: WTDataHub by lazy {
+        WTDataHub.install(callMap, busMux, moduleOp)
+    }
+
+    private var wtRuntime: CoroutineRuntime? = null
+
+    internal fun initializeRuntimeIfNeeded(): CoroutineRuntime = synchronized(this) {
+        wtRuntime ?: CoroutineRuntime.Custom(
+            CoroutineRuntime.RunJob.Supervisor,
+            CoroutineRuntime.RunDispatcher.Main
+        ).also { wtRuntime = it }
+    }
 }

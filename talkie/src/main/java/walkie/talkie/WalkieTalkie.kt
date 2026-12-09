@@ -21,7 +21,6 @@ import walkie.talkie.common.WTRoot
 import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.node.NodeId
 import walkie.talkie.playground.commSquirrelWheel
-import walkie.util.CoroutineRuntime
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.api.busAdd
@@ -106,10 +105,9 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
             wtDebug(onOff = BuildConfig.DEBUG)
             wtHub.wtDeviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
             wtHub.wtSystemNodeId = NodeId(wtHub.wtDeviceName, randomString(4U))
-            wtHub.wtRuntime = CoroutineRuntime.Custom(
-                CoroutineRuntime.RunJob.Supervisor,
-                CoroutineRuntime.RunDispatcher.Main)
-            wtHub.wtScope = wtHub.wtRuntime.scope
+            val runtime = wtRoot.initializeRuntimeIfNeeded()
+            wtHub.wtRuntime = runtime
+            wtHub.wtScope = runtime.scope
 
             wtHub.subscribe(
                 to = WTModOpMod.To.CommonData,
