@@ -68,8 +68,6 @@ import walkie.util.api.LoggingApi
 import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
-import walkie.util.tryExecute
-import walkie.util.tryExecuteSuspend
 import kotlin.getValue
 import kotlin.system.exitProcess
 
@@ -103,6 +101,8 @@ class WTActivity(
             addAction(ACTION_WIFI_P2P_LISTEN_STATE_CHANGED)
         }
     }
+
+    private var wifiReceiverRegistered = false
 
     val tag = TAG
 
@@ -151,6 +151,7 @@ class WTActivity(
         val tag = "wifiCleanUp/${randomString(2U)}"
         logd(tag, "onStart")
         super.onStart()
+        registerWifiReceiverIfNeeded()
     }
 
     override fun onRestart() {
@@ -162,6 +163,7 @@ class WTActivity(
     override fun onStop() {
         val tag = "wifiCleanUp/${randomString(2U)}"
         logd(tag, "onStop")
+        unregisterWifiReceiverIfNeeded()
         super.onStop()
 
         if (wtDebug()) {
@@ -191,23 +193,31 @@ class WTActivity(
         }
     }
 
-    override fun onResume() {
-        val tag = "wifiCleanUp/${randomString(2U)}"
-        logd(tag, "onResume")
-
-        super.onResume()
-        wtHub.wtBcastReceiver.also { bcastReceiver ->
-            ContextCompat.registerReceiver(this, bcastReceiver, intentFilter, ContextCompat.RECEIVER_EXPORTED)
+    private fun registerWifiReceiverIfNeeded() {
+        if (wifiReceiverRegistered) {
+            return
         }
+
+        ContextCompat.registerReceiver(
+            this,
+            wtHub.wtBcastReceiver,
+            intentFilter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
+        wifiReceiverRegistered = true
     }
 
-    override fun onPause() {
-        val tag = "wifiCleanUp/${randomString(2U)}"
-        logd(tag, "onPause")
+    private fun unregisterWifiReceiverIfNeeded() {
+        if (!wifiReceiverRegistered) {
+            return
+        }
 
-        super.onPause()
-        wtHub.wtBcastReceiver.also { bcastReceiver ->
-            this.unregisterReceiver(bcastReceiver)
+        try {
+            unregisterReceiver(wtHub.wtBcastReceiver)
+            wifiReceiverRegistered = false
+        } catch (error: IllegalArgumentException) {
+            logd(tag, "Failed to unregister Wi-Fi receiver; registration state retained: $error")
+            throw error
         }
     }
 
@@ -353,39 +363,12 @@ internal fun WTActivity.wifiInitChannel() {
     }
 }
 
-internal fun WTActivity.wifiBindReceiver() {
-    val tag = "wifiBindReceiver/${randomString(2u)}"
-
-    logd(tag, "Entry")
-
-    wtHub.wtBcastReceiver.let { bCastReceiver ->
-        tryExecute (
-            rethrowException = false,
-            crashOnException = false,
-            tryBlock = {
-                unregisterReceiver(bCastReceiver)
-            },
-            onException = { e ->
-                logd(tag, "Broadcast receiver not registered: ${e.toString()}")
-            }
-        )
-
-        ContextCompat.registerReceiver(
-            this,
-            wtHub.wtBcastReceiver,
-            intentFilter,
-            ContextCompat.RECEIVER_EXPORTED
-        )
-    }
-}
-
 internal fun WTActivity.wifiRestartChannel() {
     val tag = "wifiRestartChannel/${randomString(2u)}"
 
     logd(tag, "Entry")
 
     wifiInitChannel()
-    wifiBindReceiver()
     wtHub.wtWifiD.main(1000L)
 }
 
@@ -439,7 +422,6 @@ internal fun WTActivity.wtCustomInit(){
     if (!hasWifiPermissions())
         requestWifiPermissions()
     wifiInitChannel()
-    wifiBindReceiver()
 
     registerRemoteCall(WTRemoteCallId.RCCheckWifiDPermissions) { _ -> hasWifiPermissions() }
     registerRemoteCall(WTRemoteCallId.RCRequestWifiDPermissions) { _ -> requestWifiPermissions() }
