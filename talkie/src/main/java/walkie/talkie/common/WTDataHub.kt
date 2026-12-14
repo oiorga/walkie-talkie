@@ -14,9 +14,7 @@ import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtchat.ChatMessageAbs
 import walkie.talkie.api.wtsystem.NodeIdInt
 import walkie.talkie.globalmap.DiscussionMap
-import walkie.talkie.ui.nav.wtChatUpdateUI
 import walkie.talkie.ui.screens.WTUITheme
-import walkie.talkie.viewmodel.WTViewModel
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtdebug.WTDebugInt
@@ -78,9 +76,6 @@ class WTDataHub internal constructor (
         /* registerRemoteCall(RemoteCallId.RCUpdateUI) { run { updateUiLiveData.update() } } */
     }
 
-    // They say view model should not be exposed here, in the global data structures that keeps general info related to app modules
-    var wtVModel: WTViewModel? = null
-
     var wtSystemNodeId: NodeIdInt
         get() = wtState.systemNodeId
         set(value) {
@@ -134,8 +129,7 @@ class WTDataHub internal constructor (
         logd(tag, "channelId: $busId inputType: $type input: $event")
         when (busId) {
             WTMessageBusId.TOCommonData -> {
-                if (updateUI(event))
-                    updateUiLiveData.update()
+                updateUiLiveData.update(event)
             }
             else -> {
                 logd(tag, "channelId: $busId no service available")
@@ -149,32 +143,22 @@ class WTDataHub internal constructor (
     }
 }
 
-internal fun WTDataHub.updateUI(
-    event: WTBusEvent
-): Boolean {
-    val tag = "updateUI/${randomString(2U)}"
-    val updateUI: Boolean = when (event) {
-        is WTBusEvent.UpdateChatUI -> {
-            wtChatUpdateUI(event.groupType, wtVModel?.currentScreen())
-        }
-        else -> {
-            true
-        }
-    }
-    return updateUI
-}
-
 class UpdateUiLiveData {
+    private var _event: MutableLiveData<WTBusEvent> = MutableLiveData<WTBusEvent>()
     private var _counter: MutableLiveData<Long> = MutableLiveData<Long>()
 
     init {
         _counter.value = 0
     }
 
+    val event: LiveData<WTBusEvent>
+        get() = _event
+
     val counter: LiveData<Long>
         get() = _counter
 
-    fun update() {
+    fun update(event: WTBusEvent) {
+        _event.value = event
         _counter.value = _counter.value?.plus(1)
     }
 }

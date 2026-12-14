@@ -79,6 +79,9 @@ class WTRoot {
 
     private var wtChat: WTChat? = null
 
+    internal fun requireChat(): WTChat =
+        wtChat ?: error("WTChat has not been initialized")
+
     internal fun initializeChat(): WTChat = synchronized(this) {
         check(wtChat == null) { "WTChat has already been initialized" }
         val runtime = wtRuntime

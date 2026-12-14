@@ -119,7 +119,11 @@ class WTActivity(
     }
 
     val wtVModel by viewModels<WTViewModel> {
-        WTViewModelFactory(wtHub)
+        WTViewModelFactory(
+            state = wtRoot.wtState,
+            chat = wtRoot.requireChat(),
+            debug = wtRoot.wtDebug
+        )
     }
 
     val wtComm: WTComm
@@ -229,7 +233,9 @@ class WTActivity(
         super.onCreate(savedInstanceState)
 
         wtVModel.lateInit()
-        wtHub.updateUiLiveData.counter.observe(this, Observer<Long> { wtVModel.changed() })
+        wtHub.updateUiLiveData.event.observe(this, Observer<WTBusEvent> { event ->
+            wtVModel.onUiUpdate(event)
+        })
 
         customComposablesInit()
 

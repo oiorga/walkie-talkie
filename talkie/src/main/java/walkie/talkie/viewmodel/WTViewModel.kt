@@ -20,9 +20,13 @@ import walkie.talkie.api.wtchat.DiscussionAbs
 import walkie.talkie.api.wtchat.DiscussionMapAbs
 import walkie.talkie.api.wtdebug.WTDebugInt
 import walkie.talkie.api.wtmisc.WTNavigation
-import walkie.talkie.common.WTDataHub
+import walkie.talkie.api.WTBusEvent
+import walkie.talkie.common.WTChat
+import walkie.talkie.common.WTDebug
+import walkie.talkie.common.WTState
 import walkie.talkie.node.NodeId
 import walkie.talkie.ui.nav.WTNavGraph
+import walkie.talkie.ui.nav.wtChatUpdateUI
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
@@ -32,19 +36,23 @@ import walkie.util.randomString
 enum class UIMessageAction {Send, Receive}
 
 class WTViewModelFactory(
-    private val wtHub: WTDataHub
+    private val state: WTState,
+    private val chat: WTChat,
+    private val debug: WTDebug,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(WTViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return WTViewModel(wtHub) as T
+            return WTViewModel(state, chat, debug) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }
 
 class WTViewModel (
-    val wtHub: WTDataHub,
+    private val wtState: WTState,
+    val wtChat: WTChat,
+    private val wtDebugState: WTDebug,
 ) : ViewModel(), WTDebugInt,
     LoggingApi by Logging{
     companion object {
@@ -100,9 +108,16 @@ class WTViewModel (
     }
 
     fun lateInit() {
-        wtHub.wtVModel = this
-        discussionMap = wtHub.wtGlobalDiscussionMap.discussionMap
-        wtSystemNode = wtHub.wtSystemNodeId as NodeId
+        discussionMap = wtChat.discussionMap.discussionMap
+        wtSystemNode = wtState.systemNodeId as NodeId
+    }
+
+    fun onUiUpdate(event: WTBusEvent) {
+        if (event !is WTBusEvent.UpdateChatUI ||
+            wtChatUpdateUI(event.groupType, currentScreen())
+        ) {
+            changed()
+        }
     }
     
     fun changed() {
@@ -114,7 +129,7 @@ class WTViewModel (
     fun processMessage(message: ChatMessage, action: UIMessageAction) {
         if (UIMessageAction.Send == action) {
             viewModelScope.launch {
-                wtHub.sendChatMessage(message)
+                wtChat.sendMessage(message)
             }
         }
     }
@@ -162,8 +177,8 @@ class WTViewModel (
             WTNavigation.LocalChatTesting,
             WTNavigation.LocalDebugItem -> {
                 chatDiscussionId = nextDiscussionId
-                wtHub.wtCurrentDiscussionId = chatDiscussionId!!
-                chatDiscussion = wtHub.wtGlobalDiscussionMap.discussionMap[chatDiscussionId]!!
+                wtState.currentDiscussionId = chatDiscussionId!!
+                chatDiscussion = wtChat.discussionMap.discussionMap[chatDiscussionId]!!
             }
             WTNavigation.WT -> { }
             WTNavigation.Main -> { }
@@ -180,13 +195,10 @@ class WTViewModel (
         val tag = "onCleared/${randomString(2U)}"
         logd(tag, "$this:$tag onCleared()")
         viewModelScope.cancel()
-        if (wtHub.wtVModel === this) {
-            wtHub.wtVModel = null
-        }
     }
 
     override fun wtDebug(onOff: Boolean?): Boolean {
-        return wtHub.wtDebug(onOff)
+        return wtDebugState.wtDebug(onOff)
     }
 }
 
@@ -198,7 +210,7 @@ internal fun WTViewModel.openChatOnClick(
 
     logd(tag, "Entry: ${currentScreen()} dId: $nextDiscussionId")
     viewModelScope.launch {
-        wtHub.wtGlobalDiscussionMap.createDiscussion(
+        wtChat.discussionMap.createDiscussion(
             chatGroupId,
             NodeId.Builder().id(peer.id).unique(peer.unique!!).build()
         )
