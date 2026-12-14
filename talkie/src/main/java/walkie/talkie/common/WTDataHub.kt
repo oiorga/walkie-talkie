@@ -38,6 +38,7 @@ class WTDataHub internal constructor (
     private val _busMux: WTMessageBus,
     private val _moduleOp: WTModuleOpModApi,
     private val wtState: WTState,
+    private val commProvider: () -> WTComm,
 ) :
     LoggingApi by Logging,
     WTRemoteCallApi by _callMap,
@@ -58,9 +59,11 @@ class WTDataHub internal constructor (
             busMux: WTMessageBus,
             moduleOp: WTModuleOpModApi,
             state: WTState,
+            commProvider: () -> WTComm,
         ): WTDataHub = synchronized(this) {
             check(installed == null) { "WTDataHub has already been installed" }
-            WTDataHub(callMap, busMux, moduleOp, state).also { installed = it }
+            WTDataHub(callMap, busMux, moduleOp, state, commProvider)
+                .also { installed = it }
         }
 
         const val TAG = "WTDataHub"
@@ -103,7 +106,8 @@ class WTDataHub internal constructor (
     val wtGlobalGroupMap: ChatGroupMap
         get() = wtChat.groupMap
 
-    lateinit var wtComm: WTComm
+    val wtComm: WTComm
+        get() = commProvider()
     lateinit var wtWifiD: WTWifiDirectManager
     lateinit var wtBcastReceiver: WiFiDirectBroadcastReceiver
 

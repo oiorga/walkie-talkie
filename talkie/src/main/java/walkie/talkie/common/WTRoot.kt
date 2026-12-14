@@ -4,6 +4,7 @@ import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.wtModule.WTModuleOpModApi
 import walkie.chat.ChatDiscussionMap
 import walkie.chat.ChatGroupMap
+import walkie.comm.WTComm
 import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.runtime.WTModuleOpMod
@@ -30,7 +31,13 @@ class WTRoot {
     }
 
     val legacyHub: WTDataHub by lazy {
-        WTDataHub.install(callMap, busMux, moduleOp, wtState)
+        WTDataHub.install(
+            callMap = callMap,
+            busMux = busMux,
+            moduleOp = moduleOp,
+            state = wtState,
+            commProvider = { requireCommunication() }
+        )
     }
 
     private var wtRuntime: CoroutineRuntime? = null
@@ -41,6 +48,21 @@ class WTRoot {
             CoroutineRuntime.RunDispatcher.Main
         ).also { wtRuntime = it }
     }
+
+    private var wtComm: WTComm? = null
+
+    internal fun initializeCommunication(): WTComm = synchronized(this) {
+        check(wtComm == null) { "WTComm has already been initialized" }
+        val runtime = wtRuntime
+            ?: error("Coroutine runtime must be initialized before WTComm")
+        WTComm(
+            nodeId = wtState.systemNodeId,
+            scope = runtime.scope
+        ).also { wtComm = it }
+    }
+
+    private fun requireCommunication(): WTComm =
+        wtComm ?: error("WTComm has not been initialized")
 
     internal fun beginInitialization(stage: InitializationStage): Boolean =
         wtState.beginInitialization(stage)

@@ -133,15 +133,15 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
             wtHub.wtGlobalDiscussionMap.updateUiLiveData =
                 wtHub.updateUiLiveData
 
-            wtHub.wtComm = WTComm(wtHub.wtSystemNodeId, wtHub.wtScope)
+            val wtComm = wtRoot.initializeCommunication()
 
             wtHub.busAdd(
                 wtHub.wtGlobalDiscussionMap,
-                wtHub.wtComm,
+                wtComm,
                 wtHub.wtWifiD,
                 wtHub.wtBcastReceiver,
-                wtHub.wtComm.wtPRMComm,
-                wtHub.wtComm.wtPRMComm.wtIPComm)
+                wtComm.wtPRMComm,
+                wtComm.wtPRMComm.wtIPComm)
 
         }
         2 -> {
