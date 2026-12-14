@@ -110,12 +110,12 @@ class WTActivity(
         application as WalkieTalkie
     }
 
-    private val wtRoot by lazy {
+    val wtRoot by lazy {
         walkieTalkie.wtRoot
     }
 
     val wtHub by lazy {
-        wtRoot.legacyHub
+        wtRoot
     }
 
     val wtVModel by viewModels<WTViewModel> {
@@ -432,11 +432,7 @@ internal fun WTActivity.wtCustomInit(){
     registerRemoteCall(WTRemoteCallId.RCCheckWifiDPermissions) { _ -> hasWifiPermissions() }
     registerRemoteCall(WTRemoteCallId.RCRequestWifiDPermissions) { _ -> requestWifiPermissions() }
     remoteCallAdd( wtHub.wtWifiD)
-    busJoin(wtHub)
-
-    /*
-    pipeSubscribe(PipeId.ToActivity, wtScope, true,::onPipeMessage)
-    */
+    busJoin(wtRoot.messageBus)
 
     subscribe(
         to = WTModOpMod.To.Activity,

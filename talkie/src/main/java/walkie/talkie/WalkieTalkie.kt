@@ -14,7 +14,6 @@ import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtdebug.WTDebugInt
 import walkie.talkie.api.wtModule.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData
-import walkie.talkie.common.WTDataHub
 import walkie.talkie.common.WTRoot
 import walkie.talkie.common.InitializationStage
 import walkie.talkie.node.NodeId
@@ -43,7 +42,7 @@ class WalkieTalkie():
     val tag = TAG
 
     val wtRoot: WTRoot = WTRoot()
-    val wtHub: WTDataHub = wtRoot.legacyHub
+    val wtHub: WTRoot = wtRoot
 
     init {
         Logging.setGlobal(true)
@@ -77,7 +76,7 @@ class WalkieTalkie():
     }
 }
 
-internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
+internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
     logd(tag,"WalkieTalkie.wtHubInit called stage: $stage init")
 
     val initializationStage = when (stage) {
@@ -109,18 +108,16 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
             wtDebug(onOff = BuildConfig.DEBUG)
             wtHub.wtDeviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
             wtHub.wtSystemNodeId = NodeId(wtHub.wtDeviceName, randomString(4U))
-            val runtime = wtRoot.initializeRuntimeIfNeeded()
-            wtHub.wtRuntime = runtime
-            wtHub.wtScope = runtime.scope
+            wtRoot.initializeRuntimeIfNeeded()
 
-            wtHub.subscribe(
+            wtHub.moduleOperations.subscribe(
                 to = WTModOpMod.To.CommonData,
                 onEvent = WTModOpMod.OnEvent(
                     scope = wtHub.wtScope,
                     onEventCall = { busId, message ->
-                        wtHub.onBusMessage(
+                        wtRoot.onCommonDataMessage(
                             busId = busId,
-                            msg = WTBusMessage(message.value!!)
+                            message = WTBusMessage(message.value!!)
                         )
                     }
                 )
@@ -129,13 +126,13 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTDataHub {
         1 -> {
             wifiDInit()
             wtHub.updateUiLiveData = UpdateUiLiveData()
-            wtHub.wtChat = wtRoot.initializeChat()
+            wtRoot.initializeChat()
             wtHub.wtGlobalDiscussionMap.updateUiLiveData =
                 wtHub.updateUiLiveData
 
             val wtComm = wtRoot.initializeCommunication()
 
-            wtHub.busAdd(
+            wtHub.messageBus.busAdd(
                 wtHub.wtGlobalDiscussionMap,
                 wtComm,
                 wtHub.wtWifiD,

@@ -21,8 +21,7 @@ sealed interface InitializationState {
 }
 
 /**
- * Root-owned application state introduced incrementally by the WTDataHub
- * refactor.
+ * Root-owned application state for the Walkie Talkie runtime.
  */
 class WTState {
     lateinit var systemNodeId: NodeIdInt

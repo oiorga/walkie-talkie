@@ -9,8 +9,7 @@ import walkie.talkie.api.wtsystem.NodeIdInt
 import walkie.talkie.globalmap.DiscussionMap
 
 /**
- * Owns the existing chat maps and operations while WTDataHub remains a
- * compatibility facade.
+ * Owns the existing chat maps and operations for the application runtime.
  */
 class WTChat(
     private val state: WTState,
