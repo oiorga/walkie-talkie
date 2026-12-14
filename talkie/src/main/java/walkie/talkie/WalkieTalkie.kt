@@ -73,7 +73,7 @@ class WalkieTalkie():
     }
 
     override fun wtDebug(onOff: Boolean?): Boolean {
-        return wtHub.wtDebug(onOff)
+        return wtRoot.wtDebug.wtDebug(onOff)
     }
 }
 

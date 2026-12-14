@@ -129,7 +129,7 @@ class WTActivity(
         get() = wtHub.wtScope
 
     fun wtDebug (): Boolean {
-        return wtHub.wtDebug()
+        return wtRoot.wtDebug.wtDebug()
     }
 
     init {

@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import kotlinx.coroutines.CoroutineScope
 import walkie.chat.ChatGroupMap
 import walkie.comm.WTComm
-import walkie.talkie.BuildConfig
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.wtchat.ChatGroupIdInt
@@ -38,6 +37,7 @@ class WTDataHub internal constructor (
     private val _busMux: WTMessageBus,
     private val _moduleOp: WTModuleOpModApi,
     private val wtState: WTState,
+    private val debug: WTDebug,
     private val commProvider: () -> WTComm,
 ) :
     LoggingApi by Logging,
@@ -59,10 +59,11 @@ class WTDataHub internal constructor (
             busMux: WTMessageBus,
             moduleOp: WTModuleOpModApi,
             state: WTState,
+            debug: WTDebug,
             commProvider: () -> WTComm,
         ): WTDataHub = synchronized(this) {
             check(installed == null) { "WTDataHub has already been installed" }
-            WTDataHub(callMap, busMux, moduleOp, state, commProvider)
+            WTDataHub(callMap, busMux, moduleOp, state, debug, commProvider)
                 .also { installed = it }
         }
 
@@ -116,13 +117,10 @@ class WTDataHub internal constructor (
 
     /* lateinit var wtLCObs: LifeCycleObserver */
 
-    private var wtDebug: Boolean? = BuildConfig.DEBUG
-
     var customComposables: MutableMap<String, @Composable (Modifier, WTUITheme) -> Unit> = mutableMapOf()
 
     override fun wtDebug(onOff: Boolean? ): Boolean {
-        if (null != onOff) wtDebug = onOff
-        return (true == wtDebug)
+        return debug.wtDebug(onOff)
     }
 
     override suspend fun onBusMessage(

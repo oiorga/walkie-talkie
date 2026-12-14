@@ -20,6 +20,7 @@ import walkie.util.CoroutineRuntime
  */
 class WTRoot {
     val wtState: WTState = WTState()
+    val wtDebug: WTDebug = WTDebug()
 
     private val callMap: WTRemoteCallApi by lazy { WTRemoteCall() }
     private val busMux: WTMessageBus by lazy { WTMessageBus() }
@@ -36,6 +37,7 @@ class WTRoot {
             busMux = busMux,
             moduleOp = moduleOp,
             state = wtState,
+            debug = wtDebug,
             commProvider = { requireCommunication() }
         )
     }
