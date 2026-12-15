@@ -41,5 +41,8 @@ replay_pid*
 .kotlin/
 
 
-# docs is hodden for now
+# docs is hidden for now
 docs/
+
+# .aigent is hidden for now
+.aigents/
