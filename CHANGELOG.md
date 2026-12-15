@@ -1,9 +1,86 @@
 # Captain's log
 
 
-## 2026-10-05 - Bump
+## 2026-12-15 - Bump
 
 # -------------------
+
+
+## 2026-12-15 - Updates since the last entry
+
+# Changes implemented with assistance from Codex - experimental.
+
+# Commits
+
+- e96d358 - Remove deprecated AGP options and unnecessary manifest theme override
+- eb81441 - Fix AGP library constraints import warning
+- 354705d - Migrate deprecated APIs and isolate unchecked casts
+- dda3d0b - Remove redundant Elvis expressions from:
+- 229fd2c - Reduce Kotlin compiler warnings
+- 5b16343 - Updated .gitignore
+- d3ad65f - Decompose WTDataHub responsibilities (12)
+- f5f3cd9 - Decompose WTDataHub responsibilities (11)
+- 6f51072 - Decompose WTDataHub responsibilities (10)
+- f153191 - Decompose WTDataHub responsibilities (9)
+- 5380755 - Decompose WTDataHub responsibilities (8)
+- c4a9bd3 - Decompose WTDataHub responsibilities (7)
+- 4099826 - Decompose WTDataHub responsibilities (6)
+- 7908e9e - Decompose WTDataHub responsibilities (5)
+- d566a51 - Decompose WTDataHub responsibilities (4)
+- 12b2532 - Decompose WTDataHub responsibilities (3)
+- 3a95138 - Decompose WTDataHub responsibilities (2)
+- a8ce850 - Decompose WTDataHub responsibilities (1)
+- 02795d4 - Refactoring. Separate Talkie APIs from runtime implementations
+- dd40371 - Implement typed message bus events across the app
+- 9f2cac9 - Replace manual mutex handling with withLock in WTGlobalDiscussionMap.
+
+
+## 2026-12-04 - Updates since the last entry
+- 1bf0e27 - Test 123
+- 317533f - Minor change for testing...
+- 011204e - Refactor and clean up the chat module
+- d98fdd3 - Migrate to AGP built-in Kotlin support
+- 772ef42 - Gradle conf files cleanup
+- 3ae7042 - Use AndroidSourceSet.kotlin to handle additional Kotlin source directories, instead AndroidSourceSet.java
+- 26e4a07 - Add Kotlin version reference to kotlin-reflect dependency
+- a122f07 - Upgrade to te latest suggested build component tools
+- 91d30f5 - Refactor common exception handling mechanism
+- ee39dd3 - Refactor Logging capability into a singleton facade
+- a5cbfd8 - Logging: Refactor Logging module. Added LoggingApi state management and class identification - transitory
+- cdcabf0 - Minor Refactors in utils area
+- c368088 - Add Kotlin KClass and receiver type-resolution utilities
+- 54d6ef2 - LogUtils: make thread-safe, fix callback replacement and double counter increment
+- 8fe5e8e - ModuleApi: Align naming convention
+- 5684b5d - Introduce generic ModuleOpMod abstraction as a common operation model for modules
+- 3b21426 - Temporary commit(2nd) prior to transitioning to refactored WT/Module/Api component
+- 5cae541 - Temporary commit prior to transitioning to refactored WT/Module/Api component
+- 6e4f7e6 - Mesh: Create MeshApi interface for properly exposing Mesh functionality
+- 7ab31b8 - EventDispatcher: Cleanup
+- 405866f - Clean up the Exception wrapper
+- 48393b8 - RemoteCall: Refactor base implementation and API specialization
+- b773746 - MessageBus: Refactor generic API to preserve concrete message types
+- 877fd01 - RemoteCall module: Minor Refactoring.
+- 43af089 - AGP upgrade to 9.5.1
+- 963e6aa - MessageBus: Refactor separation of generic implementation and concrete instantiation
+- bd45e7a - RemoteCall module: Minor API renaming
+- b3c72f0 - AGP upgrade to 9.5.0
+- 057e133 - Cleanup
+- 75bf514 - Refactor remote-call infrastructure and module operation interfaces
+- 4b84d5a - Rename PipeMessageType to WTBusMessageType
+- edbb572 - MessageBus: Consistent renaming
+- 01a43e1 - Activity and ViewModel: Cleanup and corrections
+- 4f45f6b - Mesh: Add age support for peers. Aging out TBD.
+- c5ed957 - Refactor BlockingQueue with API abstraction and typed results
+- 2a6c07f - Mesh. Introduce generic MeshKey interface to represent peer keys and root state
+- 44c55c6 - Mesh: Remove unused kToKTable structure
+- 48178be - Mesh module: Refactor peer lookup API and expose peer information age
+- 389f383 - Add thread safety for EventDispatcher mechanism.
+- 392164e - Add retry support to GenericBlockingQueueAbs enqueue operations
+- 525db81 - Clean addPeer routine.
+- 8fd39ee - Refactor processInPeers routine to reduce mutex scope to avoid potential race conditions.
+- 45da3e1 - Refactor broadcastPeers routine to reduce mutex scope to avoid potential race conditions
+- 34efc0f - Replace mesh semaphore with coroutine mutex
+- c1f8eb7 - Upgrade AGP to 9.4.1
 
 
 ## 2026-07-17 - ModuleOp interface for unified inter-module communication
