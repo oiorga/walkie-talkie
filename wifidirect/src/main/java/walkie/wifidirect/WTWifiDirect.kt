@@ -391,7 +391,6 @@ class WTWifiDirect(
                 val error =
                     WTWifiDirectResult.p2pError(
                         res.reason
-                            ?: WifiP2pManager.ERROR
                     )
 
                 if (null != failureMsg) logd(

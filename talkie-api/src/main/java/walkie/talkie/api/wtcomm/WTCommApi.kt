@@ -101,14 +101,14 @@ data class CommPacket (
 
     override fun hashCode(): Int {
         var result = directReceiver?.hashCode() ?: 0
-        result = 31 * result + (receiverId.hashCode() ?: 0)
-        result = 31 * result + (receiverUnique.hashCode() ?: 0)
-        result = 31 * result + (groupId.hashCode() ?: 0)
-        result = 31 * result + (groupIdType.hashCode() ?: 0)
-        result = 31 * result + (senderId.hashCode() ?: 0)
-        result = 31 * result + (senderUnique.hashCode() ?: 0)
+        result = 31 * result + receiverId.hashCode()
+        result = 31 * result + receiverUnique.hashCode()
+        result = 31 * result + groupId.hashCode()
+        result = 31 * result + groupIdType.hashCode()
+        result = 31 * result + senderId.hashCode()
+        result = 31 * result + senderUnique.hashCode()
         result = 31 * result + payloadValue.contentHashCode()
-        result = 31 * result + (payloadType.hashCode() ?: 0)
+        result = 31 * result + payloadType.hashCode()
         result = 31 * result + payloadTimeStampCreation.hashCode()
         return result
     }

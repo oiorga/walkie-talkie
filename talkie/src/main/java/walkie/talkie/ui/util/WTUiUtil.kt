@@ -430,7 +430,7 @@ internal fun BottomBarUI(wtUITheme: WTUITheme) {
 
 @Composable
 inline fun<reified T, reified K> T.Compose(key: K? = null, content: @Composable() T.() -> Unit) {
-    val kKey: MutableState<K?>? = remember { mutableStateOf(key) } ?: null
+    val kKey: MutableState<K?> = remember { mutableStateOf(key) }
     run {
         run { kKey }
         content()

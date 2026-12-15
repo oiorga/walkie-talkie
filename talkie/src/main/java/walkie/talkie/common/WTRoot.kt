@@ -135,7 +135,6 @@ class WTRoot : LoggingApi by Logging {
     internal fun initializeChat(): WTChat = synchronized(this) {
         check(chatInstance == null) { "WTChat has already been initialized" }
         val runtime = wtRuntime
-            ?: error("Coroutine runtime must be initialized before WTChat")
         val groupMap = ChatGroupMap()
         val discussionMap = DiscussionMap(
             discussionMap = ChatDiscussionMap(),
