@@ -51,9 +51,9 @@ internal fun WTWifiDirectManager.wtWifiDirectInfo() : String {
             "\n\tClient List: " + wtWifi.clientList?.joinToString(" ") { "\t[${it.deviceName}]" }
 
     val currentState = wtWifi.state
-    val peersDiscoveryState = (currentState is WTWifiState.Enabled && (currentState as WTWifiState.Enabled).peersDiscovery)
-    val serviceDiscoveryActive = (currentState is WTWifiState.Enabled && (currentState as WTWifiState.Enabled).serviceDiscovery)
-    val serviceAdvAdd = (currentState is WTWifiState.Enabled && (currentState as WTWifiState.Enabled).advertiseLocalService)
+    val peersDiscoveryState = (currentState is WTWifiState.Enabled && currentState.peersDiscovery)
+    val serviceDiscoveryActive = (currentState is WTWifiState.Enabled && currentState.serviceDiscovery)
+    val serviceAdvAdd = (currentState is WTWifiState.Enabled && currentState.advertiseLocalService)
     val connecting = wtWifi.isWTServicePeerPresent
 
     info += "\nTick / Reset Countdown: ${wtWifi.tick} / ${if (wtWifi.isReady) "Off" else channelCountdown}"

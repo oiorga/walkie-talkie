@@ -147,13 +147,13 @@ internal fun WTActivity.DebugMainScreen(
                 chatGroupId.type == ChatGroupType.LocalChatTesting ||
                 chatGroupId.type == ChatGroupType.RemoteChatTesting
             ) {
-                logd(TAGKClass, tag, "Creating navNode: chatGroupId: ${chatGroupId.groupId.toString()}")
+                logd(TAGKClass, tag, "Creating navNode: chatGroupId: ${chatGroupId.groupId}")
                 val randomTrue = Random.nextBoolean()
                 val navNode = WTNavNode(
                     route = wtChatTypeToNavScreen(chatGroupId.type),
                     /* value = chatGroupId, */
                     onClick = if (randomTrue) { {
-                            logd(TAGKClass, tag, "onClick: chatGroupId: ${chatGroupId.groupId.toString()}")
+                            logd(TAGKClass, tag, "onClick: chatGroupId: ${chatGroupId.groupId}")
                             onDiscussionItemClick(mainVModel, chatGroupId as ChatGroupId)
                             mainVModel.switchToScreen(mainVModel.nextScreen())
                         } } else null

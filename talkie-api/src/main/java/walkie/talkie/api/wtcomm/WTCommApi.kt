@@ -70,11 +70,11 @@ data class CommPacket (
         if (logF) Log.d(tag, tag +
                 "\n receiver: " + this.receiverUId()+
                 "\n sender: " + this.senderUId() +
-                "\n groupId: " + this.groupId.toString() +
+                "\n groupId: " + this.groupId +
                 "\n groupType: " + this.groupIdType +
                 "\n chatMessage: " +
                 "\n  value: ${this.payloadValue.decodeToString()}" +
-                "\n  type: ${this.payloadType.toString()}" +
+                "\n  type: ${this.payloadType}" +
                 "\n  timeStamp: ${this.payloadTimeStampCreation.toString()}"
         )
     }

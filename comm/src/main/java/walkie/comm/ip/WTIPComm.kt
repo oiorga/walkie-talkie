@@ -195,7 +195,7 @@ class WTIPComm (
 suspend fun WTIPComm.wifiServerCallback(client: Socket, input: Scanner) {
     val tag = "wifiServerCallback/${randomString(2u)}"
 
-    logd(TAGKClass, tag, "From ${client.inetAddress.hostAddress?.toString()}")
+    logd(TAGKClass, tag, "From ${client.inetAddress.hostAddress}")
 
     var jSon = ""
     while (input.hasNextLine()) {
@@ -218,13 +218,15 @@ fun WTIPComm.wifiServerProcessInput(jSon: String) {
         throw (exc)
     }
 
-    logd(TAGKClass,tag,"Received(1): ${decodedJSon!!.ipCommType} -> ${decodedJSon!!.toJson()} ")
+    val decodedJson = decodedJSon ?: error("$tag: decoded packet is null")
 
-    when (decodedJSon.ipCommType) {
+    logd(TAGKClass,tag,"Received(1): ${decodedJson.ipCommType} -> ${decodedJson.toJson()} ")
+
+    when (decodedJson.ipCommType) {
         WTIPCommPacketType.Data -> {
             var commPacket: CommPacket? = null
             logd(TAGKClass, tag,"Decoding input Json CommPacket")
-            exc = tryExecute(TAGKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJSon!!.jsonString) }
+            exc = tryExecute(TAGKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJson.jsonString) }
             if (null != exc) {
                 logd (tag, "Exception while decoding encoded input jSon")
                 /* Hiding a bug/crash */
@@ -243,14 +245,14 @@ fun WTIPComm.wifiServerProcessInput(jSon: String) {
             send(
                 to = WTModOpMod.To.PRMComm,
                 modMsg = WTModOpMod.Msg(
-                    WTBusEvent.ControlMesh(decodedJSon.jsonString)
+                    WTBusEvent.ControlMesh(decodedJson.jsonString)
                 )
             )
         }
         else -> {
             logd(TAGKClass,
                 tag,
-                "Received(2): Unknown JSon type: ${decodedJSon.ipCommType}")
+                "Received(2): Unknown JSon type: ${decodedJson.ipCommType}")
         }
     }
 }

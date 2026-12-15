@@ -566,7 +566,7 @@ data class WTWifiDB(
                 )
     val cachedServiceRecord: Map<String, String>?
         get() =
-            if ((state is WTWifiState.Enabled) && (state as WTWifiState.Enabled).advertiseLocalService)
+            if ((state is WTWifiState.Enabled) && state.advertiseLocalService)
                 localServiceRecord
             else
                 null

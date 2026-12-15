@@ -45,12 +45,11 @@ abstract class ModuleOpMod<
     }
 
     fun modOpMessage(msg: BusMessageApi<MType, DType>): ModOpMod.Message<MsgApi, MType, DType> {
-        val tag = "modOpMessage/${randomString(2U)}"
         return ModOpMod.Message.build(
             type = msg.type,
             value = msg.data,
             build = { type, value ->
-                busMessageFactory?.invoke(type, value) ?: error ("$tag busMessageFactory is null")
+                busMessageFactory.invoke(type, value)
             }
         )
     }
@@ -74,8 +73,7 @@ abstract class ModuleOpMod<
     }
 
     fun busMessage(msg: ModOpMod.Message<MsgApi, MType, DType>): MsgApi {
-        val tag = "busMessage/${randomString(2U)}"
-        return busMessageFactory?.invoke(msg.type, msg.value) ?: error ("$tag busMessageFactory is null")
+        return busMessageFactory.invoke(msg.type, msg.value)
     }
 
     override fun send(
