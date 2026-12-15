@@ -43,11 +43,20 @@ abstract class RemoteCallBase<CallId, CallInput, CallResult> :
         }
     }
 
+    /**
+     * The map is heterogeneous at its storage boundary, but each CallId is
+     * registered with a handler matching the CallInput/CallResult pair used by
+     * its caller. Keep the unchecked cast isolated at that boundary.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun handlerFor(remoteCallId: CallId): RemoteCallHandlerBaseApi<CallInput, CallResult>? =
+        _callMap[remoteCallId] as? RemoteCallHandlerBaseApi<CallInput, CallResult>
+
     override fun remoteCall(
         remoteCallId: CallId,
         input: CallInput
     ): CallResult = synchronized(lock) {
-        _callMap[remoteCallId] as? RemoteCallHandlerBaseApi<CallInput, CallResult>
+        handlerFor(remoteCallId)
     }?.call(input) ?: run {
         Log.d(tag, "$tag: call: callback $remoteCallId does not exist")
         error("$tag: call: callback $remoteCallId does not exist")
@@ -56,7 +65,7 @@ abstract class RemoteCallBase<CallId, CallInput, CallResult> :
     override fun remoteCall(
         remoteCallId: CallId
     ): CallResult = synchronized(lock) {
-        _callMap[remoteCallId] as? RemoteCallHandlerBaseApi<CallInput, CallResult>
+        handlerFor(remoteCallId)
     }?.call(null) ?: run {
         Log.d(tag, "$tag: call: callback $remoteCallId does not exist")
         error("$tag: call: callback $remoteCallId does not exist")

@@ -412,7 +412,14 @@ internal fun TopBarUI(
         expandedHeight = expandedHeight ?: TopAppBarDefaults.TopAppBarExpandedHeight,
         windowInsets = windowInsets ?: TopAppBarDefaults.windowInsets,
         scrollBehavior = scrollBehavior ?: TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState()),
-        colors = colors ?: TopAppBarColors(containerColor = wtUITheme.topBgColor, wtUITheme.topBgColor, wtUITheme.topBgColor, wtUITheme.topBgColor, wtUITheme.topBgColor,)
+        colors = colors ?: TopAppBarColors(
+            containerColor = wtUITheme.topBgColor,
+            scrolledContainerColor = wtUITheme.topBgColor,
+            navigationIconContentColor = wtUITheme.topBgColor,
+            titleContentColor = wtUITheme.topBgColor,
+            actionIconContentColor = wtUITheme.topBgColor,
+            subtitleContentColor = wtUITheme.topBgColor,
+        )
     )
 }
 

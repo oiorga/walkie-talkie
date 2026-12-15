@@ -17,7 +17,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
 import android.provider.Settings
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -245,13 +244,6 @@ class WTActivity(
         /* In order to be able to use Java sockets from this activity */
         StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().permitAll().build())
         enableEdgeToEdge()
-
-        /* In order to have the topBar not to scroll up when textInput. To Revisit */
-        /* Redundant with
-           <activity android:windowSoftInputMode="adjustResize" </activity>
-           in AndroidManifest.xml
-        */
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         logd(tag, "navDest: ${wtVModel.currentScreen()}")
 
