@@ -38,22 +38,32 @@ inline fun <reified T> T.getDeclaredSimpleName(enclosingClass: KClass<*>? = null
         )
 }
 
+/*
 @PublishedApi
-internal inline fun <reified T> T.resolveKClass(runtimeType: Boolean = false): KClass<*> =
-    if (runtimeType) this?.let { it::class } ?: T::class else T::class
+internal inline fun <reified T> T.declaredKClass(): KClass<*> =
+    T::class
 
-inline fun <reified T> T.simpleNameOrJvm(runtimeType: Boolean = false): String {
-    val kClass = resolveKClass(runtimeType)
+@PublishedApi
+internal inline fun <reified T> T.runtimeKClass(): KClass<*> =
+    this?.let { it::class } ?: T::class
+*/
+
+@PublishedApi
+internal inline fun <reified T> T.resolveKClass(runtime: Boolean = true): KClass<*> =
+    if (runtime) { this?.let { it::class } ?: T::class } else { T::class }
+
+inline fun <reified T> T.simpleNameOrJvm(runtime: Boolean = true): String {
+    val kClass = resolveKClass(runtime)
     return kClass.simpleName?.takeIf { it.isNotBlank() } ?: kClass.java.simpleName
 }
 
-inline fun <reified T> T.qualifiedNameOrJvm(runtimeType: Boolean = false): String {
-    val kClass = resolveKClass(runtimeType)
+inline fun <reified T> T.qualifiedNameOrJvm(runtime: Boolean = true): String {
+    val kClass = resolveKClass(runtime)
     return kClass.qualifiedName?.takeIf { it.isNotBlank() } ?: kClass.java.name
 }
 
-inline fun <reified T> T.jvmEnclosingClassSimpleName(runtimeType: Boolean = false): String? {
-    val kClass = resolveKClass(runtimeType)
+inline fun <reified T> T.jvmEnclosingClassSimpleName(runtime: Boolean = true): String? {
+    val kClass = resolveKClass(runtime)
     return kClass.java.enclosingClass?.simpleName?.takeIf { it.isNotBlank() }
 }
 

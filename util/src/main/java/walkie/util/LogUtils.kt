@@ -29,6 +29,7 @@ inline fun <reified T: LoggingApi> T.logging(enable: Boolean = true,
     Logging.registerLog(classTag, enable, extraCall)
 }
 
+/*
 inline fun <reified T: LoggingApi> T.logd(enclosingClass: KClass<*>? = null, message: String? = null, logF: Boolean = true) {
     if (logF && Logging.isEnabled()) {
         if (Logging.iLog()) {
@@ -38,26 +39,7 @@ inline fun <reified T: LoggingApi> T.logd(enclosingClass: KClass<*>? = null, mes
         log(enclosingClass) { classTag -> logdEmit(classTag, null, message) }
     }
 }
-
-inline fun <reified T: LoggingApi> T.logd(enclosingClass: KClass<*>? = null, tag: String, message: String? = null, logF: Boolean = true) {
-    if (logF && Logging.isEnabled()) {
-        if (Logging.iLog()) {
-            val iTag = "${Logging.TAG}/logd2"
-            LoggingApi.d(iTag, "logd calling log: enclosingClass: $enclosingClass tag: $tag")
-        }
-        log(enclosingClass) { classTag -> logdEmit(classTag, tag, message) }
-    }
-}
-
-inline fun <reified T: LoggingApi> T.logdAppend(enclosingClass: KClass<*>? = null, tag: String, message: String = "", logF: Boolean = true) {
-    if (logF && Logging.isEnabled()) {
-        if (Logging.iLog()) {
-            val iTag = "${Logging.TAG}/logAppend2"
-            LoggingApi.d(iTag, "logdAppend calling log: tag: $tag")
-        }
-        log(enclosingClass) { classTag -> logdAppendEmit(classTag, tag, message) }
-    }
-}
+*/
 
 @PublishedApi
 internal inline fun <reified T: LoggingApi> T.log(
@@ -76,6 +58,16 @@ internal inline fun <reified T: LoggingApi> T.log(
     logger(classTag)
 }
 
+inline fun <reified T: LoggingApi> T.logd(enclosingClass: KClass<*>? = null, tag: String, message: String? = null, logF: Boolean = true) {
+    if (logF && Logging.isEnabled()) {
+        if (Logging.iLog()) {
+            val iTag = "${Logging.TAG}/logd2"
+            LoggingApi.d(iTag, "logd calling log: enclosingClass: $enclosingClass tag: $tag")
+        }
+        log(enclosingClass) { classTag -> logdEmit(classTag, tag, message) }
+    }
+}
+
 inline fun <reified T: LoggingApi> T.logd(tag: String, message: String? = null, logF: Boolean = true) {
     if (logF && Logging.isEnabled()) {
         if (Logging.iLog()) {
@@ -86,10 +78,20 @@ inline fun <reified T: LoggingApi> T.logd(tag: String, message: String? = null, 
     }
 }
 
+inline fun <reified T: LoggingApi> T.logdAppend(enclosingClass: KClass<*>? = null, tag: String, message: String = "", logF: Boolean = true) {
+    if (logF && Logging.isEnabled()) {
+        if (Logging.iLog()) {
+            val iTag = "${Logging.TAG}/logAppend1"
+            LoggingApi.d(iTag, "logdAppend calling log: tag: $tag")
+        }
+        log(enclosingClass) { classTag -> logdAppendEmit(classTag, tag, message) }
+    }
+}
+
 inline fun <reified T: LoggingApi> T.logdAppend(tag: String, message: String = "", logF: Boolean = true) {
     if (logF && Logging.isEnabled()) {
         if (Logging.iLog()) {
-            val iTag = "${Logging.TAG}/logAppend3"
+            val iTag = "${Logging.TAG}/logAppend2"
             LoggingApi.d(iTag, "logdAppend calling log: tag: $tag")
         }
         log(null) { classTag -> logdAppendEmit(classTag, tag, message) }

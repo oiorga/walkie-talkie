@@ -105,7 +105,7 @@ interface LoggingApi {
             return callCountMap.computeIfAbsent(classTag) { AtomicLong() }.incrementAndGet()
         }
 
-        fun logAppend(classTag: String, tag: String? = null, text: String) {
+        fun logAppend(classTag: String, tag: String, text: String) {
             val prefix = staticPrefix(classTag, tag)
             if (ILOG) Log.d(TAG, "appendLog: classTag: $classTag tag: $tag prefix: $prefix")
 
@@ -117,7 +117,7 @@ interface LoggingApi {
             }
         }
 
-        fun consumeLog(classTag: String, tag: String? = null): String {
+        fun consumeLog(classTag: String, tag: String): String {
             val prefix: String = staticPrefix(classTag, tag)
             if (ILOG) Log.d(TAG, "consumeLog: classTag: $classTag tag: $tag prefix: $prefix")
 
@@ -126,16 +126,16 @@ interface LoggingApi {
             }
         }
 
-        fun staticPrefix(classTag: String, tag: String? = null): String {
-            return (if (tag == null) classTag else "$classTag/$tag")
+        fun staticPrefix(classTag: String, tag: String): String {
+            return ("$classTag/$tag")
         }
 
-        fun prefix(classTag: String, tag: String? = null): String {
+        fun prefix(classTag: String, tag: String): String {
             val count = callCount(classTag)
-            return (if (tag == null) "$count/$classTag" else "$count/$classTag/$tag")
+            return ("$count/$classTag/$tag")
         }
 
-        fun logdEmit(classTag: String, tag: String?, message: String?) {
+        fun logdEmit(classTag: String, tag: String, message: String?) {
             val existing = consumeLog(classTag, tag)
             val prefix = prefix(classTag, tag)
             val text = "[$prefix] " + existing + (message ?: "")
@@ -144,7 +144,7 @@ interface LoggingApi {
             extraCall(classTag)?.invoke(callbackKey, text)
         }
 
-        fun logdAppendEmit(classTag: String, tag: String?, message: String) {
+        fun logdAppendEmit(classTag: String, tag: String, message: String) {
             logAppend(classTag, tag, message)
         }
     }
@@ -159,25 +159,15 @@ interface LoggingApi {
         extraCall: ((String, String) -> Unit)? = null
     ) = State.registerLog(classTag, enable, extraCall)
 
-    /*
-    fun extraCall(tag: String):((String, String) -> Unit)? = State.extraCall(tag)
-    private fun callCount(classTag: String) : Long = State.callCount(classTag)
-    */
-
     fun isEnabled(): Boolean = State.globalEnable
 
     fun isEnabled(classTag: String): Boolean = State.isEnabled(classTag)
 
     fun setGlobal(enable: Boolean) = State.setGlobal(enable)
 
-    /*
-    fun logAppend(classTag: String, tag: String? = null, text: String) = State.logAppend(classTag, tag, text)
-    fun consumeLog(classTag: String, tag: String? = null): String  = State.consumeLog(classTag, tag)
-    */
+    fun logdEmit(classTag: String, tag: String, message: String?) = State.logdEmit(classTag, tag, message)
 
-    fun logdEmit(classTag: String, tag: String?, message: String?) = State.logdEmit(classTag, tag, message)
-
-    fun logdAppendEmit(classTag: String, tag: String?, message: String) = State.logdAppendEmit(classTag, tag, message)
+    fun logdAppendEmit(classTag: String, tag: String, message: String) = State.logdAppendEmit(classTag, tag, message)
 
     fun logD(tag: String, logF: Boolean = true) { }
 }

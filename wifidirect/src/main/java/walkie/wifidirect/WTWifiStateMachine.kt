@@ -112,7 +112,7 @@ interface WTWifiEnabledInt<T> {
 
 sealed class WTWifiEvent {
     val description: String
-        get() = "${this::class.jvmEnclosingClassSimpleName()}.${this::class.simpleNameOrJvm()}"
+        get() = "${jvmEnclosingClassSimpleName()}.${simpleNameOrJvm()}"
     override fun toString(): String {
         return description
     }
@@ -161,7 +161,7 @@ sealed class WTWifiEvent {
 
 sealed class WTWifiState {
     val description: String
-        get() = "${this::class.jvmEnclosingClassSimpleName()}.${this::class.simpleNameOrJvm()}"
+        get() = "${jvmEnclosingClassSimpleName()}.${simpleNameOrJvm()}"
     override fun toString(): String {
         return description
     }
