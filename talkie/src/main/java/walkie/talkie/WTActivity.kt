@@ -136,11 +136,6 @@ class WTActivity(
     }
 
     init {
-        /*
-        Logging.ONE.setGlobal(true)
-        Logging.enable(enclosingClass = LazyListState::class, true)
-        Logging.enable(enclosingClass = CoroutineScope::class, true)
-        */
         logging(true)
     }
 
@@ -197,6 +192,10 @@ class WTActivity(
     }
 
     private fun registerWifiReceiverIfNeeded() {
+        val tag = "registerWifiReceiverIfNeeded/${randomString(2U)}"
+
+        logd(tag, "Entry: wifiReceiverRegistered: $wifiReceiverRegistered")
+
         if (wifiReceiverRegistered) {
             return
         }
@@ -211,10 +210,13 @@ class WTActivity(
     }
 
     private fun unregisterWifiReceiverIfNeeded() {
+        val tag = "unregisterWifiReceiverIfNeeded/${randomString(2U)}"
+
+        logd(tag, "Entry: wifiReceiverRegistered: $wifiReceiverRegistered")
+
         if (!wifiReceiverRegistered) {
             return
         }
-
         try {
             unregisterReceiver(wtHub.wtBcastReceiver)
             wifiReceiverRegistered = false

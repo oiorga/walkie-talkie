@@ -35,7 +35,7 @@ internal fun WTWifiDirectManager.wtWifiDirectInfo() : String {
     var info = ""
 
     info += "P2P Info: " + if (null == this.wtWifiP2pInfo) "null" else ""
-    info += "\n\tWifi Permissions / State: ${(if (wifiP2pEnable) "Enabled" else "Disabled")} / ${(if (checkWifiPermissions()) "Yes" else "No")}" +
+    info += "\n\tState / Wifi Permissions: ${(if (wifiP2pEnable) "Enabled" else "Disabled")} / ${(if (checkWifiPermissions()) "Yes" else "No")}" +
             "\n\tis Formed/Owner: ${wtWifi.isGroupFormed}/${wtWifi.isGroupOwner}" +
             "\n\tGroup Address: " + this.wtWifiP2pInfo?.groupOwnerAddress +
             "\n\tLocal IPAddress: " + this.wtLocalIp

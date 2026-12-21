@@ -9,6 +9,7 @@ import android.net.wifi.p2p.WifiP2pDeviceList
 import android.net.wifi.p2p.WifiP2pGroup
 import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
+import android.net.wifi.p2p.WifiP2pManager.WIFI_P2P_STATE_ENABLED
 import android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceInfo
 import android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceRequest
 import walkie.util.CallbackResult
@@ -45,6 +46,21 @@ class WTWifiDirect(
     fun channelClose() {
         channel.close()
     }
+
+    @SuppressLint("MissingPermission")
+    suspend fun isP2pStateEnabled(): Boolean {
+        val tag = "isP2pStateEnabled/${randomString(2u)}"
+
+        val res: WTWifiDirectResult<Int> =
+            p2pRequest(tag) { ch, callback ->
+                manager.requestP2pState(ch) { state ->
+                    callback(state)
+                }
+            }
+
+        return ((res is WTWifiDirectResult.Data<Int>) && res.data == WIFI_P2P_STATE_ENABLED)
+    }
+
 
     @SuppressLint("MissingPermission")
     suspend fun requestPeersInfo(): WTWifiDirectResult<WifiP2pDeviceList> {

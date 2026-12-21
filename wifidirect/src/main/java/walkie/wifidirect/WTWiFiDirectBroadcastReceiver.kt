@@ -39,7 +39,7 @@ import walkie.util.logd
 import walkie.util.logging
 
 /**
- * A BroadcastReceiver that notifies of important wifi p2p events.
+ * A BroadcastReceiver that notifies of Wi-Fi p2p events.
  */
 class WiFiDirectBroadcastReceiver (
     val scope: CoroutineScope,

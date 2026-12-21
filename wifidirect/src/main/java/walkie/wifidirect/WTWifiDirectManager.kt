@@ -512,6 +512,7 @@ class WTWifiDirectManager(
                 if (!wtWifi.hasWifiPermissions) requestWifiPermissions()
             }
 
+            WTWifiEvent.P2p.WifiIsEnabled,
             WTWifiEvent.P2p.WifiEnabled -> {
                 logStr += "\n\tP2P state changed to enabled"
                 wtWifi = wtWifi.transition(
@@ -644,6 +645,18 @@ class WTWifiDirectManager(
 
         if (!processWifiPermissions()) {
             logd(tag, "Not enough Wifi permissions.")
+            return
+        }
+
+        if (!wifiP2pEnable) {
+            logd(tag, "Wifi State machine is Disabled. Requesting system state.")
+            val wifiDirect = wtWifiDirect ?: run {
+                wtError(tag, "wtWifiDirect is null")
+                return
+            }
+            if (wifiDirect.isP2pStateEnabled()) {
+                mainLoopInbox.send(WTWifiEvent.P2p.WifiIsEnabled)
+            }
             return
         }
 

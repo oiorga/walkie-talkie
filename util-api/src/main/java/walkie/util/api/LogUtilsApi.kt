@@ -140,8 +140,7 @@ interface LoggingApi {
             val prefix = prefix(classTag, tag)
             val text = "[$prefix] " + existing + (message ?: "")
             LoggingApi.d("[$prefix]", text)
-            val callbackKey = tag ?: classTag
-            extraCall(classTag)?.invoke(callbackKey, text)
+            extraCall(classTag)?.invoke(tag, text)
         }
 
         fun logdAppendEmit(classTag: String, tag: String, message: String) {

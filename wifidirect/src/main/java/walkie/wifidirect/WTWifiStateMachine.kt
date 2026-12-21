@@ -135,7 +135,10 @@ sealed class WTWifiEvent {
     }
 
     sealed class P2p: WTWifiEvent() {
+        /* When first received form the bcast receiver */
         object WifiEnabled: P2p()
+        /* When checked though requestP2pState */
+        object WifiIsEnabled: P2p()
         data class WifiDisabled (
             val wifiPermissions: Boolean = false
         ) : P2p()
@@ -257,12 +260,14 @@ data class WTWifiDB(
     ): WTWifiDB {
         val tag = "transition/${randomString(2U)}"
 
-        logdAppend(tag, "\n\tevent: ${event.description} state: ${state.toString()}")
+        logdAppend(tag, "\n\tevent: ${event.description} state: $state")
 
         val newWifiDB = when (event) {
+            WTWifiEvent.P2p.WifiIsEnabled,
             WTWifiEvent.P2p.WifiEnabled -> {
-                if (state is WTWifiState.Enabled) this
-                else {
+                if (state is WTWifiState.Enabled) {
+                    this
+                } else {
                     nextEventList = listOf(WTWifiEvent.WTWifi.Default)
                     copy(
                         state = WTWifiState.Enabled(),
@@ -272,8 +277,12 @@ data class WTWifiDB(
             }
 
             is WTWifiEvent.P2p.WifiDisabled -> {
-                if (this.state == WTWifiState.Disabled(event.wifiPermissions)) this
-                else copy(state = WTWifiState.Disabled(event.wifiPermissions))
+                if (this.state == WTWifiState.Disabled(event.wifiPermissions)) {
+                    this
+                }
+                else {
+                    copy(state = WTWifiState.Disabled(event.wifiPermissions))
+                }
             }
 
             WTWifiEvent.P2p.ThisDeviceChanged -> {
