@@ -142,7 +142,7 @@ class WTActivity(
     private suspend fun wifiCleanUp() {
         val tag = "wifiCleanUp/${randomString(2U)}"
         logd(tag, "wifiCleanUp")
-        wtHub.wtWifiD.stop()
+        wtHub.wtWiFiD.stop()
     }
 
     override fun onStart() {
@@ -263,7 +263,7 @@ class WTActivity(
             }
         }
 
-        wtHub.wtWifiD.main(1000L)
+        wtHub.wtWiFiD.main(1000L)
     }
 
     private val groupIdWDI = "WIFI Direct Info"
@@ -353,13 +353,13 @@ internal fun WTActivity.wifiInitChannel() {
 
     logd(tag, "Entry")
 
-    val manager = wtHub.wtWifiD.manager
+    val manager = wtHub.wtWiFiD.manager
     val channel: WifiP2pManager.Channel? =
         manager.initialize(this.applicationContext, mainLooper, null)
     logd(tag, "Requested new channel ${channel.toString()}")
 
     channel?.also {
-        wtHub.wtWifiD.attachChannel(it)
+        wtHub.wtWiFiD.attachChannel(it)
     }
 }
 
@@ -369,7 +369,7 @@ internal fun WTActivity.wifiRestartChannel() {
     logd(tag, "Entry")
 
     wifiInitChannel()
-    wtHub.wtWifiD.main(1000L)
+    wtHub.wtWiFiD.main(1000L)
 }
 
 internal fun WTActivity.wtDeviceName() : String{
@@ -425,7 +425,7 @@ internal fun WTActivity.wtCustomInit(){
 
     registerRemoteCall(WTRemoteCallId.RCCheckWifiDPermissions) { _ -> hasWifiPermissions() }
     registerRemoteCall(WTRemoteCallId.RCRequestWifiDPermissions) { _ -> requestWifiPermissions() }
-    remoteCallAdd( wtHub.wtWifiD)
+    remoteCallAdd( wtHub.wtWiFiD)
     busJoin(wtRoot.messageBus)
 
     subscribe(

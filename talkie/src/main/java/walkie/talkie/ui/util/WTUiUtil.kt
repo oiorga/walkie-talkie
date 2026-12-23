@@ -61,7 +61,7 @@ import walkie.talkie.WTActivity
 import walkie.talkie.api.wtchat.ChatMessageAbs
 import walkie.talkie.api.wtchat.ChatMessageItemInt
 import walkie.talkie.api.wtmisc.WTNavigation
-import walkie.talkie.ui.screens.WTUITheme
+import walkie.talkie.ui.screens.WTUiTheme
 import walkie.talkie.ui.theme.UiTheme
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
@@ -84,7 +84,7 @@ fun ChatDivider(modifier: Modifier) {
 fun WTActivity.ComposableChatItem(
     chatMessage: ChatMessageAbs,
     modifier: Modifier,
-    wtUITheme: WTUITheme,
+    wtUITheme: WTUiTheme,
     contentAlign: Alignment,
     textAlign: TextAlign) {
     val tag = "ComposableChatItem/${randomString(2U)}"
@@ -157,7 +157,7 @@ fun WTActivity.ComposableChatItem(modifier: Modifier, item: ChatMessageItemInt, 
 fun ComposableChatItemString(
     modifier: Modifier,
     item: String,
-    wtUITheme: WTUITheme = WTUITheme()) {
+    wtUITheme: WTUiTheme = WTUiTheme()) {
     Text(
         text = item,
         modifier = modifier
@@ -394,7 +394,7 @@ internal fun TopBarUI(
     windowInsets: WindowInsets? = null,
     colors: TopAppBarColors? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    wtUITheme: WTUITheme = WTUITheme()
+    wtUITheme: WTUiTheme = WTUiTheme()
 ) {
     TopAppBar(
         modifier = modifier
@@ -424,7 +424,7 @@ internal fun TopBarUI(
 }
 
 @Composable
-internal fun BottomBarUI(wtUITheme: WTUITheme) {
+internal fun BottomBarUI(wtUITheme: WTUiTheme) {
     BottomAppBar (
         modifier = Modifier.background(Color.Transparent),
         containerColor = wtUITheme.bottomBgColor
@@ -448,7 +448,7 @@ inline fun<reified T, reified K> T.Compose(key: K? = null, content: @Composable(
 internal fun WTActivity.TopBarBack(
     modifier: Modifier = Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUITheme = WTUITheme()
+    wtUITheme: WTUiTheme = WTUiTheme()
 ) {
     val tag = "TopBarBack/${randomString(2U)}"
     val sendTextIcon: Painter = painterResource(id = wtUITheme.backIcon)
@@ -473,7 +473,7 @@ internal fun WTActivity.TopBarBack(
 internal fun<T> DropDownMenu(
     modifier: Modifier,
     itemsList: List<T>? = null,
-    wtUITheme: WTUITheme = WTUITheme(),
+    wtUITheme: WTUiTheme = WTUiTheme(),
     itemMenuContent: (@Composable (T, Modifier) -> Unit)
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -502,7 +502,7 @@ internal fun<T> DropDownMenu(
 
 
 @Composable
-fun EmptyLine(modifier: Modifier = Modifier, spacesNo: Int = 16, wtUITheme: WTUITheme = WTUITheme()) {
+fun EmptyLine(modifier: Modifier = Modifier, spacesNo: Int = 16, wtUITheme: WTUiTheme = WTUiTheme()) {
     var spaceLine = ""
     for (i in 0..spacesNo) spaceLine += " "
     Text(

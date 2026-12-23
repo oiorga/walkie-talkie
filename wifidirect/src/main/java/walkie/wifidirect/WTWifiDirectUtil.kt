@@ -29,35 +29,35 @@ internal fun WifiP2pInfo.logD(tag: String = "WifiP2pInfo") {
     )
 }
 
-internal fun WTWifiDirectManager.wtWifiDirectInfo() : String {
-    val tag = "wtWifiDirectInfo/${randomString(2u)}"
+internal fun WTWifiDirectManager.wtWiFiDirectInfo() : String {
+    val tag = "wtWiFiDirectInfo/${randomString(2u)}"
 
     var info = ""
 
-    info += "P2P Info: " + if (null == this.wtWifiP2pInfo) "null" else ""
+    info += "P2P Info: " + if (null == this.wtWiFiP2pInfo) "null" else ""
     info += "\n\tState / Wifi Permissions: ${(if (wifiP2pEnable) "Enabled" else "Disabled")} / ${(if (checkWifiPermissions()) "Yes" else "No")}" +
-            "\n\tis Formed/Owner: ${wtWifi.isGroupFormed}/${wtWifi.isGroupOwner}" +
-            "\n\tGroup Address: " + this.wtWifiP2pInfo?.groupOwnerAddress +
+            "\n\tis Formed/Owner: ${wtWiFi.isGroupFormed}/${wtWiFi.isGroupOwner}" +
+            "\n\tGroup Address: " + this.wtWiFiP2pInfo?.groupOwnerAddress +
             "\n\tLocal IPAddress: " + this.wtLocalIp
 
     info += "\nGroup Info: " + wtGroupOwner?.device?.uniqueWifiId()
 
     info += "\n\tCurrent Device: ${thisDevice?.uniqueWifiId()} $deviceUid" +
             "\n\tGroup Owner: $wtGroupOwnerName" +
-            "\n\tInterface: ${wtWifi.groupInterface} ${wtWifi.groupInterfaceIpAddress}" +
+            "\n\tInterface: ${wtWiFi.groupInterface} ${wtWiFi.groupInterfaceIpAddress}" +
             "\n\tGroup IP Address: $wtGroupIp $wtGroupServerPort" +
             "\n\tis Formed/Owner: $wtIsGroupFormed/$wtIsGroupOwner "+
-            "\n\tnetworkName: " + wtWifi.networkName +
-            "\n\tClient List: " + wtWifi.clientList?.joinToString(" ") { "\t[${it.deviceName}]" }
+            "\n\tnetworkName: " + wtWiFi.networkName +
+            "\n\tClient List: " + wtWiFi.clientList?.joinToString(" ") { "\t[${it.deviceName}]" }
 
-    val currentState = wtWifi.state
-    val peersDiscoveryState = (currentState is WTWifiState.Enabled && currentState.peersDiscovery)
-    val serviceDiscoveryActive = (currentState is WTWifiState.Enabled && currentState.serviceDiscovery)
-    val serviceAdvAdd = (currentState is WTWifiState.Enabled && currentState.advertiseLocalService)
-    val connecting = wtWifi.isWTServicePeerPresent
+    val currentState = wtWiFi.state
+    val peersDiscoveryState = (currentState is WTWiFiState.Enabled && currentState.peersDiscovery)
+    val serviceDiscoveryActive = (currentState is WTWiFiState.Enabled && currentState.serviceDiscovery)
+    val serviceAdvAdd = (currentState is WTWiFiState.Enabled && currentState.advertiseLocalService)
+    val connecting = wtWiFi.isWTServicePeerPresent
 
-    info += "\nTick / Reset Countdown: ${wtWifi.tick} / ${if (wtWifi.isReady) "Off" else channelCountdown}"
-    wtWifi.onEngineCoolingDown { errT ->
+    info += "\nTick / Reset Countdown: ${wtWiFi.tick} / ${if (wtWiFi.isReady) "Off" else channelCountdown}"
+    wtWiFi.onEngineCoolingDown { errT ->
         info += if (errT.coolingDown) "\nLast P2p Error: ${errT.err.errStr}" else ""
         info += if (errT.coolingDown) "\nP2p Engine cool down: ${errT.description}" else ""
     }

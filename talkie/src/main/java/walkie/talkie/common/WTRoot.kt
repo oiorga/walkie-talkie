@@ -16,7 +16,7 @@ import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.runtime.WTRemoteCall
-import walkie.talkie.ui.screens.WTUITheme
+import walkie.talkie.ui.screens.WTUiTheme
 import walkie.util.CoroutineRuntime
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
@@ -77,9 +77,9 @@ class WTRoot : LoggingApi by Logging {
         get() = wtChat.groupMap
     val wtComm: WTComm
         get() = requireCommunication()
-    lateinit var wtWifiD: walkie.wifidirect.WTWifiDirectManager
+    lateinit var wtWiFiD: walkie.wifidirect.WTWifiDirectManager
     lateinit var wtBcastReceiver: walkie.wifidirect.WiFiDirectBroadcastReceiver
-    var customComposables: MutableMap<String, @Composable (Modifier, WTUITheme) -> Unit> = mutableMapOf()
+    var customComposables: MutableMap<String, @Composable (Modifier, WTUiTheme) -> Unit> = mutableMapOf()
 
     internal fun initializeRuntimeIfNeeded(): CoroutineRuntime = synchronized(this) {
         runtimeInstance ?: CoroutineRuntime.Custom(

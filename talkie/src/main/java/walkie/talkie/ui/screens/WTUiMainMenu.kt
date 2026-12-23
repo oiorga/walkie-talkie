@@ -28,7 +28,7 @@ import walkie.util.randomString
 internal fun WTActivity.MainScreenTopBarActionMenu(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUITheme = WTUITheme()
+    wtUITheme: WTUiTheme = WTUiTheme()
 ) {
     val tag = "MainScreenTopBarAction/${randomString(2U)}"
     logd(tag, "Entry")
@@ -76,7 +76,7 @@ internal fun WTActivity.MenuItemInfo(
     entryId: String,
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUITheme = WTUITheme(),
+    wtUITheme: WTUiTheme = WTUiTheme(),
     onClick: (() -> Unit)? = null
 ) {
     val mod =
@@ -121,6 +121,6 @@ internal fun WTActivity.MenuTextInfo() {
         bottomBar = { BottomBarUI(WTMenuUITheme) },
         containerColor = WTMenuUITheme.bgColor
     ) {
-        wtHub.customComposables[mainVModel.textInfoId]?.invoke(Modifier, WTUITheme())
+        wtHub.customComposables[mainVModel.textInfoId]?.invoke(Modifier, WTUiTheme())
     }
 }

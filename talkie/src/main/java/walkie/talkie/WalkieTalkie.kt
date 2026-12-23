@@ -135,7 +135,7 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
             wtHub.messageBus.busAdd(
                 wtHub.wtGlobalDiscussionMap,
                 wtComm,
-                wtHub.wtWifiD,
+                wtHub.wtWiFiD,
                 wtHub.wtBcastReceiver,
                 wtComm.wtPRMComm,
                 wtComm.wtPRMComm.wtIPComm)
@@ -156,7 +156,7 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
 
 internal fun WalkieTalkie.wifiDInit() {
     val manager: WifiP2pManager = getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
-    wtHub.wtWifiD = WTWifiDirectManager(manager, wtHub.wtSystemNodeId, wtHub.wtScope)
+    wtHub.wtWiFiD = WTWifiDirectManager(manager, wtHub.wtSystemNodeId, wtHub.wtScope)
     wtHub.wtBcastReceiver = WiFiDirectBroadcastReceiver(wtHub.wtScope)
 }
 

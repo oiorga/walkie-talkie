@@ -40,14 +40,14 @@ import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
 
-private val WTMainUITheme: WTUITheme = WTUITheme(
+private val WTMainUITheme: WTUiTheme = WTUiTheme(
     topTitle = "Walky Talky",
     bottomTitle = ""
 )
 
-val WTActivity.WTMenuUITheme: WTUITheme
+val WTActivity.WTMenuUITheme: WTUiTheme
     get() =
-        WTUITheme(
+        WTUiTheme(
             topTitle = this.wtVModel.textInfoId,
             bottomTitle = ""
         )
@@ -109,7 +109,7 @@ internal fun WTActivity.onDiscussionItemClick(
 internal fun WTActivity.DiscussionItemEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUITheme = WTUITheme(),
+    wtUITheme: WTUiTheme = WTUiTheme(),
     discussionItemId: ChatGroupIdInt? = null,
     onClick: (() -> Unit)? = null
 ) {

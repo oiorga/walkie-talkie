@@ -26,7 +26,7 @@ import walkie.talkie.common.WTDebug
 import walkie.talkie.common.WTState
 import walkie.talkie.node.NodeId
 import walkie.talkie.ui.nav.WTNavGraph
-import walkie.talkie.ui.nav.wtChatUpdateUI
+import walkie.talkie.ui.nav.updateChatUi
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
@@ -114,7 +114,7 @@ class WTViewModel (
 
     fun onUiUpdate(event: WTBusEvent) {
         if (event !is WTBusEvent.UpdateChatUI ||
-            wtChatUpdateUI(event.groupType, currentScreen())
+            updateChatUi(event.groupType, currentScreen())
         ) {
             changed()
         }

@@ -44,11 +44,11 @@ import walkie.util.logd
 import walkie.util.logdAppend
 import walkie.util.logging
 import walkie.util.randomString
-import walkie.wifidirect.WTWifiDB.Companion.WT_SERVICE_ID
-import walkie.wifidirect.WTWifiDB.Companion.WT_SERVICE_LOCAL_SERVER_PORT
-import walkie.wifidirect.WTWifiDB.Companion.WT_SERVICE_RND
-import walkie.wifidirect.WTWifiDB.Companion.WT_SERVICE_UNIQUE
-import walkie.wifidirect.WTWifiDB.Companion.WT_SERVICE_WALKIETALKIE
+import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_ID
+import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_LOCAL_SERVER_PORT
+import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_RND
+import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_UNIQUE
+import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_WALKIETALKIE
 import walkie.wifidirect.WTWifiDirectResult.Error.App.ChannelNotInitialized.dataOrNull
 import java.net.InetAddress
 import kotlin.math.max
@@ -68,19 +68,19 @@ class WTWifiDirectManager(
     WTRemoteCallApi by _callMap {
 
     companion object {
-        const val TAG = "WTWiFiDirectManager"
+        const val TAG = "WTWifiDirectManager"
         val TAGKClass = WTWifiDirectManager::class
     }
 
-    private var wtWifiDirect: WTWifiDirect? = null
-    private val wtWifiDirectEnv = object : WTWifiDirectEnv {
+    private var wtWiFiDirect: WTWifiDirect? = null
+    private val wtWiFiDirectEnv = object : WTWifiDirectEnv {
         override fun checkWifiPermissions(): Boolean {
             return this@WTWifiDirectManager.checkWifiPermissions()
         }
     }
 
     fun attachChannel(channel: Channel) {
-        wtWifiDirect = WTWifiDirect(manager, channel, wtWifiDirectEnv)
+        wtWiFiDirect = WTWifiDirect(manager, channel, wtWiFiDirectEnv)
     }
 
     fun checkWifiPermissions(): Boolean {
@@ -103,78 +103,78 @@ class WTWifiDirectManager(
 
     private var mainLoopJob: Job? = null
 
-    private val mainLoopInbox = Mailbox<WTWifiEvent>(10)
+    private val mainLoopInbox = Mailbox<WTWiFiEvent>(10)
 
-    var wtWifi = WTWifiDB(
+    var wtWiFi = WTWiFiDB(
         nodeId = node,
-        state = WTWifiState.Disabled(wifiPermissions = false)
+        state = WTWiFiState.Disabled(wifiPermissions = false)
     )
 
     val wifiP2pEnable: Boolean
-        get() = wtWifi.isWifiEnabled
+        get() = wtWiFi.isWifiEnabled
 
     val directWTPeers: Map<String, WTWifiDirectPeerInfo>
-        get() = wtWifi.directWTPeers
+        get() = wtWiFi.directWTPeers
 
     val directWifiServices: Map<String, WTWifiDirectServiceInfo>
-        get() = wtWifi.directServices
+        get() = wtWiFi.directServices
 
-    val wtWifiP2pInfo: WifiP2pInfo?
-        get() = wtWifi.p2pInfo
+    val wtWiFiP2pInfo: WifiP2pInfo?
+        get() = wtWiFi.p2pInfo
 
     val wtGroupOwner: WTWifiDirectPeerInfo?
-        get() = wtWifi.groupOwner
+        get() = wtWiFi.groupOwner
 
     val thisDevice: WifiP2pDevice?
-        get() = wtWifi.thisDevice
+        get() = wtWiFi.thisDevice
 
     val wtLocalServiceRecord: Map<String, String>?
-        get() = wtWifi.localServiceRecord
+        get() = wtWiFi.localServiceRecord
 
     val wtCachedServiceRecord: Map<String, String>?
-        get() = wtWifi.cachedServiceRecord
+        get() = wtWiFi.cachedServiceRecord
 
     val wtLocalIp: InetAddress?
-        get() = wtWifi.localIp
+        get() = wtWiFi.localIp
 
     val wtLocalServerPort: Int?
-        get() = wtWifi.localServerPort
+        get() = wtWiFi.localServerPort
 
     val wtGroupServerPort: Int?
-        get() = wtWifi.groupServerPort
+        get() = wtWiFi.groupServerPort
 
     val wtIsGroupOwner: Boolean
-        get() = wtWifi.isGroupOwner
+        get() = wtWiFi.isGroupOwner
 
     val wtIsGroupFormed: Boolean
-        get() = wtWifi.isGroupFormed
+        get() = wtWiFi.isGroupFormed
 
     val wtGroupIp: InetAddress?
-        get() = wtWifi.groupIpAddress
+        get() = wtWiFi.groupIpAddress
 
     val wtGroupOwnerName: String?
-        get() = wtWifi.groupOwnerName
+        get() = wtWiFi.groupOwnerName
 
     val deviceId: String
         get() = node.id()
 
     val connectToDevice: WTWifiDirectPeerInfo?
-        get() = wtWifi.connectToDevice
+        get() = wtWiFi.connectToDevice
 
     val channelCountdown
-        get() = wtWifi.tick
+        get() = wtWiFi.tick
 
     val connectingAllowed: Boolean
-        get() = ((wtWifi.state is WTWifiState.Enabled) && (wtWifi.isWTServicePeerPresent))
+        get() = ((wtWiFi.state is WTWiFiState.Enabled) && (wtWiFi.isWTServicePeerPresent))
 
     val isConnectedToGroup: Boolean
-        get() = wtWifi.isConnected
+        get() = wtWiFi.isConnected
 
     fun restartChannel(yes: Boolean? = null): Boolean {
         if (yes == true) {
-            wtWifi.restartChannel()
+            wtWiFi.restartChannel()
         }
-        return wtWifi.restartChannel
+        return wtWiFi.restartChannel
     }
 
     init {
@@ -203,7 +203,7 @@ class WTWifiDirectManager(
                     }
 
                     is WTBusEvent.LocalServerPort -> {
-                        mainLoopInbox.send(WTWifiEvent.WTWifi.LocalServerPort(event.port))
+                        mainLoopInbox.send(WTWiFiEvent.WTWiFi.LocalServerPort(event.port))
                     }
 
                     else -> {
@@ -231,7 +231,7 @@ class WTWifiDirectManager(
 
         mainLoopJob?.cancel()
         mainLoopJob = null
-        wtWifi = wtWifi.reset()
+        wtWiFi = wtWiFi.reset()
     }
 
     suspend fun requestPeersInfo(): GenericList<WifiP2pDevice> {
@@ -240,7 +240,7 @@ class WTWifiDirectManager(
         logd(tag, "Entry")
 
         val newPeersList = GenericList<WifiP2pDevice>()
-        wtWifiDirect?.requestPeersInfo()?.dataOrNull()?.deviceList?.let { newPeersList.addAll(it) }
+        wtWiFiDirect?.requestPeersInfo()?.dataOrNull()?.deviceList?.let { newPeersList.addAll(it) }
 
         return newPeersList
     }
@@ -248,7 +248,7 @@ class WTWifiDirectManager(
     suspend fun requestDeviceInfo(): WifiP2pDevice? {
         val tag = "requestDeviceInfo/${randomString(2u)}"
 
-        val device = wtWifiDirect?.requestDeviceInfo()?.dataOrNull()
+        val device = wtWiFiDirect?.requestDeviceInfo()?.dataOrNull()
 
         logd(
             tag, "device:" +
@@ -262,14 +262,14 @@ class WTWifiDirectManager(
 
     suspend fun requestGroupInfo(): WifiP2pGroup? {
         val tag = "requestGroupInfo/${randomString(2u)}"
-        return wtWifiDirect?.requestGroupInfo()?.dataOrNull()
+        return wtWiFiDirect?.requestGroupInfo()?.dataOrNull()
     }
 
     suspend fun removeGroup() {
         val tag = "removeGroup/${randomString(2u)}"
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -290,8 +290,8 @@ class WTWifiDirectManager(
 
         logd(tag, "Connecting to ${device.uniqueWifiId()}")
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return P2pConnection.Fail
         }
 
@@ -316,8 +316,8 @@ class WTWifiDirectManager(
     suspend fun cancelConnect() {
         val tag = "cancelConnect/${randomString(2u)}"
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -450,7 +450,7 @@ class WTWifiDirectManager(
     }
 
     suspend fun requestConnectionInfo(): WifiP2pInfo? {
-        return wtWifiDirect?.requestConnectionInfo()?.dataOrNull()
+        return wtWiFiDirect?.requestConnectionInfo()?.dataOrNull()
     }
 
     suspend fun mainLoop(cadence: Long) {
@@ -472,7 +472,7 @@ class WTWifiDirectManager(
                 }
 
                 MailboxData.Timeout -> {
-                    WTWifiEvent.WTWifi.Timeout
+                    WTWiFiEvent.WTWiFi.Timeout
                 }
             }
 
@@ -487,53 +487,53 @@ class WTWifiDirectManager(
         stop()
     }
 
-    suspend fun processEvent(event: WTWifiEvent) {
+    suspend fun processEvent(event: WTWiFiEvent) {
         val tag = "processEvent/${randomString(2u)}"
         var logStr = "\n\tevent: ${event.description}"
 
         logd(tag, event.description)
 
         when (event) {
-            is WTWifiEvent.WTWifi.LocalServerPort -> {
-                wtWifi = wtWifi.transition(event)
+            is WTWiFiEvent.WTWiFi.LocalServerPort -> {
+                wtWiFi = wtWiFi.transition(event)
             }
 
-            WTWifiEvent.WTWifi.MergePeersServicesInfo -> {
-                wtWifi = wtWifi.transition(event)
+            WTWiFiEvent.WTWiFi.MergePeersServicesInfo -> {
+                wtWiFi = wtWiFi.transition(event)
             }
 
-            WTWifiEvent.WTWifi.Default,
-            WTWifiEvent.WTWifi.Timeout -> {
-                wtWifi = wtWifi.transition(event)
+            WTWiFiEvent.WTWiFi.Default,
+            WTWiFiEvent.WTWiFi.Timeout -> {
+                wtWiFi = wtWiFi.transition(event)
                 processEventTimeout()
             }
 
-            is WTWifiEvent.P2p.WifiDisabled -> {
-                wtWifi = wtWifi.transition(event)
-                if (!wtWifi.hasWifiPermissions) requestWifiPermissions()
+            is WTWiFiEvent.P2p.WifiDisabled -> {
+                wtWiFi = wtWiFi.transition(event)
+                if (!wtWiFi.hasWifiPermissions) requestWifiPermissions()
             }
 
-            WTWifiEvent.P2p.WifiIsEnabled,
-            WTWifiEvent.P2p.WifiEnabled -> {
+            WTWiFiEvent.P2p.WifiIsEnabled,
+            WTWiFiEvent.P2p.WifiEnabled -> {
                 logStr += "\n\tP2P state changed to enabled"
-                wtWifi = wtWifi.transition(
+                wtWiFi = wtWiFi.transition(
                     event,
                     thisDevice = requestDeviceInfo()
                 )
             }
 
-            WTWifiEvent.P2p.PeersChanged -> {
+            WTWiFiEvent.P2p.PeersChanged -> {
                 logStr += "\n\tP2P peers changed"
-                wtWifi = wtWifi.transition(
+                wtWiFi = wtWiFi.transition(
                     event,
                     p2pPeers = requestPeersInfo()
                 )
             }
 
-            WTWifiEvent.P2p.ConnectionChanged -> {
+            WTWiFiEvent.P2p.ConnectionChanged -> {
                 val p2pInfo = requestConnectionInfo()
                 logStr += "\n\tP2P Connection changed: groupFormed: ${p2pInfo?.groupFormed} isGroupOwner: ${p2pInfo?.isGroupOwner}"
-                wtWifi = wtWifi.transition(
+                wtWiFi = wtWiFi.transition(
                     event,
                     p2pInfo = p2pInfo,
                     thisDevice = requestDeviceInfo(),
@@ -541,19 +541,19 @@ class WTWifiDirectManager(
                 )
             }
 
-            WTWifiEvent.P2p.ThisDeviceChanged -> {
+            WTWiFiEvent.P2p.ThisDeviceChanged -> {
                 logd(tag, "P2P this device changed")
                 logStr += "\n\tP2P this device changed"
-                wtWifi = wtWifi.transition(
+                wtWiFi = wtWiFi.transition(
                     event,
                     thisDevice = requestDeviceInfo(),
                     groupInfo = requestGroupInfo()
                 )
             }
 
-            is WTWifiEvent.P2p.TxtRecordListener -> {
+            is WTWiFiEvent.P2p.TxtRecordListener -> {
                 logStr += "\n\tP2P Process TxtRecordListener info"
-                wtWifi = wtWifi.transition(
+                wtWiFi = wtWiFi.transition(
                     event,
                     directServices = dnsSdTxtRecordListener(
                         event.fullDomain,
@@ -563,16 +563,16 @@ class WTWifiDirectManager(
                 )
             }
 
-            is WTWifiEvent.P2p.ServiceResponseListener -> {
+            is WTWiFiEvent.P2p.ServiceResponseListener -> {
                 logStr += "\n\tP2P Process ServiceResponseListener info"
                 /*
-                wtWifi = wtWifi.transition(
+                wtWiFi = wtWiFi.transition(
                     event,
                     directServices = dnsSdServiceResponseListener(event.instanceName, event.registrationType, event.resourceType))
                 */
             }
 
-            is WTWifiEvent.WTWifi.Command.AdvertiseLocalService -> {
+            is WTWiFiEvent.WTWiFi.Command.AdvertiseLocalService -> {
                 if (event.enable) {
                     addLocalService(removeFirst = true)
                 } else {
@@ -580,14 +580,14 @@ class WTWifiDirectManager(
                 }
             }
 
-            is WTWifiEvent.WTWifi.Command.ServiceDiscovery -> {
+            is WTWiFiEvent.WTWiFi.Command.ServiceDiscovery -> {
                 if (event.enable) {
                     addServiceRequest(removeFirst = true)
                     discoverServices()
                 }
             }
 
-            is WTWifiEvent.WTWifi.Command.CancelConnect -> {
+            is WTWiFiEvent.WTWiFi.Command.CancelConnect -> {
                 if (event.apply) {
                     logStr += "\n\tRequest removing group"
                     cancelConnect()
@@ -599,10 +599,10 @@ class WTWifiDirectManager(
             }
         }
 
-        wtWifi.onEngineCoolingDown { errInfo ->
+        wtWiFi.onEngineCoolingDown { errInfo ->
             logStr += "\n\tGot P2p Action Error: ${errInfo.description}"
         } ?: run {
-            wtWifi.consumeNextEvents().forEach { nEvent ->
+            wtWiFi.consumeNextEvents().forEach { nEvent ->
                 mainLoopInbox.send(nEvent)
             }
         }
@@ -624,7 +624,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
+                event = WTBusEvent.WifiDebugInfoMessage(wtWiFiDirectInfo())
             )
         )
     }
@@ -632,8 +632,8 @@ class WTWifiDirectManager(
     suspend fun processWifiPermissions(): Boolean {
         val currentP2pPermissions = checkWifiPermissions()
 
-        if (currentP2pPermissions != wtWifi.hasWifiPermissions) {
-            mainLoopInbox.send(WTWifiEvent.P2p.WifiDisabled(currentP2pPermissions))
+        if (currentP2pPermissions != wtWiFi.hasWifiPermissions) {
+            mainLoopInbox.send(WTWiFiEvent.P2p.WifiDisabled(currentP2pPermissions))
         }
 
         return currentP2pPermissions
@@ -651,17 +651,17 @@ class WTWifiDirectManager(
 
         if (!wifiP2pEnable) {
             logd(tag, "Wifi State machine is Disabled. Requesting system state.")
-            val wifiDirect = wtWifiDirect ?: run {
-                wtError(tag, "wtWifiDirect is null")
+            val wifiDirect = wtWiFiDirect ?: run {
+                wtError(tag, "wtWiFiDirect is null")
                 return
             }
             if (wifiDirect.isP2pStateEnabled()) {
-                mainLoopInbox.send(WTWifiEvent.P2p.WifiIsEnabled)
+                mainLoopInbox.send(WTWiFiEvent.P2p.WifiIsEnabled)
             }
             return
         }
 
-        wtWifi.onEngineCoolingDown {
+        wtWiFi.onEngineCoolingDown {
             logd(tag, "Wifi Engine cooling down after Busy error.")
             return@onEngineCoolingDown
         }?.let {
@@ -677,7 +677,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
+                event = WTBusEvent.WifiDebugInfoMessage(wtWiFiDirectInfo())
             )
         )
 
@@ -794,9 +794,9 @@ class WTWifiDirectManager(
         connectToDevice?.let { device ->
             if (P2pConnection.Fail == connectTo(device)) {
                 /* To revisit this */
-                wtWifi.eraseP2pError()
+                wtWiFi.eraseP2pError()
                 mainLoopInbox.send(
-                    WTWifiEvent.WTWifi.Command.CancelConnect()
+                    WTWiFiEvent.WTWiFi.Command.CancelConnect()
                 )
             }
         }
@@ -814,8 +814,8 @@ class WTWifiDirectManager(
 
         val cachedServiceRecord = wtCachedServiceRecord ?: run { return }
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -840,8 +840,8 @@ class WTWifiDirectManager(
 
         logd(tag, "Entry: $wtLocalServiceRecord wtLocalServerPort: $wtLocalServerPort")
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -869,8 +869,8 @@ class WTWifiDirectManager(
         /* val serviceType = "_presence._tcp" */
         val serviceType = WT_SERVICE_WALKIETALKIE
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -892,8 +892,8 @@ class WTWifiDirectManager(
         /* val serviceType = "_presence._tcp" */
         val serviceType = WT_SERVICE_WALKIETALKIE
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -999,7 +999,7 @@ class WTWifiDirectManager(
 
         val txtListener = WifiP2pManager.DnsSdTxtRecordListener { fullDomain, record, device ->
             scope.launch {
-                mainLoopInbox.send(WTWifiEvent.P2p.TxtRecordListener(fullDomain, record, device))
+                mainLoopInbox.send(WTWiFiEvent.P2p.TxtRecordListener(fullDomain, record, device))
             }
         }
 
@@ -1007,7 +1007,7 @@ class WTWifiDirectManager(
             WifiP2pManager.DnsSdServiceResponseListener { instanceName, registrationType, resourceType ->
                 scope.launch {
                     mainLoopInbox.send(
-                        WTWifiEvent.P2p.ServiceResponseListener(
+                        WTWiFiEvent.P2p.ServiceResponseListener(
                             instanceName,
                             registrationType,
                             resourceType
@@ -1017,7 +1017,7 @@ class WTWifiDirectManager(
             }
 
         logd(tag, "Registering listeners...")
-        wtWifiDirect?.registerServiceListeners(txtListener, servListener)
+        wtWiFiDirect?.registerServiceListeners(txtListener, servListener)
     }
 
     suspend fun initServices() {
@@ -1034,8 +1034,8 @@ class WTWifiDirectManager(
     suspend fun stopPeersDiscovery() {
         val tag = "stopPeerDiscovery/${randomString(2u)}"
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -1051,8 +1051,8 @@ class WTWifiDirectManager(
     suspend fun discoverServices() {
         val tag = "discoverServices/${randomString(2u)}"
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -1069,8 +1069,8 @@ class WTWifiDirectManager(
     suspend fun clearAllServices() {
         val tag = "clearAllServices/${randomString(2u)}"
 
-        val wifiDirect = wtWifiDirect ?: run {
-            wtError(tag, "wtWifiDirect is null")
+        val wifiDirect = wtWiFiDirect ?: run {
+            wtError(tag, "wtWiFiDirect is null")
             return
         }
 
@@ -1106,9 +1106,9 @@ class WTWifiDirectManager(
                 )
                 mainLoopInbox.send(
                     if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
-                        WTWifiEvent.P2p.PeersDiscoveryStarted
+                        WTWiFiEvent.P2p.PeersDiscoveryStarted
                     } else {
-                        WTWifiEvent.P2p.PeersDiscoveryStopped
+                        WTWiFiEvent.P2p.PeersDiscoveryStopped
                     }
                 )
             }
@@ -1124,16 +1124,16 @@ class WTWifiDirectManager(
                 )
                 mainLoopInbox.send(
                     if (enabled) {
-                        WTWifiEvent.P2p.WifiEnabled
+                        WTWiFiEvent.P2p.WifiEnabled
                     } else {
-                        WTWifiEvent.P2p.WifiDisabled(checkWifiPermissions())
+                        WTWiFiEvent.P2p.WifiDisabled(checkWifiPermissions())
                     }
                 )
             }
 
             WIFI_P2P_PEERS_CHANGED_ACTION -> {
                 logd(tag, "P2P peers changed")
-                mainLoopInbox.send(WTWifiEvent.P2p.PeersChanged)
+                mainLoopInbox.send(WTWiFiEvent.P2p.PeersChanged)
             }
 
             WIFI_P2P_CONNECTION_CHANGED_ACTION -> {
@@ -1146,12 +1146,12 @@ class WTWifiDirectManager(
                     tag, "P2P connection changed to: " +
                             if (p2pInfo?.groupFormed == true) "Connected" else "Disconnected"
                 )
-                mainLoopInbox.send(WTWifiEvent.P2p.ConnectionChanged)
+                mainLoopInbox.send(WTWiFiEvent.P2p.ConnectionChanged)
             }
 
             WIFI_P2P_THIS_DEVICE_CHANGED_ACTION -> {
                 logd(tag, "P2P this device changed")
-                mainLoopInbox.send(WTWifiEvent.P2p.ThisDeviceChanged)
+                mainLoopInbox.send(WTWiFiEvent.P2p.ThisDeviceChanged)
             }
 
             else -> {
@@ -1164,21 +1164,21 @@ class WTWifiDirectManager(
     }
 
     fun main(cadence: Long = 1000L) {
-        val tag = "wtWifiDirectMain/${randomString(2u)}"
+        val tag = "wtWiFiDirectMain/${randomString(2u)}"
 
         logd(tag, "Entry")
 
         resetData()
 
         mainLoopJob = scope.launch {
-            logd(TAGKClass, tag, "wtWifiDirectMain Starting WifiD main loop")
+            logd(TAGKClass, tag, "wtWiFiDirectMain Starting WifiD main loop")
             mainLoopInit()
             mainLoop(cadence)
         }
     }
 
     suspend fun stop() {
-        val tag = "wtWifiDirectStop/${randomString(2u)}"
+        val tag = "wtWiFiDirectStop/${randomString(2u)}"
 
         logd(tag, "Entry")
 
@@ -1188,14 +1188,14 @@ class WTWifiDirectManager(
         removeGroup()
         clearAllServices()
 
-        wtWifiDirect?.channelClose()
+        wtWiFiDirect?.channelClose()
 
         resetData()
 
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
+                event = WTBusEvent.WifiDebugInfoMessage(wtWiFiDirectInfo())
             )
         )
 
@@ -1218,7 +1218,7 @@ class WTWifiDirectManager(
     ): WTWifiDirectResult<Unit> {
         val localTag = "wifiDirectP2pAction/${randomString(2U)}"
 
-        wtWifi.onEngineCoolingDown { errT ->
+        wtWiFi.onEngineCoolingDown { errT ->
             logd(localTag, "P2p engine cooling down: ${errT.description}")
             return@onEngineCoolingDown errT.err
         }?.let {
@@ -1227,14 +1227,14 @@ class WTWifiDirectManager(
 
         return when (val res = action()) {
             is WTWifiDirectResult.Success -> {
-                if (!ignoreP2pError) wtWifi.eraseP2pError()
+                if (!ignoreP2pError) wtWiFi.eraseP2pError()
                 logd(TAGKClass, localTag, successMessage ?: "wifiDirectP2pAction Success")
                 logd(TAGKClass, tag, successMessage ?: "wifiDirectP2pAction Success")
                 res
             }
 
             is WTWifiDirectResult.Error -> {
-                if (!ignoreP2pError) wtWifi.wifiError(tag, res)
+                if (!ignoreP2pError) wtWiFi.wifiError(tag, res)
                 logd(
                     TAGKClass,
                     localTag,

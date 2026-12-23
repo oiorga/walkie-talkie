@@ -2,7 +2,7 @@ package walkie.comm
 
 import kotlinx.coroutines.CoroutineScope
 import walkie.comm.ip.wtIPCommMain
-import walkie.comm.prm.WTPRMComm
+import walkie.comm.prm.WTPrmComm
 import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTBusMessageType
@@ -44,7 +44,7 @@ class WTComm (
     WTCommPacketOut,
     WTCommPacketIn
 {
-    val wtPRMComm: WTPRMComm = WTPRMComm(nodeId, scope)
+    val wtPRMComm: WTPrmComm = WTPrmComm(nodeId, scope)
 
     companion object {
         const val TAG = "WTComm"

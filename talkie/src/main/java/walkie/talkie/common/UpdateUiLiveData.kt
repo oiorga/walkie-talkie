@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import walkie.talkie.api.WTBusEvent
 
-/** Application-owned UI update source; presentation filtering belongs to the ViewModel. */
+/** Application-owned UI update source */
 class UpdateUiLiveData {
     private val eventState = MutableLiveData<WTBusEvent>()
     private val counterState = MutableLiveData<Long>().apply { value = 0L }

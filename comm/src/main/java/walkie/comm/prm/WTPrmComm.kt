@@ -7,8 +7,8 @@ import kotlinx.coroutines.sync.withLock
 import walkie.comm.WTCommDispatchEventId
 import walkie.comm.WTCommPeerInfo
 import walkie.comm.WTIPMesh
-import walkie.comm.ip.WTIPComm
-import walkie.comm.ip.WTIPCommPacketType
+import walkie.comm.ip.WTIpComm
+import walkie.comm.ip.WTIpCommPacketType
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
@@ -35,7 +35,7 @@ import walkie.util.logging
 import walkie.util.randomString
 import java.net.InetAddress
 
-class WTPRMComm (
+class WTPrmComm (
     private val node: NodeIdInt,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
@@ -48,7 +48,7 @@ class WTPRMComm (
     WTMessageBusApi by _busMux,
     WTModuleOpModApi by _moduleOp,
     EventDispatcherApi<Any> by _dispatchEvent {
-    val wtIPComm: WTIPComm = WTIPComm(node, scope)
+    val wtIPComm: WTIpComm = WTIpComm(node, scope)
     private val wtMesh: WTIPMesh = WTIPMesh(node.uid(), scope)
 
     private val prmMutex: Mutex = Mutex()
@@ -62,8 +62,8 @@ class WTPRMComm (
     private var groupInfoCache: Pair<String, String>? = null
 
     companion object {
-        const val TAG = "WTPRMComm"
-        val TAGKClass = WTPRMComm::class
+        const val TAG = "WTPrmComm"
+        val TAGKClass = WTPrmComm::class
     }
 
     fun directPeer (node: String): WTCommPeerInfo? {
@@ -91,7 +91,7 @@ class WTPRMComm (
             val tag = "wtMeshPRMSend/${randomString(2U)}"
             val dest = destPeer.umCI
             logd(TAGKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $jSon")
-            wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIPCommPacketType.ControlMesh, jSon)
+            wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIpCommPacketType.ControlMesh, jSon)
         }
         wtMesh.subscribeEvent(MeshDispatchEventId.DEMeshNewPeer) { newPeer ->
             val added = prmMutex.withLock {
@@ -171,7 +171,7 @@ class WTPRMComm (
         wtIPComm.sendIpCommPacket(
             umCI[0],
             umCI[1],
-            WTIPCommPacketType.Data,
+            WTIpCommPacketType.Data,
             commPacket.toJson()
         )
         return true
@@ -280,7 +280,7 @@ class WTPRMComm (
         }
     }
 
-    fun WTPRMComm.peersUpdateSendDebugInfo() {
+    fun WTPrmComm.peersUpdateSendDebugInfo() {
         scope.launch {
             var str = "Peers List:"
             val directNodesCache = prmMutex.withLock {

@@ -30,7 +30,7 @@ import walkie.util.randomString
 @Composable
 fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                       mainVModel: WTViewModel,
-                      wtUITheme: WTUITheme = WTUITheme()) {
+                      wtUITheme: WTUiTheme = WTUiTheme()) {
     val pInfo: PackageInfo = packageManager.getPackageInfo(packageName, 0)
 
     val hostInfoMap = mapOf(
@@ -210,7 +210,7 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
 }
 
 @Composable
-fun WTActivity.WTDebug(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUITheme = WTUITheme()) {
+fun WTActivity.WTDebug(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUiTheme = WTUiTheme()) {
     val tag = "WTDebug/${randomString(2U)}"
     var clickCount = remember { 0 }
     val spaces = "                        "
@@ -252,7 +252,7 @@ private const val WTHelp = "Welcome to the Walky Talky chat app!" +
 private const val WTCopyright = "Copyright (c) 2024–2026 Ovidiu Iorga" + "\nLicensed under the MIT License"
 
 @Composable
-fun WTActivity.WTHelp(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUITheme = WTUITheme()) {
+fun WTActivity.WTHelp(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUiTheme = WTUiTheme()) {
 
     Box(
         modifier = modifier
