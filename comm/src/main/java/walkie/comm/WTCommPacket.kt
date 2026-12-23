@@ -51,13 +51,13 @@ data class WTCommPeerInfo (
         get() = nodeUniqueId(id, unique!!)
 }
 
-class WTIPMesh(
+class WTIpMesh(
     uniqueId: String,
     scope: CoroutineScope
 ) : Mesh<String, WTCommPeerInfo>(uniqueId, scope) {
     companion object {
         const val TAG = "WTIPMesh"
-        val TAGKClass = WTIPMesh::class
+        val TAGKClass = WTIpMesh::class
     }
 
     val json = Json {

@@ -104,46 +104,50 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
 
     try {
         when (stage) {
-        0 -> {
-            wtDebug(onOff = BuildConfig.DEBUG)
-            wtHub.wtDeviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
-            wtHub.wtSystemNodeId = NodeId(wtHub.wtDeviceName, randomString(4U))
-            wtRoot.initializeRuntimeIfNeeded()
+            0 -> {
+                wtDebug(onOff = BuildConfig.DEBUG)
+                wtHub.wtDeviceName =
+                    Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
+                wtHub.wtSystemNodeId = NodeId(wtHub.wtDeviceName, randomString(4U))
+                wtRoot.initializeRuntimeIfNeeded()
 
-            wtHub.moduleOperations.subscribe(
-                to = WTModOpMod.To.CommonData,
-                onEvent = WTModOpMod.OnEvent(
-                    scope = wtHub.wtScope,
-                    onEventCall = { busId, message ->
-                        wtRoot.onCommonDataMessage(
-                            busId = busId,
-                            message = WTBusMessage(message.value!!)
-                        )
-                    }
+                wtHub.moduleOperations.subscribe(
+                    to = WTModOpMod.To.CommonData,
+                    onEvent = WTModOpMod.OnEvent(
+                        scope = wtHub.wtScope,
+                        onEventCall = { busId, message ->
+                            wtRoot.onCommonDataMessage(
+                                busId = busId,
+                                message = WTBusMessage(message.value!!)
+                            )
+                        }
+                    )
                 )
-            )
-        }
-        1 -> {
-            wifiDInit()
-            wtHub.updateUiLiveData = UpdateUiLiveData()
-            wtRoot.initializeChat()
-            wtHub.wtGlobalDiscussionMap.updateUiLiveData =
-                wtHub.updateUiLiveData
+            }
 
-            val wtComm = wtRoot.initializeCommunication()
+            1 -> {
+                wifiDInit()
+                wtHub.updateUiLiveData = UpdateUiLiveData()
+                wtRoot.initializeChat()
+                wtHub.wtGlobalDiscussionMap.updateUiLiveData =
+                    wtHub.updateUiLiveData
 
-            wtHub.messageBus.busAdd(
-                wtHub.wtGlobalDiscussionMap,
-                wtComm,
-                wtHub.wtWiFiD,
-                wtHub.wtBcastReceiver,
-                wtComm.wtPRMComm,
-                wtComm.wtPRMComm.wtIPComm)
+                val wtComm = wtRoot.initializeCommunication()
 
-        }
-        2 -> {
-            customDebugInit()
-        }
+                wtHub.messageBus.busAdd(
+                    wtHub.wtGlobalDiscussionMap,
+                    wtComm,
+                    wtHub.wtWiFiD,
+                    wtHub.wtBcastReceiver,
+                    wtComm.wtPRMComm,
+                    wtComm.wtPRMComm.wtIPComm
+                )
+
+            }
+
+            2 -> {
+                customDebugInit()
+            }
         }
     } catch (error: Throwable) {
         wtRoot.failInitialization(initializationStage, error)

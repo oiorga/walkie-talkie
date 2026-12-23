@@ -31,5 +31,5 @@ interface MeshApi<K , V> {
     suspend fun addPeer(k: MeshKey<K>, v: V)
     fun directPeer (node: MeshKey<K>): V?
     fun directPeerAgeSeconds (node: MeshKey<K>): Long?
-    fun directPeerAgeMills (node: MeshKey<K>): Long?
+    fun directPeerAgeMillis (node: MeshKey<K>): Long?
 }

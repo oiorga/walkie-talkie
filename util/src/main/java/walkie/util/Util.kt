@@ -79,7 +79,7 @@ fun getInterfaceIpv4Address(interfaceName: String):  Inet4Address? {
         .firstOrNull { !it.isLoopbackAddress }
 }
 
-fun getIPAddressesString(useIPv4: Boolean = true): String {
+fun getIpAddressesString(useIPv4: Boolean = true): String {
     val tab = "\t\t\t\t"
 
     return try {

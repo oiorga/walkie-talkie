@@ -16,7 +16,7 @@ sealed interface InitializationState {
     data object Ready : InitializationState
     data class Failed(
         val stage: InitializationStage,
-        val error: Throwable,
+        val error: Throwable
     ) : InitializationState
 }
 

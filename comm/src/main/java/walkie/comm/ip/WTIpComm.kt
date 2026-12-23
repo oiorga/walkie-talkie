@@ -22,8 +22,8 @@ import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtmodule.WTModOpMod
-import walkie.util.TCPClient
-import walkie.util.TCPServer
+import walkie.util.TcpClient
+import walkie.util.TcpServer
 import walkie.util.exceptionToString
 import walkie.util.BlockingQueue
 import walkie.util.EventDispatcher
@@ -68,7 +68,7 @@ class WTIpComm (
     val ipOutQueue: BlockingQueue<Triple<InetAddress, Int, ByteArray>> = BlockingQueue<Triple<InetAddress, Int, ByteArray>>("$TAG/ipOutQueue", 100, scope = scope)
     val ipInQueue: BlockingQueue<String> = BlockingQueue<String>("$TAG/ipInQueue", 100, scope = scope)
 
-    var wtServer: TCPServer? = null
+    var wtServer: TcpServer? = null
     var localServerIpAddress: InetAddress? = null
     private var serverPort: Int? = null
 
@@ -302,7 +302,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
         ).also { count++ }
 
         if (null == serverIp) {
-            wtServer = TCPServer(
+            wtServer = TcpServer(
                 ipAddress = ipZero,
                 port = serverPort(),
                 soTimeout = 1000,
@@ -315,7 +315,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 ).also { count++ }
                 val cont = (null == this@wifiServer.localServerIpAddress)
                 if (cont) delay(1010.milliseconds)
-                return@TCPServer (cont)
+                return@TcpServer (cont)
             }
             logd(
                 TAGKClass,
@@ -326,7 +326,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
             wtServer?.close()
             wtServer = null
         } else {
-            wtServer = TCPServer(
+            wtServer = TcpServer(
                 ipAddress = serverIp,
                 port = serverPort(),
                 soTimeout = 0,
@@ -339,7 +339,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 ).also { count++ }
                 wifiServerCallback(client, input)
                 count++
-                return@TCPServer (null != this@wifiServer.localServerIpAddress)
+                return@TcpServer (null != this@wifiServer.localServerIpAddress)
             }
             wtServer?.wait()
             wtServer?.close()
@@ -396,7 +396,7 @@ suspend fun WTIpComm.wifiClient(
                     tag,
                     "$count: Creating Client Socket to: $ipAddress:$serverPort ${byteArray.decodeToString()}"
                 )
-                val client = TCPClient(ipAddress, serverPort, this)
+                val client = TcpClient(ipAddress, serverPort, this)
                 if (client.init(timeOut = 10000)) {
                     logd(
                         TAGKClass,
@@ -437,7 +437,7 @@ suspend fun WTIpComm.wifiClient(
     }
 }
 
-fun WTIpComm.wtIPCommMain(scope: CoroutineScope): Job {
+fun WTIpComm.wtIpCommMain(scope: CoroutineScope): Job {
     return scope.launch(Dispatchers.IO) {
         launch { wifiServer() }
         launch { wifiClient() }

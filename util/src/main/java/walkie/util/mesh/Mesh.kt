@@ -288,7 +288,7 @@ abstract class Mesh<K , V> (
 
     override fun directPeer (node: MeshKey<K>): V? = (kToVTableSnapshot[node])
 
-    override fun directPeerAgeMills (node: MeshKey<K>): Long? = (kAgeTableSnapshot[node])
+    override fun directPeerAgeMillis (node: MeshKey<K>): Long? = (kAgeTableSnapshot[node])
 
     override fun directPeerAgeSeconds (node: MeshKey<K>): Long? = (kAgeTableSnapshot[node]?.div(1000L))
 }

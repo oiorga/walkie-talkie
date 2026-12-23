@@ -1,7 +1,7 @@
 package walkie.comm
 
 import kotlinx.coroutines.CoroutineScope
-import walkie.comm.ip.wtIPCommMain
+import walkie.comm.ip.wtIpCommMain
 import walkie.comm.prm.WTPrmComm
 import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
@@ -119,7 +119,7 @@ class WTComm (
     }
 
     fun start() {
-        wtPRMComm.wtIPComm.wtIPCommMain(scope)
+        wtPRMComm.wtIPComm.wtIpCommMain(scope)
     }
 
     private suspend fun chatMessageLoopback(commPacket: CommPacketInt) {

@@ -23,7 +23,7 @@ import java.net.SocketTimeoutException
 import java.util.Scanner
 import kotlin.time.Duration.Companion.milliseconds
 
-class TCPServer (
+class TcpServer (
     private val ipAddress: InetAddress? = null,
     private var port: Int? = null,
     private val soTimeout: Int = 0,
@@ -33,7 +33,7 @@ class TCPServer (
 
     companion object {
         const val TAG = "TCPServer"
-        val TAGKClass = TCPServer::class
+        val TAGKClass = TcpServer::class
         private const val RECOVERY_DELAY = 1000L
     }
 
@@ -183,7 +183,7 @@ class TCPServer (
     }
 }
 
-class TCPClient (
+class TcpClient (
     private val serverIpAddress: InetAddress,
     private val serverPort: Int,
     private val scope: CoroutineScope,
@@ -191,7 +191,7 @@ class TCPClient (
 
     companion object {
         const val TAG = "TCPClient"
-        val TAGKClass = TCPClient::class
+        val TAGKClass = TcpClient::class
     }
 
     private val dispatcher = Dispatchers.IO

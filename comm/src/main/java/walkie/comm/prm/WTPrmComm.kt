@@ -6,7 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import walkie.comm.WTCommDispatchEventId
 import walkie.comm.WTCommPeerInfo
-import walkie.comm.WTIPMesh
+import walkie.comm.WTIpMesh
 import walkie.comm.ip.WTIpComm
 import walkie.comm.ip.WTIpCommPacketType
 import walkie.talkie.api.WTBusMessage
@@ -49,7 +49,7 @@ class WTPrmComm (
     WTModuleOpModApi by _moduleOp,
     EventDispatcherApi<Any> by _dispatchEvent {
     val wtIPComm: WTIpComm = WTIpComm(node, scope)
-    private val wtMesh: WTIPMesh = WTIPMesh(node.uid(), scope)
+    private val wtMesh: WTIpMesh = WTIpMesh(node.uid(), scope)
 
     private val prmMutex: Mutex = Mutex()
 
