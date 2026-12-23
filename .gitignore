@@ -42,7 +42,7 @@ replay_pid*
 
 
 # docs is hidden for now
-docs/
+# docs/
 
 # .aigent is hidden for now
 .aigents/
