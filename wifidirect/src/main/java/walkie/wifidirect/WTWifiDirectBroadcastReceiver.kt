@@ -41,7 +41,7 @@ import walkie.util.logging
 /**
  * A BroadcastReceiver that notifies of Wi-Fi p2p events.
  */
-class WiFiDirectBroadcastReceiver (
+class WifiDirectBroadcastReceiver (
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
     private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
@@ -54,7 +54,7 @@ class WiFiDirectBroadcastReceiver (
     WTMessageBusApi by _busMux
 {
     companion object {
-        const val TAG = "WiFiDirectBroadcastReceiver"
+        const val TAG = "WifiDirectBroadcastReceiver"
     }
 
     val tag = getDeclaredSimpleName()

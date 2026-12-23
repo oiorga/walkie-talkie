@@ -41,14 +41,14 @@ import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.ui.nav.WTNavNode
 import walkie.talkie.ui.nav.wtChatTypeToNavScreen
-import walkie.talkie.ui.util.BottomBarUI
+import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.ChatDivider
 import walkie.talkie.ui.util.ComposableChatItem
 import walkie.talkie.ui.util.LazyChatScreen
 import walkie.talkie.ui.util.ScaffoldScreen
 import walkie.talkie.ui.util.TopBarBack
-import walkie.talkie.ui.util.TopBarUI
-import walkie.talkie.viewmodel.UIMessageAction
+import walkie.talkie.ui.util.TopBarUi
+import walkie.talkie.viewmodel.UiMessageAction
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
@@ -78,10 +78,10 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
             .fillMaxSize()
             .consumeWindowInsets(PaddingValues())
         ,
-        topBar = { TopBarUI(
+        topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = chatVModel) },
             wtUITheme = WTChatUiTheme) },
-        bottomBar = { BottomBarUI(WTChatUiTheme) },
+        bottomBar = { BottomBarUi(WTChatUiTheme) },
         contentColor = Color.Transparent
     ) {
         logd(tag, "ScaffoldScreen: ${chatVModel.triggerUIUpdate}")
@@ -151,7 +151,7 @@ internal fun WTActivity.ChatBox(
             if (textInput.isNotEmpty())
                 IconButton( onClick = {
                     message.add(ChatMessageItem.Builder().value(textInput).build())
-                    chatVModel.processMessage(message, UIMessageAction.Send)
+                    chatVModel.processMessage(message, UiMessageAction.Send)
                     textInput = ""
                 },
                     colors = IconButtonColors(

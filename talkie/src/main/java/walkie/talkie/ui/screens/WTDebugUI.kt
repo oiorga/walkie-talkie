@@ -29,11 +29,11 @@ import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.TAGKClass
 import walkie.talkie.ui.nav.WTNavNode
-import walkie.talkie.ui.util.BottomBarUI
+import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.LazyScreen
 import walkie.talkie.ui.util.ScaffoldScreen
 import walkie.talkie.ui.util.TopBarBack
-import walkie.talkie.ui.util.TopBarUI
+import walkie.talkie.ui.util.TopBarUi
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.talkie.ui.nav.wtChatTypeToNavScreen
 import walkie.util.logd
@@ -64,10 +64,10 @@ internal fun WTActivity.WTActivityDebugUI(wtNavNode: WTNavNode? = null) {
     ScaffoldScreen(
         modifier = Modifier
             .fillMaxSize(),
-        topBar = { TopBarUI(
+        topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
             wtUITheme = WTDebugUITheme) },
-        bottomBar = { BottomBarUI(WTDebugUITheme) },
+        bottomBar = { BottomBarUi(WTDebugUITheme) },
         contentColor = WTDebugUITheme.bgColor
     ) {
         logd(tag, "ScaffoldScreen: ${mainVModel.triggerUIUpdate}")

@@ -385,7 +385,7 @@ fun ScaffoldScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TopBarUI(
+internal fun TopBarUi(
     modifier: Modifier = Modifier,
     title: (@Composable () -> Unit)? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
@@ -424,7 +424,7 @@ internal fun TopBarUI(
 }
 
 @Composable
-internal fun BottomBarUI(wtUITheme: WTUiTheme) {
+internal fun BottomBarUi(wtUITheme: WTUiTheme) {
     BottomAppBar (
         modifier = Modifier.background(Color.Transparent),
         containerColor = wtUITheme.bottomBgColor

@@ -78,7 +78,7 @@ class WTRoot : LoggingApi by Logging {
     val wtComm: WTComm
         get() = requireCommunication()
     lateinit var wtWiFiD: walkie.wifidirect.WTWifiDirectManager
-    lateinit var wtBcastReceiver: walkie.wifidirect.WiFiDirectBroadcastReceiver
+    lateinit var wtBcastReceiver: walkie.wifidirect.WifiDirectBroadcastReceiver
     var customComposables: MutableMap<String, @Composable (Modifier, WTUiTheme) -> Unit> = mutableMapOf()
 
     internal fun initializeRuntimeIfNeeded(): CoroutineRuntime = synchronized(this) {

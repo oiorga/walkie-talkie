@@ -31,11 +31,11 @@ import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.TAGKClass
 import walkie.talkie.ui.nav.WTNavNode
 import walkie.talkie.ui.nav.wtChatTypeToNavScreen
-import walkie.talkie.ui.util.BottomBarUI
+import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.Compose
 import walkie.talkie.ui.util.LazyScreen
 import walkie.talkie.ui.util.ScaffoldScreen
-import walkie.talkie.ui.util.TopBarUI
+import walkie.talkie.ui.util.TopBarUi
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
@@ -75,12 +75,12 @@ internal fun WTActivity.WTActivityMainUI(wtNavNode: WTNavNode? = null) {
             .background(Color.Transparent)
         ,
         topBar = {
-            TopBarUI(
+            TopBarUi(
                 wtUITheme = WTMainUITheme,
                 actions = { MainScreenTopBarActionMenu(modifier = Modifier, mainVModel = mainVModel) }
             )
                  },
-        bottomBar = { BottomBarUI(WTMainUITheme) },
+        bottomBar = { BottomBarUi(WTMainUITheme) },
         containerColor = WTMainUITheme.bgColor
     ) {
         Compose(mainVModel.triggerUIUpdate) {

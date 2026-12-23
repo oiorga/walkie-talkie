@@ -15,11 +15,11 @@ import androidx.compose.ui.unit.dp
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.ui.nav.WTNavNode
-import walkie.talkie.ui.util.BottomBarUI
+import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.DropDownMenu
 import walkie.talkie.ui.util.ScaffoldScreen
 import walkie.talkie.ui.util.TopBarBack
-import walkie.talkie.ui.util.TopBarUI
+import walkie.talkie.ui.util.TopBarUi
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
@@ -113,12 +113,12 @@ internal fun WTActivity.MenuTextInfo() {
             .background(color = WTMenuUITheme.bgColor)
         ,
         topBar = {
-            TopBarUI(
+            TopBarUi(
                 navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
                 wtUITheme = WTMenuUITheme
             )
         },
-        bottomBar = { BottomBarUI(WTMenuUITheme) },
+        bottomBar = { BottomBarUi(WTMenuUITheme) },
         containerColor = WTMenuUITheme.bgColor
     ) {
         wtHub.customComposables[mainVModel.textInfoId]?.invoke(Modifier, WTUiTheme())

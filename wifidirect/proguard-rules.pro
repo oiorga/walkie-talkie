@@ -71,7 +71,7 @@
 -keep class walkie.api.wtutil.WTUtilKt
 -keep class walkie.wifidirect.WTWiFiDirect
 -keep class walkie.wifidirect.WTWifiDirectManagerKt
--keep class walkie.wifidirect.WiFiDirectBroadcastReceiver
+-keep class walkie.wifidirect.WifiDirectBroadcastReceiver
 # This is generated automatically by the Android Gradle plugin.
 -keep class walkie.util.generic.WTCallBackInt
 -keep class walkie.talkie.api.wtcomm.WTCommChatMessageIn

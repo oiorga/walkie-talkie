@@ -33,7 +33,7 @@ import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
 
-enum class UIMessageAction {Send, Receive}
+enum class UiMessageAction {Send, Receive}
 
 class WTViewModelFactory(
     private val state: WTState,
@@ -126,8 +126,8 @@ class WTViewModel (
         changed = true
         triggerUIUpdate += 1
     }
-    fun processMessage(message: ChatMessage, action: UIMessageAction) {
-        if (UIMessageAction.Send == action) {
+    fun processMessage(message: ChatMessage, action: UiMessageAction) {
+        if (UiMessageAction.Send == action) {
             viewModelScope.launch {
                 wtChat.sendMessage(message)
             }
