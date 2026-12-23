@@ -13,7 +13,7 @@ import walkie.comm.ip.WTIPComm.Companion.TAGKClass
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.wtcomm.CommPacket
@@ -21,7 +21,7 @@ import walkie.talkie.api.wtsystem.NodeIdInt
 import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtModule.WTModOpMod
+import walkie.talkie.api.wtmodule.WTModOpMod
 import walkie.util.TCPClient
 import walkie.util.TCPServer
 import walkie.util.exceptionToString

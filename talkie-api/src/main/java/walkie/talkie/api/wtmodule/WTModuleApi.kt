@@ -1,4 +1,4 @@
-package walkie.talkie.api.wtModule
+package walkie.talkie.api.wtmodule
 
 import kotlinx.coroutines.CoroutineScope
 import walkie.talkie.api.WTBusMessageApi

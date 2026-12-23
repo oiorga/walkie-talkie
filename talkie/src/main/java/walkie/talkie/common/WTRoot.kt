@@ -8,7 +8,7 @@ import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.chat.ChatDiscussionMap
 import walkie.chat.ChatGroupMap
 import walkie.comm.WTComm

@@ -12,7 +12,7 @@ import walkie.comm.WTComm
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtdebug.WTDebugInt
-import walkie.talkie.api.wtModule.WTModOpMod
+import walkie.talkie.api.wtmodule.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData
 import walkie.talkie.common.WTRoot
 import walkie.talkie.common.InitializationStage

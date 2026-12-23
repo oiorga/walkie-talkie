@@ -27,10 +27,10 @@ import android.net.wifi.p2p.WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION
 import kotlinx.coroutines.CoroutineScope
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtModule.WTModOpMod
+import walkie.talkie.api.wtmodule.WTModOpMod
 import walkie.talkie.runtime.WTMessageBus
 import walkie.util.Logging
 import walkie.util.api.LoggingApi

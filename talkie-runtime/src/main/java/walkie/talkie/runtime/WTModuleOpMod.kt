@@ -8,7 +8,7 @@ import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.WTRemoteCallId
-import walkie.talkie.api.wtModule.WTModuleOpModApi
+import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.util.ModuleOpMod
 
 class WTModuleOpMod(
