@@ -197,38 +197,38 @@ suspend fun WTIpComm.wifiServerCallback(client: Socket, input: Scanner) {
 
     logd(tagKClass, tag, "From ${client.inetAddress.hostAddress}")
 
-    var jSon = ""
+    var jsonStr = ""
     while (input.hasNextLine()) {
         val nextLine = input.nextLine()
         delay(1L.milliseconds)
-        jSon += nextLine.toString()
+        jsonStr += nextLine.toString()
     }
-    ipInQueue.enqueue(jSon)
+    ipInQueue.enqueue(jsonStr)
 }
 
-fun WTIpComm.wifiServerProcessInput(jSon: String) {
+fun WTIpComm.wifiServerProcessInput(jsonStr: String) {
     val tag = "wifiServerProcessInput/${randomString(2u)}"
-    var decodedJSon: WTIpPacketComm? = null
+    var decodedJson: WTIpPacketComm? = null
 
-    logd(tagKClass, tag,"Received(0): $jSon ")
+    logd(tagKClass, tag,"Received(0): $jsonStr ")
 
-    var exc  =  tryExecute(tagKClass, tag, rethrowException = false) { decodedJSon = Json.decodeFromString<WTIpPacketComm>(jSon) }
+    var exc  =  tryExecute(tagKClass, tag, rethrowException = false) { decodedJson = Json.decodeFromString<WTIpPacketComm>(jsonStr) }
     if (null != exc) {
-        logd (tag, "Exception while decoding input jSon")
+        logd (tag, "Exception while decoding input json")
         throw (exc)
     }
 
-    val decodedJson = decodedJSon ?: error("$tag: decoded packet is null")
+    val decodedPacket = decodedJson ?: error("$tag: decoded packet is null")
 
-    logd(tagKClass,tag,"Received(1): ${decodedJson.ipCommType} -> ${decodedJson.toJson()} ")
+    logd(tagKClass,tag,"Received(1): ${decodedPacket.ipCommType} -> ${decodedPacket.toJson()} ")
 
-    when (decodedJson.ipCommType) {
+    when (decodedPacket.ipCommType) {
         WTIpCommPacketType.Data -> {
             var commPacket: CommPacket? = null
-            logd(tagKClass, tag,"Decoding input Json CommPacket")
-            exc = tryExecute(tagKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJson.jsonString) }
+            logd(tagKClass, tag,"Decoding input json CommPacket")
+            exc = tryExecute(tagKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedPacket.jsonString) }
             if (null != exc) {
-                logd (tag, "Exception while decoding encoded input jSon")
+                logd (tag, "Exception while decoding encoded input json")
                 /* Hiding a bug/crash */
                 /* throw (exc) */
                 return

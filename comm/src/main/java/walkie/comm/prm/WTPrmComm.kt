@@ -87,11 +87,11 @@ class WTPrmComm (
             )
         )
 
-        wtMesh.registerUpdateCall { destPeer, jSon ->
+        wtMesh.registerUpdateCall { destPeer, json ->
             val tag = "wtMeshPRMSend/${randomString(2U)}"
             val dest = destPeer.umCI
-            logd(tagKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $jSon")
-            wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIpCommPacketType.ControlMesh, jSon)
+            logd(tagKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $json")
+            wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIpCommPacketType.ControlMesh, json)
         }
         wtMesh.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { newPeer ->
             val added = prmMutex.withLock {

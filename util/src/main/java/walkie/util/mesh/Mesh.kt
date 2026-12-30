@@ -88,10 +88,10 @@ abstract class Mesh<K , V> (
         val tag = "sendPeers/${randomString(2u)}"
 
         logd(tagKClass, tag, "(0): $dest -> $kToVTable")
-        val jSon = encodeToString(kToVTable)
-        logd(tagKClass, tag, "(1): $dest -> $jSon")
+        val jsonStr = encodeToString(kToVTable)
+        logd(tagKClass, tag, "(1): $dest -> $jsonStr")
 
-        updatePeersCall?.invoke(dest, jSon)
+        updatePeersCall?.invoke(dest, jsonStr)
             ?: logd(tagKClass, tag, "sendPeersCall is NULL")
     }
 

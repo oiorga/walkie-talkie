@@ -71,14 +71,14 @@ class WTIpMesh(
     override fun encodeToString(kToVTable: Pair<MeshKey<String>, Map<MeshKey<String>, WTCommPeerInfo>>): String {
 
         val tag = "encodeToString/${randomString(2U)}"
-        var jSon: String? = null
+        var jsonStr: String? = null
 
         tryExecute(tagKClass, tag) {
             logd(tagKClass, tag, "Encoding kToVTable to json")
-            jSon = json.encodeToString(kToVTable)
+            jsonStr = json.encodeToString(kToVTable)
         }
 
-        return checkNotNull(jSon) {
+        return checkNotNull(jsonStr) {
             logd(tagKClass, tag, "Encoding completed without producing JSON")
             "$tagKClass/$tag Encoding completed without producing JSON"
         }
@@ -89,7 +89,7 @@ class WTIpMesh(
         var kToVTable: Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>? = null
 
         val exc = tryExecute(tagKClass, tag, rethrowException = false) {
-            logd(tagKClass, tag, "Decoding input jSon to kToVTable")
+            logd(tagKClass, tag, "Decoding input json to kToVTable")
             kToVTable = json.decodeFromString<Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>>(input)
         }
 
