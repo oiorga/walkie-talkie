@@ -19,7 +19,7 @@ import kotlin.random.Random
 
 enum class P2pConnection {
     Null,
-    NoWTService,
+    NoWtService,
     NotConnected,
     InProgress,
     Timeout,
@@ -625,13 +625,13 @@ data class WTWiFiDB(
             }
 
             if (!peer.wtService) {
-                peer.p2pConnection = P2pConnection.NoWTService
+                peer.p2pConnection = P2pConnection.NoWtService
                 return@forEach
             }
             when (peer.p2pConnection) {
                 P2pConnection.Null,
                 P2pConnection.NotConnected,
-                P2pConnection.NoWTService -> {
+                P2pConnection.NoWtService -> {
                     peer.p2pConnection = P2pConnection.NotConnected
                     return@selectNextConnectToDevice peer
                 }
@@ -648,7 +648,7 @@ data class WTWiFiDB(
                     error("Should not get here")
                 }
                 /*
-                P2pConnection.NoWTService -> {
+                P2pConnection.NoWtService -> {
                     peer.p2pConnection = P2pConnection.NotConnected
                 }
                 */

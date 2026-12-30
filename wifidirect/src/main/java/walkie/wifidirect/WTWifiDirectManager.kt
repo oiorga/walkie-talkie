@@ -341,7 +341,7 @@ class WTWifiDirectManager(
         }
 
         when (device.p2pConnection) {
-            P2pConnection.NoWTService -> {
+            P2pConnection.NoWtService -> {
                 if (device.wtService) {
                     device.p2pConnection = P2pConnection.NotConnected
                 }
@@ -349,7 +349,7 @@ class WTWifiDirectManager(
 
             P2pConnection.Null -> {
                 if (!device.wtService) {
-                    device.p2pConnection = P2pConnection.NoWTService
+                    device.p2pConnection = P2pConnection.NoWtService
                 } else {
                     device.p2pConnection = P2pConnection.NotConnected
                 }
