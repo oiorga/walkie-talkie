@@ -84,7 +84,7 @@ class WTWifiDirectManager(
     }
 
     fun checkWifiPermissions(): Boolean {
-        /* return (true == typedCall<Boolean>(RemoteCallId.RCCheckWifiDPermissions)) */
+        /* return (true == typedCall<Boolean>(RemoteCallId.RcCheckWifiDirectPermissions)) */
         /* return (true == (get(WTModOpArg.Prop.WifiPerm) as? WTModOpArg.Out<Boolean>)?.value) */
         val hasWifiPermissions = getPropVal<Boolean>(WTModOpMod.Prop.WifiPerm)
         return hasWifiPermissions ?: run {
@@ -94,7 +94,7 @@ class WTWifiDirectManager(
     }
 
     fun requestWifiPermissions() {
-        /* remoteCall(RemoteCallId.RCRequestWifiDPermissions) */
+        /* remoteCall(RemoteCallId.RcRequestWifiDirectPermissions) */
         execute(WTModOpMod.Cmd.WifiPermRequest)
     }
 

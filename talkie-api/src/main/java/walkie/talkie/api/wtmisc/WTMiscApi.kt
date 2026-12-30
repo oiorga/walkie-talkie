@@ -13,8 +13,8 @@ sealed class WTNavigation(open val route: Node) {
     @Serializable
     enum class Node {
         None,
-        WT,
-        MAIN,
+        Wt,
+        Main,
         /*
         Chat,
         */
@@ -32,9 +32,9 @@ sealed class WTNavigation(open val route: Node) {
     @Serializable
     data object None : WTNavigation(Node.None)
     @Serializable
-    data object WT : WTNavigation(Node.WT)
+    data object Wt : WTNavigation(Node.Wt)
     @Serializable
-    data object Main : WTNavigation(Node.MAIN)
+    data object Main : WTNavigation(Node.Main)
     /*
     @Serializable
     data object Chat : WTNavigation(Node.Chat)

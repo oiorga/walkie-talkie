@@ -136,7 +136,7 @@ data class WTNavGraph (
 internal fun WTActivity.WTUI(route: WTNavigation) {
     when (route) {
         WTNavigation.Root,
-        WTNavigation.WT,
+        WTNavigation.Wt,
         WTNavigation.Main -> { WTActivityMainUI() }
         WTNavigation.RemoteChat,
         WTNavigation.RemoteChatTesting,
@@ -154,7 +154,7 @@ internal fun WTActivity.WTUI(route: WTNavigation) {
 internal fun WTActivity.WTPreUI(route: WTNavigation) {
     when (route) {
         WTNavigation.Root,
-        WTNavigation.WT,
+        WTNavigation.Wt,
         WTNavigation.Main,
         WTNavigation.RemoteChat,
         WTNavigation.RemoteChatTesting,
@@ -172,7 +172,7 @@ internal fun WTActivity.WTPreUI(route: WTNavigation) {
 internal fun WTActivity.WTPostUI(route: WTNavigation) {
     when (route) {
         WTNavigation.Root,
-        WTNavigation.WT,
+        WTNavigation.Wt,
         WTNavigation.Main,
         WTNavigation.RemoteChat,
         WTNavigation.RemoteChatTesting,
@@ -194,8 +194,8 @@ internal fun WTActivity.WTNavInit(
     wtVModel.navGraph = WTNavGraph(navController, startDestination)
     val wtNavGraph = wtVModel.navGraph
 
-    wtNavGraph.node(WTNavigation.WT) { WTUI(WTNavigation.WT) }
-    wtNavGraph.node(WTNavigation.Main) { WTUI(WTNavigation.WT) }
+    wtNavGraph.node(WTNavigation.Wt) { WTUI(WTNavigation.Wt) }
+    wtNavGraph.node(WTNavigation.Main) { WTUI(WTNavigation.Wt) }
     wtNavGraph.node(WTNavigation.RemoteChat) { WTUI(WTNavigation.RemoteChat) }
     wtNavGraph.node(WTNavigation.RemoteChatTesting) { WTUI(WTNavigation.RemoteChatTesting) }
     wtNavGraph.node(WTNavigation.LocalDebugItem) { WTUI(WTNavigation.LocalDebugItem) }

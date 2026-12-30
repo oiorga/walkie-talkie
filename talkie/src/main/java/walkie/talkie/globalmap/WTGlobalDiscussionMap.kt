@@ -123,7 +123,7 @@ data class DiscussionMap(
         send(
             to = WTModOpMod.To.CommonData,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.UpdateChatUI(chatMessage.groupId.type)
+                event = WTBusEvent.UpdateChatUi(chatMessage.groupId.type)
             )
         )
     }

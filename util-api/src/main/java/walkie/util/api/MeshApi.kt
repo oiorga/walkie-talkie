@@ -4,10 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.Serializable
 
 enum class MeshDispatchEventId: DispatchEventId {
-    DEMeshNewPeer,
-    DEMeshLostPeer,
-    DEMeshResetPeers,
-    DEMeshGetGroupOwner
+    MeshNewPeer,
+    MeshLostPeer,
+    MeshResetPeers,
+    MeshGetGroupOwner
 }
 
 @Serializable

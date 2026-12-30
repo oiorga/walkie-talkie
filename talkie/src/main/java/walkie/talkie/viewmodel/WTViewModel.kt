@@ -66,8 +66,8 @@ class WTViewModel (
 
     var switchScreen: Boolean by mutableStateOf(false)
         private set
-    private var currentScreen: WTNavigation = WTNavigation.WT
-    private var nextScreen: WTNavigation = WTNavigation.WT
+    private var currentScreen: WTNavigation = WTNavigation.Wt
+    private var nextScreen: WTNavigation = WTNavigation.Wt
     lateinit var discussionMap: DiscussionMapAbs
         private set
     var nextDiscussionId: ChatGroupIdInt? = null
@@ -84,7 +84,7 @@ class WTViewModel (
         logging(true)
         logd(TAG, "init()")
         changed = true
-        currentScreen(WTNavigation.WT)
+        currentScreen(WTNavigation.Wt)
     }
 
     fun currentScreen(): WTNavigation {
@@ -113,7 +113,7 @@ class WTViewModel (
     }
 
     fun onUiUpdate(event: WTBusEvent) {
-        if (event !is WTBusEvent.UpdateChatUI ||
+        if (event !is WTBusEvent.UpdateChatUi ||
             updateChatUi(event.groupType, currentScreen())
         ) {
             changed()
@@ -180,7 +180,7 @@ class WTViewModel (
                 wtState.currentDiscussionId = chatDiscussionId!!
                 chatDiscussion = wtChat.discussionMap.discussionMap[chatDiscussionId]!!
             }
-            WTNavigation.WT -> { }
+            WTNavigation.Wt -> { }
             WTNavigation.Main -> { }
             WTNavigation.MainDebug -> { }
             WTNavigation.MainPeers -> { }

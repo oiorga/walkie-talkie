@@ -93,7 +93,7 @@ class WTPrmComm (
             logd(tagKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $jSon")
             wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIpCommPacketType.ControlMesh, jSon)
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.DEMeshNewPeer) { newPeer ->
+        wtMesh.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { newPeer ->
             val added = prmMutex.withLock {
                 if ((newPeer as String) !in directNodes) {
                     directNodes += newPeer
@@ -103,22 +103,22 @@ class WTPrmComm (
                 }
             }
             if (added) {
-                dispatchEvent(MeshDispatchEventId.DEMeshNewPeer)
+                dispatchEvent(MeshDispatchEventId.MeshNewPeer)
             }
             peersUpdateSendDebugInfo()
         }
-        wtIPComm.subscribeEvent(WTCommDispatchEventId.DEServerPort) { serverPort ->
-            dispatchEvent(WTCommDispatchEventId.DEServerPort, serverPort!!)
+        wtIPComm.subscribeEvent(WTCommDispatchEventId.ServerPort) { serverPort ->
+            dispatchEvent(WTCommDispatchEventId.ServerPort, serverPort!!)
             peersUpdateSendDebugInfo()
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.DEMeshResetPeers) { _ ->
+        wtMesh.subscribeEvent(MeshDispatchEventId.MeshResetPeers) { _ ->
             prmMutex.withLock {
                 directNodes = emptyList()
             }
-            dispatchEvent(MeshDispatchEventId.DEMeshResetPeers)
+            dispatchEvent(MeshDispatchEventId.MeshResetPeers)
             peersUpdateSendDebugInfo()
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.DEMeshLostPeer) { newPeer ->
+        wtMesh.subscribeEvent(MeshDispatchEventId.MeshLostPeer) { newPeer ->
             val removed = prmMutex.withLock {
                 if ((newPeer as String) in directNodes) {
                     directNodes -= newPeer
@@ -128,11 +128,11 @@ class WTPrmComm (
                 }
             }
             if (removed) {
-                dispatchEvent(MeshDispatchEventId.DEMeshLostPeer)
+                dispatchEvent(MeshDispatchEventId.MeshLostPeer)
             }
             peersUpdateSendDebugInfo()
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.DEMeshGetGroupOwner) { _ ->
+        wtMesh.subscribeEvent(MeshDispatchEventId.MeshGetGroupOwner) { _ ->
             val tag = "CBMeshGetGroupOwner/${randomString(2u)}"
 
             logd(tag, "Requesting GroupOwnerInfo: groupInfoCache: $groupInfoCache")
@@ -148,7 +148,7 @@ class WTPrmComm (
                     )
                 )
             }
-            dispatchEvent(MeshDispatchEventId.DEMeshGetGroupOwner)
+            dispatchEvent(MeshDispatchEventId.MeshGetGroupOwner)
             peersUpdateSendDebugInfo()
         }
     }
@@ -192,7 +192,7 @@ class WTPrmComm (
         )
 
         when (busId) {
-            WTMessageBusId.ToPRMComm -> {
+            WTMessageBusId.ToPrmComm -> {
                 when (event) {
                     is WTBusEvent.ControlMesh -> {
                         wtMesh.addPeersJson(event.json)

@@ -109,7 +109,7 @@ class WTRoot : LoggingApi by Logging {
         val tag = "channelOnReceive/${randomString(2U)}"
         val event = message.data ?: return
         logd(tag, "channelId: $busId inputType: ${event.type} input: $event")
-        if (busId == WTMessageBusId.TOCommonData) {
+        if (busId == WTMessageBusId.ToCommonData) {
             updateUiLiveData.update(event)
         } else {
             throw NoSuchElementException("$this: channelId: $busId no service available")

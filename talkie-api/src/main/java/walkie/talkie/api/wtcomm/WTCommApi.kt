@@ -8,7 +8,7 @@ import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtsystem.nodeUniqueId
 import walkie.util.api.LoggingApi
 
-enum class CommTransmissionMedium {BlueTooth, WIFIDirect}
+enum class CommTransmissionMedium {Bluetooth, WifiDirect}
 enum class CommLoopback {Internal, External}
 
 @Serializable

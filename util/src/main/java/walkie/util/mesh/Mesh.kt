@@ -60,7 +60,7 @@ abstract class Mesh<K , V> (
             kAgeTable.clear()
             kAgeTableSnapshot = kAgeTable.toMap()
         }
-        dispatchEvent(MeshDispatchEventId.DEMeshResetPeers)
+        dispatchEvent(MeshDispatchEventId.MeshResetPeers)
     }
 
     init {
@@ -137,7 +137,7 @@ abstract class Mesh<K , V> (
         }
 
         if (k is MeshKey.Key) {
-            dispatchEvent(MeshDispatchEventId.DEMeshNewPeer, k.id)
+            dispatchEvent(MeshDispatchEventId.MeshNewPeer, k.id)
         }
     }
 
@@ -182,7 +182,7 @@ abstract class Mesh<K , V> (
         }
 
         if (null == kToVTable[MeshKey.Root]) {
-            dispatchEvent(eventId = MeshDispatchEventId.DEMeshGetGroupOwner)
+            dispatchEvent(eventId = MeshDispatchEventId.MeshGetGroupOwner)
         }
 
         kToVTable.forEach { (k, v) ->
@@ -277,7 +277,7 @@ abstract class Mesh<K , V> (
 
         newPeers.forEach { key ->
             if (key is MeshKey.Key)
-                dispatchEvent(MeshDispatchEventId.DEMeshNewPeer, key.id)
+                dispatchEvent(MeshDispatchEventId.MeshNewPeer, key.id)
         }
 
         if (bcastPeersNow) {

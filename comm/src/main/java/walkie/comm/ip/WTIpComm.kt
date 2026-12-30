@@ -268,7 +268,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
     s.wifiServerS = true
 
     serverPort(WTIpComm.SERVER_PORT + Random.nextInt(99))
-    dispatchEvent(WTCommDispatchEventId.DEServerPort, serverPort())
+    dispatchEvent(WTCommDispatchEventId.ServerPort, serverPort())
 
     scope.launch(Dispatchers.Default) {
         var count: Long = 0

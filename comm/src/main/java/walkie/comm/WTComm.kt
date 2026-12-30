@@ -80,7 +80,7 @@ class WTComm (
         logd(tag, "Init Entry")
 
         /*
-        this.registerReceiver(PipeId.ToPRMComm, wtPRMComm.scope, wtPRMComm)
+        this.registerReceiver(PipeId.ToPrmComm, wtPRMComm.scope, wtPRMComm)
         wtPRMComm.wtIPComm.registerReceiver(PipeId.ToComm, scope, this)
         */
 
@@ -97,15 +97,15 @@ class WTComm (
                 })
         )
 
-        wtPRMComm.subscribeEvent(MeshDispatchEventId.DEMeshNewPeer) { _ ->
+        wtPRMComm.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { _ ->
             send(
                 to = WTModOpMod.To.CommonData,
                 modMsg = WTModOpMod.Msg(
-                    event = WTBusEvent.UpdatePeersUI
+                    event = WTBusEvent.UpdatePeersUi
                 )
             )
         }
-        wtPRMComm.subscribeEvent(WTCommDispatchEventId.DEServerPort) { serverPort ->
+        wtPRMComm.subscribeEvent(WTCommDispatchEventId.ServerPort) { serverPort ->
             logd(tag, "$this sending serverPort: $serverPort to RCToWifi")
 
             send(

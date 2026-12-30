@@ -69,12 +69,12 @@ sealed interface WTBusEvent {
         override val type = WTBusMessageType.GroupInfo
     }
 
-    data class UpdateChatUI(val groupType: ChatGroupType): WTBusEvent {
-        override val type = WTBusMessageType.UpdateChatUI
+    data class UpdateChatUi(val groupType: ChatGroupType): WTBusEvent {
+        override val type = WTBusMessageType.UpdateChatUi
     }
 
-    data object UpdatePeersUI: WTBusEvent {
-        override val type = WTBusMessageType.UpdatePeersUI
+    data object UpdatePeersUi: WTBusEvent {
+        override val type = WTBusMessageType.UpdatePeersUi
     }
 
     data class CommToChatPacket(val packet: CommPacket): WTBusEvent {
@@ -96,18 +96,18 @@ enum class WTBusMessageType: BusMessageType {
     LocalServerPort,
     GroupInfo,
     GroupServerPort,
-    UpdateChatUI,
-    UpdatePeersUI,
+    UpdateChatUi,
+    UpdatePeersUi,
     CommToChatPacket
 }
 
 enum class WTMessageBusId : MessageBusId {
-    PipeNA,
+    PipeNa,
     ToComm,
     ToWifi,
     ToChat,
-    ToPRMComm,
+    ToPrmComm,
     ToIpComm,
     ToActivity,
-    TOCommonData
+    ToCommonData
 }
