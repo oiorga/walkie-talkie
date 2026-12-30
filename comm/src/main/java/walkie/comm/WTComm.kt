@@ -80,7 +80,7 @@ class WTComm (
         logd(tag, "Init Entry")
 
         /*
-        this.registerReceiver(PipeId.ToPrmComm, wtPRMComm.scope, wtPRMComm)
+        this.registerReceiver(PipeId.ToPRMComm, wtPRMComm.scope, wtPRMComm)
         wtPRMComm.wtIPComm.registerReceiver(PipeId.ToComm, scope, this)
         */
 
@@ -101,7 +101,7 @@ class WTComm (
             send(
                 to = WTModOpMod.To.CommonData,
                 modMsg = WTModOpMod.Msg(
-                    event = WTBusEvent.UpdatePeersUi
+                    event = WTBusEvent.UpdatePeersUI
                 )
             )
         }

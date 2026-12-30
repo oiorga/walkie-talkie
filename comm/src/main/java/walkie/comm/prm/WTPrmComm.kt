@@ -192,7 +192,7 @@ class WTPrmComm (
         )
 
         when (busId) {
-            WTMessageBusId.ToPrmComm -> {
+            WTMessageBusId.ToPRMComm -> {
                 when (event) {
                     is WTBusEvent.ControlMesh -> {
                         wtMesh.addPeersJson(event.json)

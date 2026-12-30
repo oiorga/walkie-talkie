@@ -16,7 +16,7 @@ sealed class CoroutineRuntime(
     class Custom(rootJob: RunJob, dispatcher: RunDispatcher) : CoroutineRuntime (rootJob, dispatcher)
 
     enum class RunDispatcher {
-        Main, Ui, Io, Cpu, Default
+        Main, UI, IO, CPU, Default
     }
 
     enum class RunJob {
@@ -26,9 +26,9 @@ sealed class CoroutineRuntime(
     val mapDispatcher: (RunDispatcher) -> CoroutineDispatcher = { dispatcher ->
         when (dispatcher) {
             RunDispatcher.Main -> Dispatchers.Main
-            RunDispatcher.Ui -> Dispatchers.Main.immediate
-            RunDispatcher.Io -> Dispatchers.IO
-            RunDispatcher.Cpu -> Dispatchers.Default
+            RunDispatcher.UI -> Dispatchers.Main.immediate
+            RunDispatcher.IO -> Dispatchers.IO
+            RunDispatcher.CPU -> Dispatchers.Default
             RunDispatcher.Default -> Dispatchers.Default
         }
     }

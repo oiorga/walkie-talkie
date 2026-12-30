@@ -42,16 +42,16 @@ sealed class WTModOpMod: ModOpMod<
         object Comm : To(WTMessageBusId.ToComm)
         object Activity : To(WTMessageBusId.ToActivity)
         object Wifi : To(WTMessageBusId.ToWifi)
-        object CommonData : To(WTMessageBusId.ToCommonData)
+        object CommonData : To(WTMessageBusId.TOCommonData)
         object IpComm : To(WTMessageBusId.ToIpComm)
-        object PRMComm : To(WTMessageBusId.ToPrmComm)
+        object PRMComm : To(WTMessageBusId.ToPRMComm)
         object Chat : To(WTMessageBusId.ToChat)
     }
     sealed class Prop(override val id: WTRemoteCallId): ModOpMod.Property<WTRemoteCallId, WTRemoteCallId, WTBusEvent> {
-        object WifiPerm: Prop(WTRemoteCallId.RcCheckWifiDirectPermissions)
+        object WifiPerm: Prop(WTRemoteCallId.RCCheckWifiDirectPermissions)
     }
     sealed class Cmd(override val id: WTRemoteCallId): ModOpMod.Command<WTRemoteCallId> {
-        object WifiPermRequest: Cmd(WTRemoteCallId.RcRequestWifiDirectPermissions)
+        object WifiPermRequest: Cmd(WTRemoteCallId.RCRequestWifiDirectPermissions)
     }
 
     data class Msg(val event: WTBusEvent): ModOpMod.Message<WTBusMessageApi, WTBusMessageType, WTBusEvent> {

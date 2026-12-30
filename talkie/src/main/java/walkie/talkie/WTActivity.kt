@@ -258,7 +258,7 @@ class WTActivity(
                 logd(tag, "navDest: ${wtVModel.currentScreen()}")
                 WTNavInit(
                     navController = rememberNavController(),
-                    startDestination = WTNavigation.Wt
+                    startDestination = WTNavigation.WT
                 )
             }
         }
@@ -423,8 +423,8 @@ internal fun WTActivity.wtCustomInit(){
         requestWifiPermissions()
     wifiInitChannel()
 
-    registerRemoteCall(WTRemoteCallId.RcCheckWifiDirectPermissions) { _ -> hasWifiPermissions() }
-    registerRemoteCall(WTRemoteCallId.RcRequestWifiDirectPermissions) { _ -> requestWifiPermissions() }
+    registerRemoteCall(WTRemoteCallId.RCCheckWifiDirectPermissions) { _ -> hasWifiPermissions() }
+    registerRemoteCall(WTRemoteCallId.RCRequestWifiDirectPermissions) { _ -> requestWifiPermissions() }
     remoteCallAdd( wtHub.wtWiFiD)
     busJoin(wtRoot.messageBus)
 

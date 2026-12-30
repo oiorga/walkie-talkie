@@ -275,18 +275,41 @@ In summary:
 
 ## 8. Acronym capitalization
 
-Treat acronyms as words within Kotlin type and declaration names. Apply the normal `PascalCase` or `lowerCamelCase` pattern rather than retaining an all-uppercase acronym inside a name.
+Follow the official Kotlin coding conventions for acronym capitalization:
+
+| Acronym length | Style | Examples |
+|---|---|---|
+| **2 letters** | **ALL CAPS** | `ID`, `UI`, `IO`, `NA`, `OK`, `RC`, `WT` |
+| **3+ letters** | Word-style | `Html`, `Xml`, `Json`, `Wifi`, `Bluetooth`, `Prm`, `Cpu`, `Tcp`, `Http` |
 
 Examples:
 
-- `CommunicationApi`, not `CommunicationAPI`.
-- `TcpCommunication`, not `TCPCommunication`.
-- `WifiDirectManager`, not `WiFiDirectManager`.
-- `httpClient`, not `HTTPClient`.
+- `CommunicationApi`, not `CommunicationAPI` (3+ letters → word-style).
+- `TcpCommunication`, not `TCPCommunication` (3+ letters → word-style).
+- `WifiDirectManager`, not `WiFiDirectManager` (3+ letters → word-style).
+- `httpClient`, not `HTTPClient` (3+ letters → word-style).
+- `senderUid`, not `senderUID` (2-letter `ID` → ALL CAPS).
+- `updateUI()`, not `updateUi()` (2-letter `UI` → ALL CAPS).
+- `ioDispatcher`, not `ioDispatcher` (2-letter `IO` → ALL CAPS).
+- `naValue`, not `naValue` (2-letter `NA` → ALL CAPS).
 
-Kotlin conventions also allow all-uppercase two-letter acronyms; for consistency, prefer word-style capitalization throughout a name.
+### 8.1 Enum entries
 
-Follow an established external API or generated-code convention when a name must match it exactly. This rule applies to project-authored Kotlin identifiers and filenames; it does not override names mandated by external tools, protocols or platforms.
+Per §3.4.1, enum entries use `UpperCamelCase`. Apply the acronym table above within enum entry names:
+
+- `UpdateChatUI`, `UpdatePeersUI` (not `UpdateChatUi`/`UpdatePeersUi`)
+- `PipeNA`, not `PipeNa`
+- `ToPRMComm`, not `ToPrmComm` (`PRM` = 3 letters → `Prm`)
+- `RCUpdateUI`, `RCCheckWifiDirectPermissions` (not `RcUpdateUi`/`RcCheckWifiDirectPermissions`)
+- `WT`, `MAIN` in `WTNavigation.Node` (not `Wt`, `Main`)
+
+### 8.2 Constants
+
+Constants use `UPPER_SNAKE_CASE` per §3.4, which already applies ALL CAPS to all acronyms. No conflict.
+
+### 8.3 External API / generated code
+
+Follow an established external API, protocol, or generated-code convention when a name must match it exactly. This rule applies to project-authored Kotlin identifiers and filenames; it does not override names mandated by external tools, protocols or platforms.
 
 ## 9. Gradle and build files
 
