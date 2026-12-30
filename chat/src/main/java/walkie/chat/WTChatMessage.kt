@@ -22,7 +22,7 @@ class ChatMessage(
     override val groupId: ChatGroupIdInt,
     val chatMessageItemList: GenericListAbs<ChatMessageItemInt> = ChatMessageItemList()
     ) : ChatMessageAbs(receiver, sender, groupId, chatMessageItemList) {
-    override val timeStampCreation: Long
+    override val creationTimestamp: Long
 
     companion object {
         const val TAG = "ChatMessage"
@@ -33,7 +33,7 @@ class ChatMessage(
         if (chatMessageItemList.isEmpty()) {
             logd(TAG, "ChatMessage called empty on init")
         }
-        timeStampCreation = timeNow()
+        creationTimestamp = timeNow()
     }
 
     override fun toCommPacket(): CommPacketInt {
@@ -54,7 +54,7 @@ class ChatMessage(
             senderId = sender.node.id(),
             senderUnique = sender.node.unique(),
             payloadType = payload.type.toString(),
-            payloadTimeStampCreation = payload.timeStampCreation,
+            payloadTimeStampCreation = payload.creationTimestamp,
             payloadValue = payloadValue
         )
         return commPacket
@@ -64,19 +64,19 @@ class ChatMessage(
 class ChatMessageItem(
     private var _byteArrayValue : ByteArray? = null,
     private var _type: String? = null,
-    private var _timeStampCreation: Long = 0,
+    private var _creationTimestamp: Long = 0,
     private var _timeStampReceived: Long = 0
 ) : ChatMessageItemInt {
 
     init {
-        _timeStampReceived = timeStampCreation()
+        _timeStampReceived = creationTimestamp()
     }
 
-    private fun timeStampCreation(timeStamp: Long = 0L): Long {
-        var temp: Long = (if (0L == timeStamp) _timeStampCreation else timeStamp)
+    private fun creationTimestamp(timestamp: Long = 0L): Long {
+        var temp: Long = (if (0L == timestamp) _creationTimestamp else timestamp)
         if (0L == temp) {
             temp = timeNow()
-            _timeStampCreation = temp
+            _creationTimestamp = temp
         }
         return temp
     }
@@ -84,7 +84,7 @@ class ChatMessageItem(
     class Builder(
         var value: Any? = null,
         var type: String? = null,
-        var timeStampCreation: Long = 0
+        var creationTimestamp: Long = 0
     ) {
         fun value(value: Any) = apply {
             this.type = (value::class.simpleName!!)
@@ -93,21 +93,21 @@ class ChatMessageItem(
         fun type(type: String) = apply {
             if (null == this.type) this.type = type
         }
-        fun timeStamp(timeStamp: Long = 0) = apply {
-            this.timeStampCreation = (if (0L == timeStamp) timeNow() else timeStamp)
+        fun timestamp(timestamp: Long = 0) = apply {
+            this.creationTimestamp = (if (0L == timestamp) timeNow() else timestamp)
         }
         fun build() = ChatMessageItem(
             _byteArrayValue = value.toString().encodeToByteArray(),
             _type = this.type,
-            _timeStampCreation = this.timeStampCreation)
+            _creationTimestamp = this.creationTimestamp)
     }
 
     override var timeStampReceived: Long
         get() = _timeStampReceived
         set(value) { _timeStampReceived = value }
 
-    override val timeStampCreation: Long
-        get() = _timeStampCreation
+    override val creationTimestamp: Long
+        get() = _creationTimestamp
 
     override val type: String?
         get() = _type
@@ -139,7 +139,7 @@ class ChatMessageItem(
             if (!_byteArrayValue.contentEquals(other._byteArrayValue)) return false
         } else if (other._byteArrayValue != null) return false
         if (type != other.type) return false
-        if (_timeStampCreation != other._timeStampCreation) return false
+        if (_creationTimestamp != other._creationTimestamp) return false
         /* if (valueString != other.valueString) return false */
 
         return true
@@ -148,7 +148,7 @@ class ChatMessageItem(
     override fun hashCode(): Int {
         var result = _byteArrayValue?.contentHashCode() ?: 0
         result = 31 * result + type.hashCode()
-        result = 31 * result + _timeStampCreation.hashCode()
+        result = 31 * result + _creationTimestamp.hashCode()
         /* result = 31 * result + (valueString?.hashCode() ?: 0) */
         return result
     }

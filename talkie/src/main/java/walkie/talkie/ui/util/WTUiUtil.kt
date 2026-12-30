@@ -146,7 +146,7 @@ fun WTActivity.ComposableChatItem(modifier: Modifier, item: ChatMessageItemInt, 
     when (item.type) {
         "String" -> ComposableChatItemString(
             modifier = modifier,
-            item = if (debug) "[${item.timeStampCreation} -> ${item.timeStampReceived}]\n ${item.valueString.toString()}" else item.valueString.toString())
+            item = if (debug) "[${item.creationTimestamp} -> ${item.timeStampReceived}]\n ${item.valueString.toString()}" else item.valueString.toString())
         else -> {
             ComposableChatItemString(modifier,"KBOOM!!!")
         }

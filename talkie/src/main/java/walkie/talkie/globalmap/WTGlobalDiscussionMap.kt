@@ -243,7 +243,7 @@ data class DiscussionMap(
             senderId = chatMessage.sender.node.id(),
             senderUnique = chatMessage.sender.node.unique(),
             payloadType = chatMessage.getPayloadLast()?.type.toString(),
-            payloadTimeStampCreation = chatMessage.getPayloadLast()?.timeStampCreation!!,
+            payloadTimeStampCreation = chatMessage.getPayloadLast()?.creationTimestamp!!,
             payloadValue = chatMessage.getPayloadLast()?.valueString.toString().toByteArray()
         )
 
@@ -266,9 +266,9 @@ data class DiscussionMap(
         val logF = commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting
 
         val gId : ChatGroupId =
-            if (commPacket.receiverUId() == commPacket.groupId) { /* Check whether this is from an individual peer */
-                ChatGroupId(commPacket.senderUId(), commPacket.senderId, type = commPacket.groupIdType)
-            } else if (commPacket.receiverUId() == systemNode.uid()) {
+            if (commPacket.receiverUid() == commPacket.groupId) { /* Check whether this is from an individual peer */
+                ChatGroupId(commPacket.senderUid(), commPacket.senderId, type = commPacket.groupIdType)
+            } else if (commPacket.receiverUid() == systemNode.uid()) {
                 ChatGroupId(commPacket.groupId, commPacket.groupName, type = commPacket.groupIdType)
             } else {
 
@@ -286,7 +286,7 @@ data class DiscussionMap(
             val chatItem = ChatMessageItem.Builder().
                 value(commPacket.payloadValue.decodeToString()).
                 type(commPacket.payloadType).
-                timeStamp(commPacket.payloadTimeStampCreation).
+                timestamp(commPacket.payloadTimeStampCreation).
                 build()
             ChatMessage(
                 receiver = Receiver(NodeId.Builder().id(commPacket.receiverId).unique(commPacket.receiverUnique).build(), gId),

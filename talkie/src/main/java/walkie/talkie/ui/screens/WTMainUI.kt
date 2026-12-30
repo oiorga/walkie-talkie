@@ -152,7 +152,7 @@ internal fun WTActivity.DiscussionItemEntry(
         )
         val gId = if (wtDebug()) discussionItemId?.groupId else (discussionItemId?.groupName)!!
         if (null != gId) {
-            val timeStamp = discussionMap[discussionItemId]?.timeStampLastUpdated
+            val timestamp = discussionMap[discussionItemId]?.timeStampLastUpdated
             Row(
                 modifier = modifier,
                 verticalAlignment = Alignment.CenterVertically
@@ -180,13 +180,13 @@ internal fun WTActivity.DiscussionItemEntry(
                     tagKClass,
                     tag,
                     "RowScope ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read} ${
-                        /* SimpleDateFormat("MM/dd HH:mm").format(timeStamp) */
-                        getDateTimeInstance().format(timeStamp)
+                        /* SimpleDateFormat("MM/dd HH:mm").format(timestamp) */
+                        getDateTimeInstance().format(timestamp)
                     }"
                 )
                 Text(
-                    /* text = SimpleDateFormat("MM/dd HH:mm").format(timeStamp) */
-                    text = getDateTimeInstance().format(timeStamp),
+                    /* text = SimpleDateFormat("MM/dd HH:mm").format(timestamp) */
+                    text = getDateTimeInstance().format(timestamp),
                     modifier = modifier
                         .background(
                             bgColor,

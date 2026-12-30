@@ -13,7 +13,7 @@ abstract class ChatMessageAbs (
     private val chatMessageItemList: GenericListAbs<ChatMessageItemInt>,
 ) : GenericListAbs<ChatMessageItemInt>(chatMessageItemList),
     LoggingApi {
-    abstract val timeStampCreation: Long
+    abstract val creationTimestamp: Long
     abstract fun toCommPacket(): CommPacketInt
 
     override fun logD(tag: String, logF: Boolean) {
@@ -24,7 +24,7 @@ abstract class ChatMessageAbs (
                 "\n chatMessage: " +
                 "\n  value: ${this.chatMessageItemList.last().valueString}" +
                 "\n  type: ${this.chatMessageItemList.last().type}" +
-                "\n  timeStamp: ${this.chatMessageItemList.last().timeStampCreation}")
+                "\n  timeStamp: ${this.chatMessageItemList.last().creationTimestamp}")
     }
 
     open fun getPayload(): GenericListAbs<ChatMessageItemInt> {
@@ -49,6 +49,6 @@ interface ChatMessageItemInt {
     val valueString: String?
     val byteArrayValue: ByteArray?
     val type: String?
-    val timeStampCreation: Long
+    val creationTimestamp: Long
     var timeStampReceived: Long
 }

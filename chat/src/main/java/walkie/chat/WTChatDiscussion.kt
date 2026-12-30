@@ -23,10 +23,10 @@ class ChatDiscussion(
         val tagKClass = ChatDiscussion::class
     }
 
-    private val _timeStampCreation = System.currentTimeMillis()
-    private var _timeStampLastUpdated = _timeStampCreation
-    override val timeStampCreation: Long
-        get() = _timeStampCreation
+    private val _creationTimestamp = System.currentTimeMillis()
+    private var _timeStampLastUpdated = _creationTimestamp
+    override val creationTimestamp: Long
+        get() = _creationTimestamp
     override val timeStampLastUpdated: Long
         get() = _timeStampLastUpdated
 

@@ -32,8 +32,8 @@ interface CommPacketInt: LoggingApi {
     val payloadType: String?
     val payloadTimeStampCreation: Long?
     val payloadValue: ByteArray?
-    fun senderUId(): String?
-    fun receiverUId(): String?
+    fun senderUid(): String?
+    fun receiverUid(): String?
 }
 
 @Serializable
@@ -58,18 +58,18 @@ data class CommPacket (
         return (json.encodeToString(this))
     }
 
-    override fun senderUId(): String {
+    override fun senderUid(): String {
         return nodeUniqueId(senderId, senderUnique)
     }
 
-    override fun receiverUId(): String {
+    override fun receiverUid(): String {
         return nodeUniqueId(receiverId, receiverUnique)
     }
 
     override fun logD(tag: String, logF: Boolean) {
         if (logF) Log.d(tag, tag +
-                "\n receiver: " + this.receiverUId()+
-                "\n sender: " + this.senderUId() +
+                "\n receiver: " + this.receiverUid()+
+                "\n sender: " + this.senderUid() +
                 "\n groupId: " + this.groupId +
                 "\n groupType: " + this.groupIdType +
                 "\n chatMessage: " +

@@ -155,16 +155,16 @@ class WTPrmComm (
 
     suspend fun sendCommPacket(commPacket: CommPacket): Boolean {
         val tag = "sendCommPacket/${randomString(2u)}"
-        val directPeer = wtMesh.directPeer(MeshKey.Key(commPacket.receiverUId()))
-        val receiverUId = commPacket.receiverUId()
+        val directPeer = wtMesh.directPeer(MeshKey.Key(commPacket.receiverUid()))
+        val receiverUid = commPacket.receiverUid()
         val logF =
             (commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting)
 
         commPacket.logD(tag, logF)
-        logd(tag, "${commPacket.senderUId()} -> ${commPacket.receiverUId()}/" + directPeer, logF)
+        logd(tag, "${commPacket.senderUid()} -> ${commPacket.receiverUid()}/" + directPeer, logF)
 
         val umCI = directPeer?.umCI ?: run {
-            logd(tag, "directPeer.umCI is NULL: $receiverUId $directPeer")
+            logd(tag, "directPeer.umCI is NULL: $receiverUid $directPeer")
             return false
         }
 

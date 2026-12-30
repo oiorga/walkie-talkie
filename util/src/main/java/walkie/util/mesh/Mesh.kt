@@ -110,12 +110,12 @@ abstract class Mesh<K , V> (
         var count: Long = 0
 
         scope.launch() {
-            var timeStamp = SystemClock.elapsedRealtime()
+            var timestamp = SystemClock.elapsedRealtime()
             while (isActive) {
                 logd(tagKClass, tag,"mainLoop: $count", logF).also { count++ }
                 inPeersGate.await(heartbeat)
                 processInPeers()
-                timeStamp = updatePeersAge(timeStamp)
+                timestamp = updatePeersAge(timestamp)
                 broadcastPeers()
             }
         }
@@ -141,13 +141,13 @@ abstract class Mesh<K , V> (
         }
     }
 
-    private suspend fun updatePeersAge(timeStamp: Long = 0): Long {
+    private suspend fun updatePeersAge(timestamp: Long = 0): Long {
         val tag = "updatePeersAge/${randomString(2u)}"
         val currentTimeStamp = SystemClock.elapsedRealtime()
 
-        val delta = if (0L == timeStamp) {
+        val delta = if (0L == timestamp) {
             return currentTimeStamp
-        } else currentTimeStamp - timeStamp
+        } else currentTimeStamp - timestamp
 
         meshMutex.withLock {
             kAgeTable.forEach { (key, age) ->

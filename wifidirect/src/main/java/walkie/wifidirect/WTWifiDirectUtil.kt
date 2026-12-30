@@ -29,8 +29,8 @@ internal fun WifiP2pInfo.logD(tag: String = "WifiP2pInfo") {
     )
 }
 
-internal fun WTWifiDirectManager.wtWiFiDirectInfo() : String {
-    val tag = "wtWiFiDirectInfo/${randomString(2u)}"
+internal fun WTWifiDirectManager.wtWifiDirectInfo() : String {
+    val tag = "wtWifiDirectInfo/${randomString(2u)}"
 
     var info = ""
 
@@ -51,9 +51,9 @@ internal fun WTWifiDirectManager.wtWiFiDirectInfo() : String {
             "\n\tClient List: " + wtWiFi.clientList?.joinToString(" ") { "\t[${it.deviceName}]" }
 
     val currentState = wtWiFi.state
-    val peersDiscoveryState = (currentState is WTWiFiState.Enabled && currentState.peersDiscovery)
-    val serviceDiscoveryActive = (currentState is WTWiFiState.Enabled && currentState.serviceDiscovery)
-    val serviceAdvAdd = (currentState is WTWiFiState.Enabled && currentState.advertiseLocalService)
+    val peersDiscoveryState = (currentState is WtWifiState.Enabled && currentState.peersDiscovery)
+    val serviceDiscoveryActive = (currentState is WtWifiState.Enabled && currentState.serviceDiscovery)
+    val serviceAdvAdd = (currentState is WtWifiState.Enabled && currentState.advertiseLocalService)
     val connecting = wtWiFi.isWTServicePeerPresent
 
     info += "\nTick / Reset Countdown: ${wtWiFi.tick} / ${if (wtWiFi.isReady) "Off" else channelCountdown}"

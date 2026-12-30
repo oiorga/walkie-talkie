@@ -103,11 +103,11 @@ class WTWifiDirectManager(
 
     private var mainLoopJob: Job? = null
 
-    private val mainLoopInbox = Mailbox<WTWiFiEvent>(10)
+    private val mainLoopInbox = Mailbox<WtWifiEvent>(10)
 
     var wtWiFi = WTWiFiDB(
         nodeId = node,
-        state = WTWiFiState.Disabled(wifiPermissions = false)
+        state = WtWifiState.Disabled(wifiPermissions = false)
     )
 
     val wifiP2pEnable: Boolean
@@ -165,7 +165,7 @@ class WTWifiDirectManager(
         get() = wtWiFi.tick
 
     val connectingAllowed: Boolean
-        get() = ((wtWiFi.state is WTWiFiState.Enabled) && (wtWiFi.isWTServicePeerPresent))
+        get() = ((wtWiFi.state is WtWifiState.Enabled) && (wtWiFi.isWTServicePeerPresent))
 
     val isConnectedToGroup: Boolean
         get() = wtWiFi.isConnected
@@ -203,7 +203,7 @@ class WTWifiDirectManager(
                     }
 
                     is WTBusEvent.LocalServerPort -> {
-                        mainLoopInbox.send(WTWiFiEvent.WTWiFi.LocalServerPort(event.port))
+                        mainLoopInbox.send(WtWifiEvent.WTWiFi.LocalServerPort(event.port))
                     }
 
                     else -> {
@@ -472,7 +472,7 @@ class WTWifiDirectManager(
                 }
 
                 MailboxData.Timeout -> {
-                    WTWiFiEvent.WTWiFi.Timeout
+                    WtWifiEvent.WTWiFi.Timeout
                 }
             }
 
@@ -487,34 +487,34 @@ class WTWifiDirectManager(
         stop()
     }
 
-    suspend fun processEvent(event: WTWiFiEvent) {
+    suspend fun processEvent(event: WtWifiEvent) {
         val tag = "processEvent/${randomString(2u)}"
         var logStr = "\n\tevent: ${event.description}"
 
         logd(tag, event.description)
 
         when (event) {
-            is WTWiFiEvent.WTWiFi.LocalServerPort -> {
+            is WtWifiEvent.WTWiFi.LocalServerPort -> {
                 wtWiFi = wtWiFi.transition(event)
             }
 
-            WTWiFiEvent.WTWiFi.MergePeersServicesInfo -> {
+            WtWifiEvent.WTWiFi.MergePeersServicesInfo -> {
                 wtWiFi = wtWiFi.transition(event)
             }
 
-            WTWiFiEvent.WTWiFi.Default,
-            WTWiFiEvent.WTWiFi.Timeout -> {
+            WtWifiEvent.WTWiFi.Default,
+            WtWifiEvent.WTWiFi.Timeout -> {
                 wtWiFi = wtWiFi.transition(event)
                 processEventTimeout()
             }
 
-            is WTWiFiEvent.P2p.WifiDisabled -> {
+            is WtWifiEvent.P2p.WifiDisabled -> {
                 wtWiFi = wtWiFi.transition(event)
                 if (!wtWiFi.hasWifiPermissions) requestWifiPermissions()
             }
 
-            WTWiFiEvent.P2p.WifiIsEnabled,
-            WTWiFiEvent.P2p.WifiEnabled -> {
+            WtWifiEvent.P2p.WifiIsEnabled,
+            WtWifiEvent.P2p.WifiEnabled -> {
                 logStr += "\n\tP2P state changed to enabled"
                 wtWiFi = wtWiFi.transition(
                     event,
@@ -522,7 +522,7 @@ class WTWifiDirectManager(
                 )
             }
 
-            WTWiFiEvent.P2p.PeersChanged -> {
+            WtWifiEvent.P2p.PeersChanged -> {
                 logStr += "\n\tP2P peers changed"
                 wtWiFi = wtWiFi.transition(
                     event,
@@ -530,7 +530,7 @@ class WTWifiDirectManager(
                 )
             }
 
-            WTWiFiEvent.P2p.ConnectionChanged -> {
+            WtWifiEvent.P2p.ConnectionChanged -> {
                 val p2pInfo = requestConnectionInfo()
                 logStr += "\n\tP2P Connection changed: groupFormed: ${p2pInfo?.groupFormed} isGroupOwner: ${p2pInfo?.isGroupOwner}"
                 wtWiFi = wtWiFi.transition(
@@ -541,7 +541,7 @@ class WTWifiDirectManager(
                 )
             }
 
-            WTWiFiEvent.P2p.ThisDeviceChanged -> {
+            WtWifiEvent.P2p.ThisDeviceChanged -> {
                 logd(tag, "P2P this device changed")
                 logStr += "\n\tP2P this device changed"
                 wtWiFi = wtWiFi.transition(
@@ -551,7 +551,7 @@ class WTWifiDirectManager(
                 )
             }
 
-            is WTWiFiEvent.P2p.TxtRecordListener -> {
+            is WtWifiEvent.P2p.TxtRecordListener -> {
                 logStr += "\n\tP2P Process TxtRecordListener info"
                 wtWiFi = wtWiFi.transition(
                     event,
@@ -563,7 +563,7 @@ class WTWifiDirectManager(
                 )
             }
 
-            is WTWiFiEvent.P2p.ServiceResponseListener -> {
+            is WtWifiEvent.P2p.ServiceResponseListener -> {
                 logStr += "\n\tP2P Process ServiceResponseListener info"
                 /*
                 wtWiFi = wtWiFi.transition(
@@ -572,7 +572,7 @@ class WTWifiDirectManager(
                 */
             }
 
-            is WTWiFiEvent.WTWiFi.Command.AdvertiseLocalService -> {
+            is WtWifiEvent.WTWiFi.Command.AdvertiseLocalService -> {
                 if (event.enable) {
                     addLocalService(removeFirst = true)
                 } else {
@@ -580,14 +580,14 @@ class WTWifiDirectManager(
                 }
             }
 
-            is WTWiFiEvent.WTWiFi.Command.ServiceDiscovery -> {
+            is WtWifiEvent.WTWiFi.Command.ServiceDiscovery -> {
                 if (event.enable) {
                     addServiceRequest(removeFirst = true)
                     discoverServices()
                 }
             }
 
-            is WTWiFiEvent.WTWiFi.Command.CancelConnect -> {
+            is WtWifiEvent.WTWiFi.Command.CancelConnect -> {
                 if (event.apply) {
                     logStr += "\n\tRequest removing group"
                     cancelConnect()
@@ -624,7 +624,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.WifiDebugInfoMessage(wtWiFiDirectInfo())
+                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
             )
         )
     }
@@ -633,7 +633,7 @@ class WTWifiDirectManager(
         val currentP2pPermissions = checkWifiPermissions()
 
         if (currentP2pPermissions != wtWiFi.hasWifiPermissions) {
-            mainLoopInbox.send(WTWiFiEvent.P2p.WifiDisabled(currentP2pPermissions))
+            mainLoopInbox.send(WtWifiEvent.P2p.WifiDisabled(currentP2pPermissions))
         }
 
         return currentP2pPermissions
@@ -656,7 +656,7 @@ class WTWifiDirectManager(
                 return
             }
             if (wifiDirect.isP2pStateEnabled()) {
-                mainLoopInbox.send(WTWiFiEvent.P2p.WifiIsEnabled)
+                mainLoopInbox.send(WtWifiEvent.P2p.WifiIsEnabled)
             }
             return
         }
@@ -677,7 +677,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.WifiDebugInfoMessage(wtWiFiDirectInfo())
+                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
             )
         )
 
@@ -796,7 +796,7 @@ class WTWifiDirectManager(
                 /* To revisit this */
                 wtWiFi.eraseP2pError()
                 mainLoopInbox.send(
-                    WTWiFiEvent.WTWiFi.Command.CancelConnect()
+                    WtWifiEvent.WTWiFi.Command.CancelConnect()
                 )
             }
         }
@@ -999,7 +999,7 @@ class WTWifiDirectManager(
 
         val txtListener = WifiP2pManager.DnsSdTxtRecordListener { fullDomain, record, device ->
             scope.launch {
-                mainLoopInbox.send(WTWiFiEvent.P2p.TxtRecordListener(fullDomain, record, device))
+                mainLoopInbox.send(WtWifiEvent.P2p.TxtRecordListener(fullDomain, record, device))
             }
         }
 
@@ -1007,7 +1007,7 @@ class WTWifiDirectManager(
             WifiP2pManager.DnsSdServiceResponseListener { instanceName, registrationType, resourceType ->
                 scope.launch {
                     mainLoopInbox.send(
-                        WTWiFiEvent.P2p.ServiceResponseListener(
+                        WtWifiEvent.P2p.ServiceResponseListener(
                             instanceName,
                             registrationType,
                             resourceType
@@ -1106,9 +1106,9 @@ class WTWifiDirectManager(
                 )
                 mainLoopInbox.send(
                     if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
-                        WTWiFiEvent.P2p.PeersDiscoveryStarted
+                        WtWifiEvent.P2p.PeersDiscoveryStarted
                     } else {
-                        WTWiFiEvent.P2p.PeersDiscoveryStopped
+                        WtWifiEvent.P2p.PeersDiscoveryStopped
                     }
                 )
             }
@@ -1124,16 +1124,16 @@ class WTWifiDirectManager(
                 )
                 mainLoopInbox.send(
                     if (enabled) {
-                        WTWiFiEvent.P2p.WifiEnabled
+                        WtWifiEvent.P2p.WifiEnabled
                     } else {
-                        WTWiFiEvent.P2p.WifiDisabled(checkWifiPermissions())
+                        WtWifiEvent.P2p.WifiDisabled(checkWifiPermissions())
                     }
                 )
             }
 
             WIFI_P2P_PEERS_CHANGED_ACTION -> {
                 logd(tag, "P2P peers changed")
-                mainLoopInbox.send(WTWiFiEvent.P2p.PeersChanged)
+                mainLoopInbox.send(WtWifiEvent.P2p.PeersChanged)
             }
 
             WIFI_P2P_CONNECTION_CHANGED_ACTION -> {
@@ -1146,12 +1146,12 @@ class WTWifiDirectManager(
                     tag, "P2P connection changed to: " +
                             if (p2pInfo?.groupFormed == true) "Connected" else "Disconnected"
                 )
-                mainLoopInbox.send(WTWiFiEvent.P2p.ConnectionChanged)
+                mainLoopInbox.send(WtWifiEvent.P2p.ConnectionChanged)
             }
 
             WIFI_P2P_THIS_DEVICE_CHANGED_ACTION -> {
                 logd(tag, "P2P this device changed")
-                mainLoopInbox.send(WTWiFiEvent.P2p.ThisDeviceChanged)
+                mainLoopInbox.send(WtWifiEvent.P2p.ThisDeviceChanged)
             }
 
             else -> {
@@ -1195,7 +1195,7 @@ class WTWifiDirectManager(
         send(
             to = WTModOpMod.To.Activity,
             modMsg = WTModOpMod.Msg(
-                event = WTBusEvent.WifiDebugInfoMessage(wtWiFiDirectInfo())
+                event = WTBusEvent.WifiDebugInfoMessage(wtWifiDirectInfo())
             )
         )
 
