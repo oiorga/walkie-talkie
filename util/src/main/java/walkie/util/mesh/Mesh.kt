@@ -33,7 +33,7 @@ abstract class Mesh<K , V> (
 
     companion object {
         const val TAG = "Mesh"
-        val TAGKClass = Mesh::class
+        val tagKClass = Mesh::class
     }
 
     private val kAgeTable: MutableMap<MeshKey<K>, Long> = mutableMapOf()
@@ -87,12 +87,12 @@ abstract class Mesh<K , V> (
     private suspend fun sendPeers(dest: V, kToVTable: Pair<MeshKey<K>, Map<MeshKey<K>, V>>) {
         val tag = "sendPeers/${randomString(2u)}"
 
-        logd(TAGKClass, tag, "(0): $dest -> $kToVTable")
+        logd(tagKClass, tag, "(0): $dest -> $kToVTable")
         val jSon = encodeToString(kToVTable)
-        logd(TAGKClass, tag, "(1): $dest -> $jSon")
+        logd(tagKClass, tag, "(1): $dest -> $jSon")
 
         updatePeersCall?.invoke(dest, jSon)
-            ?: logd(TAGKClass, tag, "sendPeersCall is NULL")
+            ?: logd(tagKClass, tag, "sendPeersCall is NULL")
     }
 
     override fun registerUpdateCall (updatePeersCall: suspend (V, String) -> Unit) {
@@ -112,7 +112,7 @@ abstract class Mesh<K , V> (
         scope.launch() {
             var timeStamp = SystemClock.elapsedRealtime()
             while (isActive) {
-                logd(TAGKClass, tag,"mainLoop: $count", logF).also { count++ }
+                logd(tagKClass, tag,"mainLoop: $count", logF).also { count++ }
                 inPeersGate.await(heartbeat)
                 processInPeers()
                 timeStamp = updatePeersAge(timeStamp)
@@ -165,7 +165,7 @@ abstract class Mesh<K , V> (
 
         val uId = uniqueId ?: run {
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "Local init not ready: uniqueID is NULL"
             )
@@ -207,7 +207,7 @@ abstract class Mesh<K , V> (
         meshMutex.withLock {
             if (kToVTable[MeshKey.Key(uniqueId)] == null) {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "(0): Local init not ready"
                 )
@@ -221,7 +221,7 @@ abstract class Mesh<K , V> (
                     }
                     else -> {
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "($count): inPeersQ.dequeue failed"
                         ).also { count++ }
@@ -232,7 +232,7 @@ abstract class Mesh<K , V> (
                 val node = pair.first
 
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "($count): $pair"
                 ).also { count++ }
@@ -242,7 +242,7 @@ abstract class Mesh<K , V> (
 
                     kToVTable.forEach { kToV ->
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "($count): $kToV"
                         ).also { count++ }
@@ -253,14 +253,14 @@ abstract class Mesh<K , V> (
                             }
                             this.kToVTable[kToV.key] = kToV.value
                             logd(
-                                TAGKClass,
+                                tagKClass,
                                 tag,
                                 "($count): Got new peer: $kToV"
                             ).also { count++ }
                         }
                         this.kAgeTable[kToV.key] = 0
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "($count): " +
                                     "\n\tkToVTable => ${this.kToVTable} " +

@@ -79,6 +79,8 @@ Boolean properties and functions should read naturally as predicates where pract
 - `hasPendingMessages`
 - `canSendMessage()`
 
+Apply `lowerCamelCase` to top-level, extension, and computed properties as well as member properties; properties holding objects with behaviour or declaring custom getters are generally not constants (§3.4).
+
 ### 3.4 Constants
 
 Use `UPPER_SNAKE_CASE` for compile-time constants declared with `const val`.
@@ -107,7 +109,11 @@ Example:
 val defaultRetryCount = 5
 ```
 
-The distinction is based on the property's declaration and the characteristics of its value, not exclusively on whether it uses `const val`.
+The distinction is based on the property's declaration and the characteristics of its value, not exclusively on whether it uses `const val`. Avoid hybrid forms that mix constant-style and property-style casing.
+
+### 3.4.1 Enum entries
+
+Kotlin conventions permit either `UPPER_SNAKE_CASE` or `UpperCamelCase` for enum entries, depending on usage; neither is mandatory. As a best practice, choose one style and apply it consistently within an enum and across related modules, following §2 and §8. Check serialization, reflection, and public API impact before renaming entries, particularly for `@Serializable` enums (§13).
 
 ### 3.5 Type parameters
 
@@ -277,6 +283,8 @@ Examples:
 - `TcpCommunication`, not `TCPCommunication`.
 - `WifiDirectManager`, not `WiFiDirectManager`.
 - `httpClient`, not `HTTPClient`.
+
+Kotlin conventions also allow all-uppercase two-letter acronyms; for consistency, prefer word-style capitalization throughout a name.
 
 Follow an established external API or generated-code convention when a name must match it exactly. This rule applies to project-authored Kotlin identifiers and filenames; it does not override names mandated by external tools, protocols or platforms.
 

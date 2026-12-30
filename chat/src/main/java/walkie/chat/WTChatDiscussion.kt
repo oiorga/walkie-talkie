@@ -20,7 +20,7 @@ class ChatDiscussion(
 
     companion object {
         const val TAG = "ChatDiscussion"
-        val TAGKClass = ChatDiscussion::class
+        val tagKClass = ChatDiscussion::class
     }
 
     private val _timeStampCreation = System.currentTimeMillis()
@@ -87,7 +87,7 @@ class DiscussionItemList(
 
     companion object {
         const val TAG = "DiscussionItemList"
-        val TAGKClass = DiscussionItemList::class
+        val tagKClass = DiscussionItemList::class
     }
 
     init {
@@ -103,7 +103,7 @@ class ChatDiscussionMap(
     LoggingApi by Logging {
     companion object {
         const val TAG = "ChatDiscussionMap"
-        val TAGKClass = ChatDiscussionMap::class
+        val tagKClass = ChatDiscussionMap::class
     }
 
     init {

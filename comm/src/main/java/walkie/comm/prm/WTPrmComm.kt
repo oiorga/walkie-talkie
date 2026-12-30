@@ -63,7 +63,7 @@ class WTPrmComm (
 
     companion object {
         const val TAG = "WTPrmComm"
-        val TAGKClass = WTPrmComm::class
+        val tagKClass = WTPrmComm::class
     }
 
     fun directPeer (node: String): WTCommPeerInfo? {
@@ -90,7 +90,7 @@ class WTPrmComm (
         wtMesh.registerUpdateCall { destPeer, jSon ->
             val tag = "wtMeshPRMSend/${randomString(2U)}"
             val dest = destPeer.umCI
-            logd(TAGKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $jSon")
+            logd(tagKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $jSon")
             wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIpCommPacketType.ControlMesh, jSon)
         }
         wtMesh.subscribeEvent(MeshDispatchEventId.DEMeshNewPeer) { newPeer ->
@@ -186,7 +186,7 @@ class WTPrmComm (
         val type = event.type
 
         logd(
-            TAGKClass,
+            tagKClass,
             tag,
             "channelId: $busId inputType: $type"
         )
@@ -199,7 +199,7 @@ class WTPrmComm (
                     }
                     is WTBusEvent.LocalIp -> {
                         val localIpAddress = event.address
-                        logd(TAGKClass,
+                        logd(tagKClass,
                             tag,
                             "$type localIpAddress: $localIpAddress")
 
@@ -222,7 +222,7 @@ class WTPrmComm (
                         } else {
                             /*
                             Don't reset anything in the mesh info. It will delete the group info
-                            logd(TAGKClass, tag,"Calling resetPeersInfo")
+                            logd(tagKClass, tag,"Calling resetPeersInfo")
                             wtMesh.resetPeersInfo()
                             */
                         }
@@ -232,7 +232,7 @@ class WTPrmComm (
                         val groupOwnerName = groupInfo.ownerName
                         val groupIpAddress = groupInfo.address
                         val groupServerPort = groupInfo.serverPort
-                        logd(TAGKClass,
+                        logd(tagKClass,
                             tag,
                             "$type groupOwnerName/groupIpAddress: $groupOwnerName/$groupIpAddress/$groupServerPort")
                         if (null != groupIpAddress &&
@@ -256,13 +256,13 @@ class WTPrmComm (
                             )
                             groupInfoCache = Pair(groupIpAddress.toString(), groupServerPort.toString())
                         } else {
-                            logd(TAGKClass, tag,"Calling resetPeersInfo")
+                            logd(tagKClass, tag,"Calling resetPeersInfo")
                             wtMesh.resetPeersInfo()
                             groupInfoCache = null
                         }
                     }
                     else -> {
-                        logd(TAGKClass,
+                        logd(tagKClass,
                             tag,
                             "Unprocessed input type $type")
                         throw (NotImplementedError(

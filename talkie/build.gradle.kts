@@ -26,7 +26,7 @@ tasks.register("generateBuildInfo") {
             package walkie.talkie                
             object BuildInfo {
                 const val COMMIT = "$commit"
-                const val COMMITDATE = "$commitDate"
+                const val COMMIT_DATE = "$commitDate"
                 const val BRANCH = "$branch"
                 const val REPO = "$repo"
             }

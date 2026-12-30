@@ -28,7 +28,7 @@ import walkie.talkie.api.wtchat.ChatGroupIdInt
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
-import walkie.talkie.WTActivity.Companion.TAGKClass
+import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode
 import walkie.talkie.ui.nav.wtChatTypeToNavScreen
 import walkie.talkie.ui.util.BottomBarUi
@@ -40,12 +40,12 @@ import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
 
-private val WTMainUITheme: WTUiTheme = WTUiTheme(
+private val wtMainUiTheme: WTUiTheme = WTUiTheme(
     topTitle = "Walky Talky",
     bottomTitle = ""
 )
 
-val WTActivity.WTMenuUITheme: WTUiTheme
+val WTActivity.wtMenuUiTheme: WTUiTheme
     get() =
         WTUiTheme(
             topTitle = this.wtVModel.textInfoId,
@@ -65,7 +65,7 @@ internal fun WTActivity.WTActivityMainUI(wtNavNode: WTNavNode? = null) {
     mainVModel.wtViewModelUpdate(WTNavigation.Main)
 
     LaunchedEffect (switchScreen) {
-        logd(TAGKClass, tag, "$tag LaunchedEffect: currentScreen: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
+        logd(tagKClass, tag, "$tag LaunchedEffect: currentScreen: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
     }
 
     logd(tag, "$tag navDest: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
@@ -76,18 +76,18 @@ internal fun WTActivity.WTActivityMainUI(wtNavNode: WTNavNode? = null) {
         ,
         topBar = {
             TopBarUi(
-                wtUITheme = WTMainUITheme,
+                wtUITheme = wtMainUiTheme,
                 actions = { MainScreenTopBarActionMenu(modifier = Modifier, mainVModel = mainVModel) }
             )
                  },
-        bottomBar = { BottomBarUi(WTMainUITheme) },
-        containerColor = WTMainUITheme.bgColor
+        bottomBar = { BottomBarUi(wtMainUiTheme) },
+        containerColor = wtMainUiTheme.bgColor
     ) {
         Compose(mainVModel.triggerUIUpdate) {
             MainScreen(
                 modifier = Modifier
                     .fillMaxWidth(1F)
-                    .background(WTMainUITheme.bgColor),
+                    .background(wtMainUiTheme.bgColor),
                 mainVModel = mainVModel,
             )
         }
@@ -121,13 +121,13 @@ internal fun WTActivity.DiscussionItemEntry(
         if (null == discussionMap[discussionItemId]?.read) wtUITheme.bgColor else if (true == discussionMap[discussionItemId]?.read) wtUITheme.lazyListItemBgColorSeen else wtUITheme.lazyListItemBgColorNew
 
     logd(
-        TAGKClass, tag,
+        tagKClass, tag,
         "\nEntry ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read} " +
                 "\ncolor: $color bgColor: $bgColor"
     )
 
     logd(
-        TAGKClass,
+        tagKClass,
         tag,
         "ColumnScope ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read}"
     )
@@ -146,7 +146,7 @@ internal fun WTActivity.DiscussionItemEntry(
         contentAlignment = Alignment.BottomCenter
     ) {
         logd(
-            TAGKClass,
+            tagKClass,
             tag,
             "BoxScope ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read}"
         )
@@ -158,7 +158,7 @@ internal fun WTActivity.DiscussionItemEntry(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "RowScope ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read} ${gId}"
                 )
@@ -177,7 +177,7 @@ internal fun WTActivity.DiscussionItemEntry(
                     textAlign = TextAlign.Left
                 )
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "RowScope ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read} ${
                         /* SimpleDateFormat("MM/dd HH:mm").format(timeStamp) */

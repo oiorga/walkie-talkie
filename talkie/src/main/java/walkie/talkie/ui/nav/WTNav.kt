@@ -12,7 +12,7 @@ import walkie.talkie.WTActivity
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.ui.nav.WTNavGraph.Companion.TAG
-import walkie.talkie.ui.nav.WTNavGraph.Companion.TAGKClass
+import walkie.talkie.ui.nav.WTNavGraph.Companion.tagKClass
 import walkie.talkie.ui.screens.MenuTextInfo
 import walkie.talkie.ui.screens.WTActivityDebugUI
 import walkie.talkie.ui.screens.WTActivityMainUI
@@ -36,7 +36,7 @@ data class WTNavNode (
 
     companion object {
         const val TAG = "WTNavNode"
-        val TAGKClass = WTNavNode::class
+        val tagKClass = WTNavNode::class
     }
 
     init {
@@ -57,12 +57,12 @@ data class WTNavNode (
         val tag = "Preview/${randomString(2U)}"
         val logF = (route == WTNavigation.MainDebug)
 
-        logd(TAGKClass, tag,"$route Calling Preview: execOnClick: ${null != execOnClick} executeOnClick: executeOnClick", logF)
+        logd(tagKClass, tag,"$route Calling Preview: execOnClick: ${null != execOnClick} executeOnClick: executeOnClick", logF)
 
         val mod = if (null != execOnClick) {
             modifier.clickable {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$route execOnClick",
                     logF
@@ -74,7 +74,7 @@ data class WTNavNode (
         }
         preview?.invoke(mod)
 
-        logd (TAGKClass, tag,"$route Exiting Preview: onclick: ${null != execOnClick}", logF)
+        logd (tagKClass, tag,"$route Exiting Preview: onclick: ${null != execOnClick}", logF)
     }
 }
 
@@ -87,7 +87,7 @@ data class WTNavGraph (
     LoggingApi by Logging {
     companion object {
         const val TAG = "WTNav"
-        val TAGKClass = WTNavGraph::class
+        val tagKClass = WTNavGraph::class
     }
 
     init {
@@ -102,17 +102,17 @@ data class WTNavGraph (
     @Composable
     fun Build() {
         val tag = "Build/${randomString(2U)}"
-        logd(TAGKClass, tag,  "NavHost Build _composables.forEach Build: ")
+        logd(tagKClass, tag,  "NavHost Build _composables.forEach Build: ")
 
         NavHost(
             modifier = Modifier.fillMaxSize(),
             navController = navController,
             startDestination = destination.name
         ) {
-            logd(TAGKClass, tag, "NavHost Build _composables Begin NavHost")
+            logd(tagKClass, tag, "NavHost Build _composables Begin NavHost")
 
             _composables.forEach { (dest, exec) ->
-                logd(TAGKClass, tag,  "$dest")
+                logd(tagKClass, tag,  "$dest")
                 composable(dest.name) {
                     exec.invoke()
                 }
@@ -164,7 +164,7 @@ internal fun WTActivity.WTPreUI(route: WTNavigation) {
         WTNavigation.MainPeers,
         WTNavigation.Back,
         WTNavigation.TextInfo,
-        WTNavigation.None -> { logd (TAGKClass, TAG, "$route Default PRE") }
+        WTNavigation.None -> { logd (tagKClass, TAG, "$route Default PRE") }
     }
 }
 
@@ -182,7 +182,7 @@ internal fun WTActivity.WTPostUI(route: WTNavigation) {
         WTNavigation.MainPeers,
         WTNavigation.Back,
         WTNavigation.TextInfo,
-        WTNavigation.None -> { logd (TAGKClass, TAG, "$route Default POST ") }
+        WTNavigation.None -> { logd (tagKClass, TAG, "$route Default POST ") }
     }
 }
 

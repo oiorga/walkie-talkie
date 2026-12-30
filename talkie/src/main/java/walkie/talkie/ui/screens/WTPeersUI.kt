@@ -30,7 +30,7 @@ import androidx.compose.ui.Alignment
 import walkie.comm.WTCommPeerInfo
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
-import walkie.talkie.WTActivity.Companion.TAGKClass
+import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode
 import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.LazyScreen
@@ -43,7 +43,7 @@ import walkie.util.logd
 import walkie.util.randomString
 import kotlin.random.Random
 
-private val WTPeersUITheme: WTUiTheme = WTUiTheme(
+private val wtPeersUiTheme: WTUiTheme = WTUiTheme(
     topTitle = "Nearby Devices",
     bottomTitle = ""
 )
@@ -60,7 +60,7 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
     mainVModel.wtViewModelUpdate(WTNavigation.MainPeers)
 
     LaunchedEffect (switchScreen) {
-        logd(TAGKClass, tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
+        logd(tagKClass, tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
         Log.d(tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
     }
 
@@ -68,8 +68,8 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
         modifier = Modifier.fillMaxSize(),
         topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
-            wtUITheme = WTPeersUITheme) },
-        bottomBar = { BottomBarUi(WTPeersUITheme) },
+            wtUITheme = wtPeersUiTheme) },
+        bottomBar = { BottomBarUi(wtPeersUiTheme) },
         contentColor = Color.Transparent
     ) {
         logd(tag, "ScaffoldScreen: ${mainVModel.triggerUIUpdate}")
@@ -78,9 +78,9 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
             mainVModel = mainVModel,
             modifier = Modifier
                 .fillMaxWidth(1F)
-                .background(WTPeersUITheme.bgColor)
+                .background(wtPeersUiTheme.bgColor)
                 .imePadding(),
-            wtUITheme = WTPeersUITheme,
+            wtUITheme = wtPeersUiTheme,
             mainVModel.triggerUIUpdate
         )
     }
@@ -90,19 +90,19 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
 internal fun WTActivity.PeersUiMainEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTPeersUITheme,
+    wtUITheme: WTUiTheme = wtPeersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "PeersUiMainEntry/${randomString(2u)}"
 
-    logd(TAGKClass, tag, "Entry")
+    logd(tagKClass, tag, "Entry")
 
     Column(
         modifier = modifier
             .wrapContentSize()
     )
     {
-        logd(TAGKClass, tag, "ColumnScope")
+        logd(tagKClass, tag, "ColumnScope")
         val mod = if (null != onClick) modifier.clickable { onClick() } else modifier
         Box(
             modifier = mod
@@ -141,12 +141,12 @@ internal fun WTActivity.PeersUiEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
     peer: WTCommPeerInfo,
-    wtUITheme: WTUiTheme = WTPeersUITheme,
+    wtUITheme: WTUiTheme = wtPeersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "PeersUiEntry/${randomString(2u)}"
 
-    logd(TAGKClass, tag, "Entry")
+    logd(tagKClass, tag, "Entry")
 
     Box(
         modifier = modifier
@@ -164,7 +164,7 @@ internal fun WTActivity.PeersUiEntry(
                 .wrapContentSize()
         )
         {
-            logd(TAGKClass, tag, "RowScope")
+            logd(tagKClass, tag, "RowScope")
             Text(
                 text = peer.id,
                 modifier = modifier
@@ -224,7 +224,7 @@ internal fun WTActivity.openChatOnClick(
 internal fun WTActivity.PeersMainScreen(
     mainVModel: WTViewModel,
     modifier: Modifier,
-    wtUITheme: WTUiTheme = WTPeersUITheme,
+    wtUITheme: WTUiTheme = wtPeersUiTheme,
     triggerUpdate : Int) {
     val navList = mutableListOf<WTNavNode>()
     val searching: WTNavNode = WTNavNode(
@@ -279,7 +279,7 @@ internal fun WTActivity.PeersMainScreen(
 internal fun WTActivity.Searching(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTPeersUITheme
+    wtUITheme: WTUiTheme = wtPeersUiTheme
 ) {
     val tag = "SearchingPeers/${randomString(2u)}"
     /*
@@ -296,11 +296,11 @@ internal fun WTActivity.Searching(
         delay(200L)
         dots.value = textA.next()
         if ("-" == dots.value) dots.value = "--"
-        logd(TAGKClass, tag, "LaunchedEffect. tick: ${tick.value} dots: [${dots.value}]")
+        logd(tagKClass, tag, "LaunchedEffect. tick: ${tick.value} dots: [${dots.value}]")
     }
     */
 
-    logd(TAGKClass, tag, "Entry")
+    logd(tagKClass, tag, "Entry")
     Row(
         modifier = modifier
             .wrapContentSize()
@@ -309,7 +309,7 @@ internal fun WTActivity.Searching(
                 RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp))
     )
     {
-        logd(TAGKClass, tag, "RowScope")
+        logd(tagKClass, tag, "RowScope")
         Box(modifier = modifier
             .background(wtUITheme.bgChatColor)
             .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
@@ -365,7 +365,7 @@ internal fun WTActivity.Searching(
 internal fun WTActivity.Searching01(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTPeersUITheme
+    wtUITheme: WTUiTheme = wtPeersUiTheme
 ) {
     Box(modifier = modifier
         .background(wtUITheme.bgChatColor)

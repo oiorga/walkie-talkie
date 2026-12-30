@@ -20,7 +20,7 @@ data class NodeId (
 
     companion object {
         private const val TAG = "NodeId"
-        val TAGKClass = NodeId::class
+        val tagKClass = NodeId::class
     }
 
     init {
@@ -29,7 +29,7 @@ data class NodeId (
         uniq = unique ?: randomString(2U)
         uid = this.uid(id, uniq)
 
-        logd(TAGKClass,
+        logd(tagKClass,
             TAG,
             "$TAG init: " +
                 "\n\t\t\t\tid: $id " +
@@ -56,7 +56,7 @@ data class NodeId (
     }
 
     override fun logD(tag: String, logF: Boolean) {
-        if (logF) logd(TAGKClass,
+        if (logF) logd(tagKClass,
             TAG,
             "$TAG " +
                     "\n\t\t\t\tid: $id " +
@@ -76,7 +76,7 @@ data class NodeId (
             this.unique = unique
         }
         fun build(): NodeId {
-            logd(TAGKClass,
+            logd(tagKClass,
                 TAG,
                 "Builder: id: $id unique: $unique")
             if (null != uid) {

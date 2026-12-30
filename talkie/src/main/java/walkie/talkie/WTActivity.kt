@@ -83,7 +83,7 @@ class WTActivity(
 
         companion object {
             const val TAG = "WTActivity"
-            val TAGKClass = WTActivity::class
+            val tagKClass = WTActivity::class
             const val PERMISSION_REQUEST_CODE = 2
     }
 

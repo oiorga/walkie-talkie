@@ -42,7 +42,7 @@ fun uidToId(uId: String): String? {
 
     /*
     logd(
-        TAGKClass,
+        tagKClass,
         TAG,
         "$TAG: uidToId: uId: $uId id: $id"
     )
@@ -83,7 +83,7 @@ fun uidToUnique(uId: String): String? {
 
     /*
     logd(
-        TAGKClass,
+        tagKClass,
         TAG,
         "$TAG: uidToId: uId: $uId unique: $unique"
     )

@@ -26,7 +26,7 @@ class ChatMessage(
 
     companion object {
         const val TAG = "ChatMessage"
-        val TAGKClass = ChatMessage::class
+        val tagKClass = ChatMessage::class
     }
 
     init {
@@ -162,7 +162,7 @@ class ChatMessageItemList(
 
     companion object {
         const val TAG = "ChatMessageItemList"
-        val TAGKClass = ChatMessageItemList::class
+        val tagKClass = ChatMessageItemList::class
     }
 
     init {

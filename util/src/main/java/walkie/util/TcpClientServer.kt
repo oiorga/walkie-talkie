@@ -33,7 +33,7 @@ class TcpServer (
 
     companion object {
         const val TAG = "TCPServer"
-        val TAGKClass = TcpServer::class
+        val tagKClass = TcpServer::class
         private const val RECOVERY_DELAY = 1000L
     }
 
@@ -52,7 +52,7 @@ class TcpServer (
         logging(true)
 
         logd(
-            TAGKClass,
+            tagKClass,
             tag,
             "init")
         init()
@@ -74,7 +74,7 @@ class TcpServer (
         val tag = "wait/${randomString(2u)}"
 
         logd(
-            TAGKClass,
+            tagKClass,
             tag,
             "wait")
         serverJob.join()
@@ -102,7 +102,7 @@ class TcpServer (
                     }
 
                     logd(
-                        enclosingClass = TAGKClass,
+                        enclosingClass = tagKClass,
                         tag = tag,
                         message = "$exceptionName creating server socket: isClosed: $isClosed" +
                                 "\n${exceptionToString(e)}"
@@ -117,7 +117,7 @@ class TcpServer (
                     server = ServerSocket()
                     server.soTimeout = soTimeout
                     logd(
-                        TAGKClass,
+                        tagKClass,
                         tag,
                         "Binding socket: isClosed: $isClosed to $ipAddress"
                     )
@@ -133,13 +133,13 @@ class TcpServer (
                     crashOnException = false,
                     tryBlock = {
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "Server Main Loop($ipAddress): Waiting for input"
                         )
                         client = server.accept()
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "Server Main Loop($ipAddress): GOT input"
                         )
@@ -160,7 +160,7 @@ class TcpServer (
                             }
                         }
                         logd(
-                            enclosingClass = TAGKClass,
+                            enclosingClass = tagKClass,
                             tag = tag,
                             message = "Server Main Loop:\n $exceptionName" +
                                     "\n${exceptionToString(e)}"
@@ -191,7 +191,7 @@ class TcpClient (
 
     companion object {
         const val TAG = "TCPClient"
-        val TAGKClass = TcpClient::class
+        val tagKClass = TcpClient::class
     }
 
     private val dispatcher = Dispatchers.IO
@@ -215,7 +215,7 @@ class TcpClient (
             crashOnException = false,
             tryBlock = {
                 logdAppend(
-                    enclosingClass = TAGKClass,
+                    enclosingClass = tagKClass,
                     tag = tag,
                     message = "Creating Socket ")
                 val newSocket = Socket()
@@ -224,7 +224,7 @@ class TcpClient (
                     InetSocketAddress(serverIpAddress, serverPort),
                     timeOut
                 )
-                logd(enclosingClass = TAGKClass,
+                logd(enclosingClass = tagKClass,
                     tag,
                     message = "... DONE")
             },
@@ -238,7 +238,7 @@ class TcpClient (
                     else -> "Exception"
                 }
                 logd(
-                    enclosingClass = TAGKClass,
+                    enclosingClass = tagKClass,
                     tag,
                     message = "Client $exception while creating client socket: " +
                             "\n${exceptionToString(e)}"
@@ -252,7 +252,7 @@ class TcpClient (
     suspend fun init(timeOut: Int = 0): Boolean {
         val tag = "init/${randomString(2u)}"
 
-        logd(TAGKClass, tag, "Entry: init: $init timeOut: $timeOut")
+        logd(tagKClass, tag, "Entry: init: $init timeOut: $timeOut")
 
         if (init) return true
 
@@ -269,7 +269,7 @@ class TcpClient (
             createSocket(timeOut)
         }
 
-        logd(TAGKClass, tag, "Exit: init: $init ${client != null}")
+        logd(tagKClass, tag, "Exit: init: $init ${client != null}")
 
         return init
     }
@@ -287,7 +287,7 @@ class TcpClient (
                     else -> "Exception"
                 }
                 logd(
-                    enclosingClass = TAGKClass,
+                    enclosingClass = tagKClass,
                     tag,
                     message = "Client $exceptionMsg while sending: ${toSend.contentToString()}" +
                             "\n${exceptionToString(e)}"
@@ -305,13 +305,13 @@ class TcpClient (
     suspend fun send(toSend: ByteArray, timeOut: Int = 0, autoClose: Boolean = true): Boolean {
         val tag = "send/${randomString(2u)}"
 
-        logd(TAGKClass, tag, "(-2)Client Send Entry: init: $init timeOut: $timeOut")
+        logd(tagKClass, tag, "(-2)Client Send Entry: init: $init timeOut: $timeOut")
 
         if (!init) {
             init(timeOut)
         }
 
-        logd(TAGKClass, tag, "(-1)Client Send Entry: init: $init")
+        logd(tagKClass, tag, "(-1)Client Send Entry: init: $init")
 
         timedOut = false
         val res = if (!init) {
@@ -332,7 +332,7 @@ class TcpClient (
             client = null
         }
 
-        logd(TAGKClass, tag, "(7)Client Send Exit: timeOut: $timedOut res: $res")
+        logd(tagKClass, tag, "(7)Client Send Exit: timeOut: $timedOut res: $res")
 
         return res
     }

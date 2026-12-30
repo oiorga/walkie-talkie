@@ -11,7 +11,7 @@ class VMCollection () {
     private val tag = "UICollection"
 
     companion object {
-        val defaultValueType = mapOf(
+        val DEFAULT_VALUE_TYPE = mapOf(
             "Int" to (0 as Any),
             "Float" to (0F as Any),
             "String" to ("" as Any),
@@ -41,13 +41,13 @@ class VMCollection () {
 
         mapObjType = uiCool[type]
         if (null == mapObjType) {
-            uiCool[type] = mutableMapOf(key to (defaultValueType[type] as Any))
+            uiCool[type] = mutableMapOf(key to (DEFAULT_VALUE_TYPE[type] as Any))
             mapObjType = uiCool[type]
         }
 
         var mapObjValue: Any? = mapObjType?.get(key)
         if (null == mapObjValue) {
-            uiCool[type] = mutableMapOf(key to defaultValueType[type] as Any)
+            uiCool[type] = mutableMapOf(key to DEFAULT_VALUE_TYPE[type] as Any)
             mapObjValue = uiCool[type]?.get(key)
         }
 

@@ -48,7 +48,7 @@ class WTComm (
 
     companion object {
         const val TAG = "WTComm"
-        val TAGKClass = WTComm::class
+        val tagKClass = WTComm::class
     }
 
     val tag = TAG

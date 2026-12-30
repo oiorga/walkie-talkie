@@ -50,7 +50,7 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
         "versionCode" to pInfo.longVersionCode,
         "buildTime" to getDateInstance().format(BuildConfig.BUILD_TIME),
         "gitCommit" to BuildInfo.COMMIT,
-        "gitCommitDate" to BuildInfo.COMMITDATE,
+        "gitCommitDate" to BuildInfo.COMMIT_DATE,
         "gitBranch" to BuildInfo.BRANCH,
         "gitRemote" to BuildInfo.REPO
     )
@@ -155,7 +155,7 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                 EmptyLine()
             }
             Text(
-                text = "" + WTCopyright,
+                text = "" + WT_COPYRIGHT,
                 modifier = modifier
                     .fillMaxWidth()
                     .background(
@@ -241,7 +241,7 @@ fun WTActivity.WTDebug(modifier: Modifier = Modifier, mainVModel: WTViewModel, w
     )
 }
 
-private const val WTHelp = "Welcome to the Walky Talky chat app!" +
+private const val WT_HELP = "Welcome to the Walky Talky chat app!" +
         "\n" +
         "\nHave up to four phones within wireless distance, running the app." +
         "\nHave wireless enabled on all phones. No connection to an existing network is required." +
@@ -249,7 +249,7 @@ private const val WTHelp = "Welcome to the Walky Talky chat app!" +
         "\n" +
         "\nTo be continued..."
 
-private const val WTCopyright = "Copyright (c) 2024–2026 Ovidiu Iorga" + "\nLicensed under the MIT License"
+private const val WT_COPYRIGHT = "Copyright (c) 2024–2026 Ovidiu Iorga" + "\nLicensed under the MIT License"
 
 @Composable
 fun WTActivity.WTHelp(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUiTheme = WTUiTheme()) {
@@ -266,7 +266,7 @@ fun WTActivity.WTHelp(modifier: Modifier = Modifier, mainVModel: WTViewModel, wt
                 .wrapContentSize()
         ) {
             Text(
-                text = WTHelp,
+                text = WT_HELP,
                 modifier = modifier
                     .fillMaxWidth()
                     .background(

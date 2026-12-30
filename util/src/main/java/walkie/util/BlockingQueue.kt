@@ -22,7 +22,7 @@ class BlockingQueue<T> (
 
     companion object {
         const val TAG = "BlockingQueue"
-        val TAGKClass = BlockingQueue::class
+        val tagKClass = BlockingQueue::class
     }
 
     init {
@@ -31,17 +31,17 @@ class BlockingQueue<T> (
     }
 
     fun logD(tag: String = this.tag) {
-        logd(TAGKClass, tag, "$tag: name: $name")
+        logd(tagKClass, tag, "$tag: name: $name")
     }
 
     override fun enqueue(element: T): Boolean {
         val tag = "${this.tag}/enqueue/${randomString(2U)}"
 
-        logd(TAGKClass, tag, "enqueue Enter: $logDString")
+        logd(tagKClass, tag, "enqueue Enter: $logDString")
 
         val sendResult = channel.trySend(element).isSuccess
 
-        logd(TAGKClass, tag, "enqueue Exit: $logDString sendResult: $sendResult")
+        logd(tagKClass, tag, "enqueue Exit: $logDString sendResult: $sendResult")
 
         return sendResult
     }
@@ -49,10 +49,10 @@ class BlockingQueue<T> (
     override suspend fun enqueueRetry(element: T, retries: Int, retryDelay: Long): Boolean {
         val tag = "${this.tag}/enqueueRetry/${randomString(2U)}"
 
-        logd(TAGKClass, tag, "enqueue Enter: $logDString, retries: $retries")
+        logd(tagKClass, tag, "enqueue Enter: $logDString, retries: $retries")
 
         if (retries < 0) {
-            logd(TAGKClass, tag, "enqueue Exit: $logDString, retries: $retries")
+            logd(tagKClass, tag, "enqueue Exit: $logDString, retries: $retries")
             return false
         }
 
@@ -72,22 +72,22 @@ class BlockingQueue<T> (
     override fun enqueueRetryBestEffort(element: T, retries: Int, retryDelay: Long) {
         val tag = "${this.tag}/enqueueRetry/${randomString(2U)}"
 
-        logd(TAGKClass, tag, "enqueue Enter: $logDString, retries: $retries")
+        logd(tagKClass, tag, "enqueue Enter: $logDString, retries: $retries")
 
         if (retries < 0) {
-            logd(TAGKClass, tag, "enqueue Exit: $logDString, retries: $retries")
+            logd(tagKClass, tag, "enqueue Exit: $logDString, retries: $retries")
             return
         }
 
         val attemptResult = channel.trySend(element)
 
         if (attemptResult.isClosed) {
-            logd(TAGKClass, tag, "enqueue Exit: Channel closed $logDString, retries: $retries")
+            logd(tagKClass, tag, "enqueue Exit: Channel closed $logDString, retries: $retries")
             return
         }
 
         if (!attemptResult.isSuccess && retries > 0) {
-            logd(TAGKClass, tag, "enqueue Exit: $logDString, retries: $retries")
+            logd(tagKClass, tag, "enqueue Exit: $logDString, retries: $retries")
             scope.launch {
                 delay(retryDelay.milliseconds)
                 enqueueRetryBestEffort(element, retries - 1, retryDelay)
@@ -95,24 +95,24 @@ class BlockingQueue<T> (
             return
         }
 
-        logd(TAGKClass, tag, "enqueue Exit: $logDString sendResult: ${attemptResult.isSuccess}")
+        logd(tagKClass, tag, "enqueue Exit: $logDString sendResult: ${attemptResult.isSuccess}")
     }
 
     override fun tryDequeue(): BlockingQueueResult<T> {
         val tag = "${this.tag}/tryDequeue/${randomString(2U)}"
 
-        logd(TAGKClass, tag, "tryDequeue Enter: $logDString")
+        logd(tagKClass, tag, "tryDequeue Enter: $logDString")
 
         val res = channel.tryReceive()
-        logd(TAGKClass, tag, "tryDequeue res: $res")
+        logd(tagKClass, tag, "tryDequeue res: $res")
 
         return when {
             res.isSuccess -> {
-                logd(TAGKClass, tag, "tryDequeue Exit Success: $logDString")
+                logd(tagKClass, tag, "tryDequeue Exit Success: $logDString")
                 BlockingQueueResult.Success(res.getOrThrow())
             }
             res.isClosed -> {
-                logd(TAGKClass, tag, "tryDequeue Exit Queue closed: $logDString")
+                logd(tagKClass, tag, "tryDequeue Exit Queue closed: $logDString")
                 BlockingQueueResult.Closed
             }
             else -> {
@@ -124,10 +124,10 @@ class BlockingQueue<T> (
     override suspend fun dequeue(): T {
         val tag = "${this.tag}/dequeue/${randomString(2U)}"
 
-        logd(TAGKClass, tag, "dequeue Enter: $logDString")
+        logd(tagKClass, tag, "dequeue Enter: $logDString")
         val ret = channel.receive()
 
-        logd(TAGKClass, tag, "dequeue Exit: $logDString")
+        logd(tagKClass, tag, "dequeue Exit: $logDString")
         return ret
     }
 }

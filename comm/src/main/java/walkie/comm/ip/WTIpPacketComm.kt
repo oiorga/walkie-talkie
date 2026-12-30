@@ -31,7 +31,7 @@ class WTIpPacketComm (
 
     companion object {
         const val TAG = "WTIpPacketComm"
-        val TAGKClass = WTIpPacketComm::class
+        val tagKClass = WTIpPacketComm::class
     }
 
     init {
@@ -50,7 +50,7 @@ class WTIpPacketComm (
         val json = Json { encodeDefaults = true }
 
         logd(tag, "encodeToString input Json WTIpPacketComm")
-        tryExecute(TAGKClass, tag) {
+        tryExecute(tagKClass, tag) {
             str = json.encodeToString(this)
         }
         return str!!

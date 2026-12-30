@@ -197,7 +197,7 @@ data class WTWiFiDB(
 ) : LoggingApi by Logging {
     companion object {
         const val TAG = "WTWiFiDB"
-        val TAGKClass = WTWiFiDB::class
+        val tagKClass = WTWiFiDB::class
         const val CYCLE = 7
         const val WT_SERVICE_WALKIETALKIE = "WalkieTalkie"
         const val WT_SERVICE_WALKIETALKIE_GO = "WalkieTalkieGO"

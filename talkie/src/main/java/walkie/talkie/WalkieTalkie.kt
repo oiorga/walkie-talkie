@@ -37,7 +37,7 @@ class WalkieTalkie():
 
     companion object {
         const val TAG = "WalkieTalkie"
-        val TAGKClass = WalkieTalkie::class
+        val tagKClass = WalkieTalkie::class
     }
     val tag = TAG
 

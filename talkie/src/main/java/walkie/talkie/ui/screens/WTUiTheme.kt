@@ -55,7 +55,7 @@ class WTLineTextAnimation(
 
     companion object {
         const val TAG = "WTLineTextAnimation"
-        val TAGKClass = WTLineTextAnimation::class
+        val tagKClass = WTLineTextAnimation::class
     }
 
     init {

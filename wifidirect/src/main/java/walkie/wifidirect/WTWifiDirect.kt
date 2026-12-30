@@ -28,7 +28,7 @@ class WTWifiDirect(
 ) : LoggingApi by Logging {
     companion object {
         const val TAG = "WTWifiDirect"
-        val TAGKClass = WTWifiDirect::class
+        val tagKClass = WTWifiDirect::class
     }
     val tag = TAG
 
@@ -77,7 +77,7 @@ class WTWifiDirect(
 
         (res as? WTWifiDirectResult.Data<WifiP2pDeviceList>)?.let {
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "NEW Peers: " +
                         it.data.deviceList.joinToString(" ") { device ->
@@ -104,7 +104,7 @@ class WTWifiDirect(
 
         (res as? WTWifiDirectResult.Data<WifiP2pDevice?>)?.let {
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "Device: ${it.data?.deviceName} ${it.data?.deviceAddress} ${if (true == it.data?.isGroupOwner) "Group Owner" else ""} "
             )
@@ -128,7 +128,7 @@ class WTWifiDirect(
 
         (res as? WTWifiDirectResult.Data<WifiP2pGroup?>)?.let {
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "Group Owner: ${it.data?.owner?.deviceName} -> " +
                         it.data?.clientList?.joinToString(" ") { device -> device.deviceName }
@@ -274,7 +274,7 @@ class WTWifiDirect(
 
         (res as? WTWifiDirectResult.Data)?.let {
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "Exit: ${it.data?.groupFormed}  ${it.data?.isGroupOwner} ${it.data?.groupOwnerAddress}"
             )
@@ -386,7 +386,7 @@ class WTWifiDirect(
              WifiP2pManager.ActionListener) -> Unit
     ): WTWifiDirectResult<Unit> {
         if (!checkWifiPermissions()) {
-            logd(TAGKClass, tag,
+            logd(tagKClass, tag,
                 "Not enough Wi Fi Permissions")
             return WTWifiDirectResult.Error.App.NoWifiPermissions
         }
@@ -398,7 +398,7 @@ class WTWifiDirect(
         ) {
             is CallbackResult.Success -> {
                 if (null != successMsg) logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     successMsg)
                 WTWifiDirectResult.Success
@@ -410,7 +410,7 @@ class WTWifiDirect(
                     )
 
                 if (null != failureMsg) logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$failureMsg: ${error.errStr}"
                 )
@@ -427,7 +427,7 @@ class WTWifiDirect(
     ): WTWifiDirectResult<T> {
         if (!checkWifiPermissions()) {
             logd(
-                TAGKClass, tag,
+                tagKClass, tag,
                 "No Wi Fi Permissions"
             )
             return WTWifiDirectResult.Error.App.NoWifiPermissions
@@ -437,7 +437,7 @@ class WTWifiDirect(
             action(channel, callback)
         }
 
-        logd(TAGKClass,
+        logd(tagKClass,
             tag,
             data.toString())
         return WTWifiDirectResult.Data(data)

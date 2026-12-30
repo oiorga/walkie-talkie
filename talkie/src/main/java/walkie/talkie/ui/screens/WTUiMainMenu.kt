@@ -110,16 +110,16 @@ internal fun WTActivity.MenuTextInfo() {
     ScaffoldScreen (
         modifier = Modifier
             .fillMaxSize(1F)
-            .background(color = WTMenuUITheme.bgColor)
+            .background(color = wtMenuUiTheme.bgColor)
         ,
         topBar = {
             TopBarUi(
                 navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
-                wtUITheme = WTMenuUITheme
+                wtUITheme = wtMenuUiTheme
             )
         },
-        bottomBar = { BottomBarUi(WTMenuUITheme) },
-        containerColor = WTMenuUITheme.bgColor
+        bottomBar = { BottomBarUi(wtMenuUiTheme) },
+        containerColor = wtMenuUiTheme.bgColor
     ) {
         wtHub.customComposables[mainVModel.textInfoId]?.invoke(Modifier, WTUiTheme())
     }

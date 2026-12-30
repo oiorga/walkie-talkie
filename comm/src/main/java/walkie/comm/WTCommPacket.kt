@@ -30,7 +30,7 @@ data class WTCommPeerInfo (
     LoggingApi by logging {
     companion object {
         private const val TAG = "WTCommPeerInfo"
-        val TAGKClass = WTCommPeerInfo::class
+        val tagKClass = WTCommPeerInfo::class
     }
 
     init {
@@ -57,7 +57,7 @@ class WTIpMesh(
 ) : Mesh<String, WTCommPeerInfo>(uniqueId, scope) {
     companion object {
         const val TAG = "WTIPMesh"
-        val TAGKClass = WTIpMesh::class
+        val tagKClass = WTIpMesh::class
     }
 
     val json = Json {
@@ -73,14 +73,14 @@ class WTIpMesh(
         val tag = "encodeToString/${randomString(2U)}"
         var jSon: String? = null
 
-        tryExecute(TAGKClass, tag) {
-            logd(TAGKClass, tag, "Encoding kToVTable to json")
+        tryExecute(tagKClass, tag) {
+            logd(tagKClass, tag, "Encoding kToVTable to json")
             jSon = json.encodeToString(kToVTable)
         }
 
         return checkNotNull(jSon) {
-            logd(TAGKClass, tag, "Encoding completed without producing JSON")
-            "$TAGKClass/$tag Encoding completed without producing JSON"
+            logd(tagKClass, tag, "Encoding completed without producing JSON")
+            "$tagKClass/$tag Encoding completed without producing JSON"
         }
     }
 
@@ -88,14 +88,14 @@ class WTIpMesh(
         val tag = "decodeFromString/${randomString(2U)}"
         var kToVTable: Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>? = null
 
-        val exc = tryExecute(TAGKClass, tag, rethrowException = false) {
-            logd(TAGKClass, tag, "Decoding input jSon to kToVTable")
+        val exc = tryExecute(tagKClass, tag, rethrowException = false) {
+            logd(tagKClass, tag, "Decoding input jSon to kToVTable")
             kToVTable = json.decodeFromString<Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>>(input)
         }
 
         return if (exc == null) {
             checkNotNull(kToVTable) {
-                "$TAGKClass/$tag: Decoding completed without producing a result"
+                "$tagKClass/$tag: Decoding completed without producing a result"
             }
         } else {
             null

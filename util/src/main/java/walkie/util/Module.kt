@@ -26,7 +26,7 @@ abstract class ModuleOpMod<
 
     companion object {
         const val TAG = "ModOpMod"
-        val TAGKClass = ModOpMod::class
+        val tagKClass = ModOpMod::class
     }
 
     override fun set(

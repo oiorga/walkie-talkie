@@ -9,7 +9,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import walkie.comm.WTCommDispatchEventId
-import walkie.comm.ip.WTIpComm.Companion.TAGKClass
+import walkie.comm.ip.WTIpComm.Companion.tagKClass
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
@@ -74,8 +74,8 @@ class WTIpComm (
 
     companion object {
         const val TAG = "WTIpComm"
-        const val SERVERPORT: Int = 9900
-        val TAGKClass = WTIpComm::class
+        const val SERVER_PORT: Int = 9900
+        val tagKClass = WTIpComm::class
     }
 
     val tag = TAG
@@ -195,7 +195,7 @@ class WTIpComm (
 suspend fun WTIpComm.wifiServerCallback(client: Socket, input: Scanner) {
     val tag = "wifiServerCallback/${randomString(2u)}"
 
-    logd(TAGKClass, tag, "From ${client.inetAddress.hostAddress}")
+    logd(tagKClass, tag, "From ${client.inetAddress.hostAddress}")
 
     var jSon = ""
     while (input.hasNextLine()) {
@@ -210,9 +210,9 @@ fun WTIpComm.wifiServerProcessInput(jSon: String) {
     val tag = "wifiServerProcessInput/${randomString(2u)}"
     var decodedJSon: WTIpPacketComm? = null
 
-    logd(TAGKClass, tag,"Received(0): $jSon ")
+    logd(tagKClass, tag,"Received(0): $jSon ")
 
-    var exc  =  tryExecute(TAGKClass, tag, rethrowException = false) { decodedJSon = Json.decodeFromString<WTIpPacketComm>(jSon) }
+    var exc  =  tryExecute(tagKClass, tag, rethrowException = false) { decodedJSon = Json.decodeFromString<WTIpPacketComm>(jSon) }
     if (null != exc) {
         logd (tag, "Exception while decoding input jSon")
         throw (exc)
@@ -220,13 +220,13 @@ fun WTIpComm.wifiServerProcessInput(jSon: String) {
 
     val decodedJson = decodedJSon ?: error("$tag: decoded packet is null")
 
-    logd(TAGKClass,tag,"Received(1): ${decodedJson.ipCommType} -> ${decodedJson.toJson()} ")
+    logd(tagKClass,tag,"Received(1): ${decodedJson.ipCommType} -> ${decodedJson.toJson()} ")
 
     when (decodedJson.ipCommType) {
         WTIpCommPacketType.Data -> {
             var commPacket: CommPacket? = null
-            logd(TAGKClass, tag,"Decoding input Json CommPacket")
-            exc = tryExecute(TAGKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJson.jsonString) }
+            logd(tagKClass, tag,"Decoding input Json CommPacket")
+            exc = tryExecute(tagKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedJson.jsonString) }
             if (null != exc) {
                 logd (tag, "Exception while decoding encoded input jSon")
                 /* Hiding a bug/crash */
@@ -250,7 +250,7 @@ fun WTIpComm.wifiServerProcessInput(jSon: String) {
             )
         }
         else -> {
-            logd(TAGKClass,
+            logd(tagKClass,
                 tag,
                 "Received(2): Unknown JSon type: ${decodedJson.ipCommType}")
         }
@@ -267,7 +267,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
     if (s.wifiServerS) return@coroutineScope
     s.wifiServerS = true
 
-    serverPort(WTIpComm.SERVERPORT + Random.nextInt(99))
+    serverPort(WTIpComm.SERVER_PORT + Random.nextInt(99))
     dispatchEvent(WTCommDispatchEventId.DEServerPort, serverPort())
 
     scope.launch(Dispatchers.Default) {
@@ -275,7 +275,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
         while (isActive) {
             count++
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "ipInMessageQueue: mainLoop $count"
             )
@@ -285,7 +285,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
     }
 
     logd(
-        TAGKClass,
+        tagKClass,
         tag,
         "Main Loop Enter: localIp: $localIp"
     )
@@ -296,7 +296,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
         /* serverIp = (serverIp ?: (localIp ?: this.localServerIpAddress)) */
         serverIp = ((this@wifiServer.localServerIpAddress) ?: localIp)
         logd(
-            TAGKClass,
+            tagKClass,
             tag,
             "$count: mainLoop serverIp(zero): $serverIp / ${this@wifiServer.localServerIpAddress}"
         ).also { count++ }
@@ -309,7 +309,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 this
             ) { _, _ ->
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$count: mainLoop serverIp(null): $serverIp / ${this@wifiServer.localServerIpAddress}"
                 ).also { count++ }
@@ -318,7 +318,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 return@TcpServer (cont)
             }
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "$count: mainLoop serverIp(null Out): $serverIp / ${this@wifiServer.localServerIpAddress}"
             ).also { count++ }
@@ -333,7 +333,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 this
             ) { client, input ->
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$count: mainLoop serverIp(normal): $serverIp / ${this@wifiServer.localServerIpAddress}"
                 ).also { count++ }
@@ -375,7 +375,7 @@ suspend fun WTIpComm.wifiClient(
         tryExecuteSuspend (
             tryBlock = {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$count: main loop ipOutQueue before deQueue"
                 )
@@ -386,33 +386,33 @@ suspend fun WTIpComm.wifiClient(
                 val logF: Boolean = true
 
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$count: main loop ipOutQueue after deQueue"
                 )
 
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "$count: Creating Client Socket to: $ipAddress:$serverPort ${byteArray.decodeToString()}"
                 )
                 val client = TcpClient(ipAddress, serverPort, this)
                 if (client.init(timeOut = 10000)) {
                     logd(
-                        TAGKClass,
+                        tagKClass,
                         tag,
                         "$count: Sending Remote to: $ipAddress:$serverPort ${byteArray.decodeToString()}"
                     )
                     client.send(byteArray, timeOut = 10000)
                     client.close()
                     logd(
-                        TAGKClass,
+                        tagKClass,
                         tag,
                         "$count: DONE Sending Remote to: $ipAddress:$serverPort. TimedOut: ${client.timedOut}"
                     )
                 } else {
                     logd(
-                        TAGKClass,
+                        tagKClass,
                         tag,
                         "$count: Creating Client Socket Failed to: $ipAddress:$serverPort ${byteArray.decodeToString()}"
                     )
@@ -426,7 +426,7 @@ suspend fun WTIpComm.wifiClient(
                 val byteArray = currentItem?.third
 
                 logd(
-                    TAGKClass, tag,
+                    tagKClass, tag,
                     "$count: Main loop: Got Exception when sending to: " +
                             "$ipAddress:$serverPort ${byteArray?.decodeToString()}" +
                             "\n" + exceptionToString(e)

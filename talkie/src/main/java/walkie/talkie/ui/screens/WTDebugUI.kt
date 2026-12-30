@@ -27,7 +27,7 @@ import walkie.chat.ChatGroupId
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
-import walkie.talkie.WTActivity.Companion.TAGKClass
+import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode
 import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.LazyScreen
@@ -40,7 +40,7 @@ import walkie.util.logd
 import walkie.util.randomString
 import kotlin.random.Random
 
-private val WTDebugUITheme: WTUiTheme = WTUiTheme(
+private val wtDebugUiTheme: WTUiTheme = WTUiTheme(
     topTitle = "Walkie Talkie Debug",
     bottomTitle = ""
 )
@@ -57,7 +57,7 @@ internal fun WTActivity.WTActivityDebugUI(wtNavNode: WTNavNode? = null) {
     mainVModel.wtViewModelUpdate(WTNavigation.MainDebug)
 
     LaunchedEffect (switchScreen) {
-        logd(TAGKClass, tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
+        logd(tagKClass, tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
         Log.d(tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
     }
 
@@ -66,9 +66,9 @@ internal fun WTActivity.WTActivityDebugUI(wtNavNode: WTNavNode? = null) {
             .fillMaxSize(),
         topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
-            wtUITheme = WTDebugUITheme) },
-        bottomBar = { BottomBarUi(WTDebugUITheme) },
-        contentColor = WTDebugUITheme.bgColor
+            wtUITheme = wtDebugUiTheme) },
+        bottomBar = { BottomBarUi(wtDebugUiTheme) },
+        contentColor = wtDebugUiTheme.bgColor
     ) {
         logd(tag, "ScaffoldScreen: ${mainVModel.triggerUIUpdate}")
 
@@ -91,14 +91,14 @@ internal fun WTActivity.DebugUiMainEntry(
 ) {
     val tag = "DebugUiMainEntry"
 
-    logd(TAGKClass, tag, "Entry")
+    logd(tagKClass, tag, "Entry")
 
     Column(
         modifier = modifier
             .wrapContentSize()
     )
     {
-        logd(TAGKClass, tag, "ColumnScope")
+        logd(tagKClass, tag, "ColumnScope")
         val mod = if (null != onClick) modifier.clickable { onClick() } else modifier
         Box(
             modifier = mod
@@ -138,7 +138,7 @@ internal fun WTActivity.DebugMainScreen(
     triggerUpdate : Int) {
     val tag = "DebugMainScreen/${randomString(2U)}"
 
-    logd(TAGKClass, tag, "Entry")
+    logd(tagKClass, tag, "Entry")
 
     if (Random.nextBoolean()) {
         val navList = mutableListOf<WTNavNode>()
@@ -147,13 +147,13 @@ internal fun WTActivity.DebugMainScreen(
                 chatGroupId.type == ChatGroupType.LocalChatTesting ||
                 chatGroupId.type == ChatGroupType.RemoteChatTesting
             ) {
-                logd(TAGKClass, tag, "Creating navNode: chatGroupId: ${chatGroupId.groupId}")
+                logd(tagKClass, tag, "Creating navNode: chatGroupId: ${chatGroupId.groupId}")
                 val randomTrue = Random.nextBoolean()
                 val navNode = WTNavNode(
                     route = wtChatTypeToNavScreen(chatGroupId.type),
                     /* value = chatGroupId, */
                     onClick = if (randomTrue) { {
-                            logd(TAGKClass, tag, "onClick: chatGroupId: ${chatGroupId.groupId}")
+                            logd(tagKClass, tag, "onClick: chatGroupId: ${chatGroupId.groupId}")
                             onDiscussionItemClick(mainVModel, chatGroupId as ChatGroupId)
                             mainVModel.switchToScreen(mainVModel.nextScreen())
                         } } else null
@@ -204,5 +204,5 @@ internal fun WTActivity.DebugMainScreen(
             }
         )
     }
-    logd(TAGKClass, tag, "Exit")
+    logd(tagKClass, tag, "Exit")
 }

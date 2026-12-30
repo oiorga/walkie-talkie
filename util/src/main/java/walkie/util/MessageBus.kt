@@ -30,7 +30,7 @@ abstract class MessageBusBase<BusId, Message: BusMessageBaseApi<MessageType, Dat
 
     companion object {
         private const val TAG = "BusMux"
-        val TAGKClass = MessageBusBase::class
+        val tagKClass = MessageBusBase::class
     }
 
     init {

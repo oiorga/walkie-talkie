@@ -69,7 +69,7 @@ class WTWifiDirectManager(
 
     companion object {
         const val TAG = "WTWifiDirectManager"
-        val TAGKClass = WTWifiDirectManager::class
+        val tagKClass = WTWifiDirectManager::class
     }
 
     private var wtWiFiDirect: WTWifiDirect? = null
@@ -220,7 +220,7 @@ class WTWifiDirectManager(
 
     fun resetData() {
         val tag = "resetData/${randomString(2u)}"
-        logd(TAGKClass, tag, "Entry")
+        logd(tagKClass, tag, "Entry")
 
         send(
             to = WTModOpMod.To.Comm,
@@ -367,7 +367,7 @@ class WTWifiDirectManager(
                 when (device.p2pConnection) {
                     P2pConnection.InProgress -> {
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "Connect to: ${device.name}  ${device.address} GO = ${device.isGroupOwner} Success"
                         )
@@ -375,7 +375,7 @@ class WTWifiDirectManager(
 
                     P2pConnection.Fail -> {
                         logd(
-                            TAGKClass,
+                            tagKClass,
                             tag,
                             "Connect to: ${device.name} ${device.address} GO = ${device.isGroupOwner} Failed"
                         )
@@ -396,7 +396,7 @@ class WTWifiDirectManager(
 
             P2pConnection.InProgress -> {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "Connect to: ${device.name} ${device.address} GO = ${device.isGroupOwner} is InProgress connectedToGroup: $isConnectedToGroup",
                 )
@@ -415,7 +415,7 @@ class WTWifiDirectManager(
 
             P2pConnection.Connected -> {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "Connect to: ${device.name} ${device.address} GO = ${device.isGroupOwner} is Already Connected"
                 )
@@ -423,7 +423,7 @@ class WTWifiDirectManager(
                 if (!isConnectedToGroup) {
                     device.p2pConnection = P2pConnection.Retry
                     logd(
-                        TAGKClass,
+                        tagKClass,
                         tag,
                         "Connect to: ${device.name} ${device.address} GO = ${device.isGroupOwner} is Connected but there's an anomaly?: " +
                                 "wtLocalIp: $wtLocalIp wtIsGroupFormed: $wtIsGroupFormed wtGroupIp: $wtGroupIp"
@@ -433,7 +433,7 @@ class WTWifiDirectManager(
 
             else -> {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "Connect to: Connection Status ${device.p2pConnection} NOT handled"
                 )
@@ -977,7 +977,7 @@ class WTWifiDirectManager(
 
         if (WT_SERVICE_WALKIETALKIE == instanceName.subSequence(WT_SERVICE_WALKIETALKIE.indices)) {
             logd(
-                TAGKClass,
+                tagKClass,
                 tag,
                 "device.deviceName: ${resourceType.deviceName} resourceType.uniqueWifiId: ${resourceType.uniqueWifiId()} ${directWTPeers[resourceType.uniqueWifiId()]?.name}"
             )
@@ -1171,7 +1171,7 @@ class WTWifiDirectManager(
         resetData()
 
         mainLoopJob = scope.launch {
-            logd(TAGKClass, tag, "wtWiFiDirectMain Starting WifiD main loop")
+            logd(tagKClass, tag, "wtWiFiDirectMain Starting WifiD main loop")
             mainLoopInit()
             mainLoop(cadence)
         }
@@ -1228,20 +1228,20 @@ class WTWifiDirectManager(
         return when (val res = action()) {
             is WTWifiDirectResult.Success -> {
                 if (!ignoreP2pError) wtWiFi.eraseP2pError()
-                logd(TAGKClass, localTag, successMessage ?: "wifiDirectP2pAction Success")
-                logd(TAGKClass, tag, successMessage ?: "wifiDirectP2pAction Success")
+                logd(tagKClass, localTag, successMessage ?: "wifiDirectP2pAction Success")
+                logd(tagKClass, tag, successMessage ?: "wifiDirectP2pAction Success")
                 res
             }
 
             is WTWifiDirectResult.Error -> {
                 if (!ignoreP2pError) wtWiFi.wifiError(tag, res)
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     localTag,
                     "${errorMessage ?: "wifiDirectP2pAction Error"} : ${res.errStr}"
                 )
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     tag,
                     "${errorMessage ?: "wifiDirectP2pAction Error"} : ${res.errStr}"
                 )
@@ -1250,7 +1250,7 @@ class WTWifiDirectManager(
 
             is WTWifiDirectResult.Data<*> -> {
                 logd(
-                    TAGKClass,
+                    tagKClass,
                     localTag,
                     "Invalid State"
                 )

@@ -53,7 +53,7 @@ import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
 
-val WTActivity.WTChatUiTheme: WTUiTheme
+val WTActivity.wtChatUiTheme: WTUiTheme
     get() =
         WTUiTheme(
             topTitle = this.wtVModel.chatDiscussionId?.groupName,
@@ -80,8 +80,8 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
         ,
         topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = chatVModel) },
-            wtUITheme = WTChatUiTheme) },
-        bottomBar = { BottomBarUi(WTChatUiTheme) },
+            wtUITheme = wtChatUiTheme) },
+        bottomBar = { BottomBarUi(wtChatUiTheme) },
         contentColor = Color.Transparent
     ) {
         logd(tag, "ScaffoldScreen: ${chatVModel.triggerUIUpdate}")
@@ -91,8 +91,8 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
             modifier = Modifier
                 .fillMaxWidth(1F)
                 .consumeWindowInsets(PaddingValues())
-                .background(WTChatUiTheme.bgColor),
-            wtUITheme = WTChatUiTheme
+                .background(wtChatUiTheme.bgColor),
+            wtUITheme = wtChatUiTheme
         )
     }
 
@@ -103,7 +103,7 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
 internal fun WTActivity.ChatBox(
     chatVModel: WTViewModel,
     modifier: Modifier,
-    wtUITheme: WTUiTheme = WTChatUiTheme
+    wtUITheme: WTUiTheme = wtChatUiTheme
 ) {
     val tag = "ChatBox"
     var textInput by remember { mutableStateOf("") }
@@ -196,7 +196,7 @@ internal fun WTActivity.ChatItem(
     modifier: Modifier,
     chatVModel: WTViewModel,
     chatMessage: ChatMessageAbs,
-    wtUITheme: WTUiTheme = WTChatUiTheme
+    wtUITheme: WTUiTheme = wtChatUiTheme
 ) {
     val tag = "ChatItem/${randomString(2U)}"
     val isMine: Boolean = chatMessage.sender.node.uid() == chatVModel.wtSystemNode.uid()
@@ -226,7 +226,7 @@ internal fun WTActivity.ChatItem(
 internal fun WTActivity.ChatScreen(
     modifier: Modifier,
     chatVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTChatUiTheme
+    wtUITheme: WTUiTheme = wtChatUiTheme
     ) {
     val type = chatVModel.chatDiscussion.discussionId.type
     val tag = "WTActivityChat.Screen"
