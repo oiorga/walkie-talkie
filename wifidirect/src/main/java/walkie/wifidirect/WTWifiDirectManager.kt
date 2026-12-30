@@ -44,11 +44,11 @@ import walkie.util.logd
 import walkie.util.logdAppend
 import walkie.util.logging
 import walkie.util.randomString
-import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_ID
-import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_LOCAL_SERVER_PORT
-import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_RND
-import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_UNIQUE
-import walkie.wifidirect.WTWiFiDB.Companion.WT_SERVICE_WALKIETALKIE
+import walkie.wifidirect.WTWiFiDB.Companion.SERVICE_ID
+import walkie.wifidirect.WTWiFiDB.Companion.SERVICE_LOCAL_SERVER_PORT
+import walkie.wifidirect.WTWiFiDB.Companion.SERVICE_RND
+import walkie.wifidirect.WTWiFiDB.Companion.SERVICE_UNIQUE
+import walkie.wifidirect.WTWiFiDB.Companion.SERVICE_WALKIETALKIE
 import walkie.wifidirect.WTWifiDirectResult.Error.App.ChannelNotInitialized.dataOrNull
 import java.net.InetAddress
 import kotlin.math.max
@@ -806,9 +806,9 @@ class WTWifiDirectManager(
 
     suspend fun removeLocalService() {
         val tag = "removeLocalService/${randomString(2u)}"
-        val instanceName = WT_SERVICE_WALKIETALKIE// + "." + deviceUid()
+        val instanceName = SERVICE_WALKIETALKIE// + "." + deviceUid()
         /* val serviceType = "_presence._tcp" */
-        val serviceType = WT_SERVICE_WALKIETALKIE
+        val serviceType = SERVICE_WALKIETALKIE
 
         logd(tag, "Entry: $wtLocalServiceRecord $wtCachedServiceRecord")
 
@@ -834,9 +834,9 @@ class WTWifiDirectManager(
 
     suspend fun addLocalService(removeFirst: Boolean = false) {
         val tag = "addLocalService/${randomString(2u)}"
-        val instanceName = WT_SERVICE_WALKIETALKIE /* + "." + deviceUid() */
+        val instanceName = SERVICE_WALKIETALKIE /* + "." + deviceUid() */
         /* val serviceType = "_presence._tcp" */
-        val serviceType = WT_SERVICE_WALKIETALKIE
+        val serviceType = SERVICE_WALKIETALKIE
 
         logd(tag, "Entry: $wtLocalServiceRecord wtLocalServerPort: $wtLocalServerPort")
 
@@ -865,9 +865,9 @@ class WTWifiDirectManager(
 
     suspend fun removeServiceRequest() {
         val tag = "removeServiceRequest/${randomString(2u)}"
-        val instanceName = WT_SERVICE_WALKIETALKIE /* + "." + deviceUid() */
+        val instanceName = SERVICE_WALKIETALKIE /* + "." + deviceUid() */
         /* val serviceType = "_presence._tcp" */
-        val serviceType = WT_SERVICE_WALKIETALKIE
+        val serviceType = SERVICE_WALKIETALKIE
 
         val wifiDirect = wtWiFiDirect ?: run {
             wtError(tag, "wtWiFiDirect is null")
@@ -888,9 +888,9 @@ class WTWifiDirectManager(
 
     suspend fun addServiceRequest(removeFirst: Boolean = false) {
         val tag = "addServiceRequest/${randomString(2u)}"
-        val instanceName = WT_SERVICE_WALKIETALKIE /* + "." + deviceUid() */
+        val instanceName = SERVICE_WALKIETALKIE /* + "." + deviceUid() */
         /* val serviceType = "_presence._tcp" */
-        val serviceType = WT_SERVICE_WALKIETALKIE
+        val serviceType = SERVICE_WALKIETALKIE
 
         val wifiDirect = wtWiFiDirect ?: run {
             wtError(tag, "wtWiFiDirect is null")
@@ -928,14 +928,14 @@ class WTWifiDirectManager(
 
         val newDirectWifiServices = directWifiServices.toMutableMap()
 
-        val wtService = record[WT_SERVICE_WALKIETALKIE] ?: run { return newDirectWifiServices }
-        val id = record[WT_SERVICE_ID] ?: run { return newDirectWifiServices }
-        val unique = record[WT_SERVICE_UNIQUE] ?: run { return newDirectWifiServices }
-        val rnd = record[WT_SERVICE_RND] ?: run { return newDirectWifiServices }
+        val wtService = record[SERVICE_WALKIETALKIE] ?: run { return newDirectWifiServices }
+        val id = record[SERVICE_ID] ?: run { return newDirectWifiServices }
+        val unique = record[SERVICE_UNIQUE] ?: run { return newDirectWifiServices }
+        val rnd = record[SERVICE_RND] ?: run { return newDirectWifiServices }
         val localServerPort =
-            record[WT_SERVICE_LOCAL_SERVER_PORT] ?: run { return newDirectWifiServices }
+            record[SERVICE_LOCAL_SERVER_PORT] ?: run { return newDirectWifiServices }
 
-        if (wtService == WT_SERVICE_WALKIETALKIE) {
+        if (wtService == SERVICE_WALKIETALKIE) {
             if (null == newDirectWifiServices[device.uniqueWifiId()]) {
                 newDirectWifiServices[device.uniqueWifiId()] =
                     WTWifiDirectServiceInfo(
@@ -975,7 +975,7 @@ class WTWifiDirectManager(
 
         val newDirectWifiServices = directWifiServices.toMutableMap()
 
-        if (WT_SERVICE_WALKIETALKIE == instanceName.subSequence(WT_SERVICE_WALKIETALKIE.indices)) {
+        if (SERVICE_WALKIETALKIE == instanceName.subSequence(SERVICE_WALKIETALKIE.indices)) {
             logd(
                 tagKClass,
                 tag,

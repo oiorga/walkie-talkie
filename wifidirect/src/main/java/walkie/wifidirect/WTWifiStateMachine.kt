@@ -199,12 +199,12 @@ data class WTWiFiDB(
         const val TAG = "WTWiFiDB"
         val tagKClass = WTWiFiDB::class
         const val CYCLE = 7
-        const val WT_SERVICE_WALKIETALKIE = "WalkieTalkie"
-        const val WT_SERVICE_WALKIETALKIE_GO = "WalkieTalkieGO"
-        const val WT_SERVICE_ID = "PeerId"
-        const val WT_SERVICE_UNIQUE = "PeerUnique"
-        const val WT_SERVICE_RND = "Rnd"
-        const val WT_SERVICE_LOCAL_SERVER_PORT = "LocalServerPort"
+        const val SERVICE_WALKIETALKIE = "WalkieTalkie"
+        const val SERVICE_WALKIETALKIE_GO = "WalkieTalkieGO"
+        const val SERVICE_ID = "PeerId"
+        const val SERVICE_UNIQUE = "PeerUnique"
+        const val SERVICE_RND = "Rnd"
+        const val SERVICE_LOCAL_SERVER_PORT = "LocalServerPort"
     }
     private val serviceDiscoveryCycle: Int
         get() = (1 * cycle + 1)
@@ -567,11 +567,11 @@ data class WTWiFiDB(
                 null
             else
                 mapOf(
-                    WT_SERVICE_WALKIETALKIE to WT_SERVICE_WALKIETALKIE,
-                    WT_SERVICE_ID to deviceId,
-                    WT_SERVICE_UNIQUE to deviceUnique,
-                    WT_SERVICE_RND to randomString(8U),
-                    WT_SERVICE_LOCAL_SERVER_PORT to localServerPort.toString()
+                    SERVICE_WALKIETALKIE to SERVICE_WALKIETALKIE,
+                    SERVICE_ID to deviceId,
+                    SERVICE_UNIQUE to deviceUnique,
+                    SERVICE_RND to randomString(8U),
+                    SERVICE_LOCAL_SERVER_PORT to localServerPort.toString()
                 )
     val cachedServiceRecord: Map<String, String>?
         get() =
