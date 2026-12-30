@@ -1,10 +1,9 @@
 package walkie.util.api
 
 import kotlinx.coroutines.CoroutineScope
-import walkie.util.api.ModOpMod.Message
 
 /* Module Operation Model */
-interface ModOpMod<Prop: Cmd, Dest, Cmd, MsgApi, MType, DType> {
+interface ModOpMod<Prop: Cmd, Dest, Cmd, Message, MessageType, DataType> {
     companion object {
         val None: Result.None
             get() = Result.None
@@ -23,14 +22,14 @@ interface ModOpMod<Prop: Cmd, Dest, Cmd, MsgApi, MType, DType> {
         }
     }
 
-    interface Property<Prop: Cmd, Cmd, DType>: ModOpMod<Prop, Nothing, Cmd, Nothing, Nothing, DType> {
+    interface Property<Prop: Cmd, Cmd, DataType>: ModOpMod<Prop, Nothing, Cmd, Nothing, Nothing, DataType> {
         val id: Prop
-        val value: DType?
+        val value: DataType?
             get() = null
 
         companion object {
-            fun <Prop: Cmd, Cmd, DType>build(id: Prop, value: DType): Property<Prop, Cmd, DType> {
-                return object: Property<Prop, Cmd, DType> {
+            fun <Prop: Cmd, Cmd, DataType>build(id: Prop, value: DataType): Property<Prop, Cmd, DataType> {
+                return object: Property<Prop, Cmd, DataType> {
                     override val id = id
                     override val value = value
                 }
@@ -46,16 +45,16 @@ interface ModOpMod<Prop: Cmd, Dest, Cmd, MsgApi, MType, DType> {
             }
         }
     }
-    interface Message<MsgApi, MType, DType>: ModOpMod<Nothing, Nothing, Nothing, MsgApi, MType, DType> {
-        val type: MType
-        val value: DType?
+    interface Message<Message, MessageType, DataType>: ModOpMod<Nothing, Nothing, Nothing, Message, MessageType, DataType> {
+        val type: MessageType
+        val value: DataType?
 
         companion object {
-            fun <MsgApi, MType, DType>build(
-                type: MType,
-                value: DType?,
-                build: (MType, DType?) -> MsgApi): Message<MsgApi, MType, DType> {
-                return object: Message<MsgApi, MType, DType> {
+            fun <Msg, MessageType, DataType>build(
+                type: MessageType,
+                value: DataType?,
+                build: (MessageType, DataType?) -> Msg): Message<Msg, MessageType, DataType> {
+                return object: Message<Msg, MessageType, DataType> {
                     override val type = type
                     override val value = value
                 }
@@ -63,36 +62,36 @@ interface ModOpMod<Prop: Cmd, Dest, Cmd, MsgApi, MType, DType> {
         }
     }
 
-    sealed interface Data<DType>: ModOpMod<Nothing, Nothing, Nothing, Nothing, Nothing, DType> {
-        val value: DType
+    sealed interface Data<DataType>: ModOpMod<Nothing, Nothing, Nothing, Nothing, Nothing, DataType> {
+        val value: DataType
 
-        data class In<DType>(override val value: DType) : Data<DType>
+        data class In<DataType>(override val value: DataType) : Data<DataType>
     }
 
-    sealed interface Result<DType>: ModOpMod <Nothing, Nothing, Nothing, Nothing, Nothing, DType>{
+    sealed interface Result<DataType>: ModOpMod <Nothing, Nothing, Nothing, Nothing, Nothing, DataType>{
         data object None: Result<Nothing>
         data object Null: Result<Nothing>
         data object Success: Result<Nothing>
         data object Fail: Result<Nothing>
-        data class Value<DType>(val value: DType): Result<DType>
+        data class Value<DataType>(val value: DataType): Result<DataType>
     }
 
-    interface OnEvent<Dest, MsgApi, MType, DType>: ModOpMod<Nothing, Dest, Nothing, MsgApi, MType, DType> {
+    interface OnEvent<Dest, Message, MessageType, DataType>: ModOpMod<Nothing, Dest, Nothing, Message, MessageType, DataType> {
         val scope: CoroutineScope
-        val onEventCall: (suspend (Dest, ModOpMod.Message<MsgApi, MType, DType>) -> Unit)
+        val onEventCall: (suspend (Dest, ModOpMod.Message<Message, MessageType, DataType>) -> Unit)
     }
 }
 
-interface ModuleOpModApi<Prop: Cmd, Dest: MessageBusId, Cmd: RemoteCallId, MType: BusMessageType, DType,
-        MsgApi: BusMessageApi<MType, DType>,
-        BusApi: MessageBusApi<Dest, MsgApi, MType, DType>,
+interface ModuleOpModApi<Prop: Cmd, Dest: MessageBusId, Cmd: RemoteCallId, MessageType: BusMessageType, DataType,
+        Msg: BusMessageApi<MessageType, DataType>,
+        MsgBusApi: MessageBusApi<Dest, Msg, MessageType, DataType>,
         CallApi: RemoteCallApi<Cmd>> {
-        val messageBus: BusApi?
+        val messageBus: MsgBusApi?
         val remoteCall: CallApi?
-        val busMessageFactory: ((MType, DType?) -> MsgApi)
-        fun set(prop: ModOpMod.Property<Prop, Cmd, DType>, value: ModOpMod.Data.In<DType>): ModOpMod.Result<Nothing>
-        fun get(prop: ModOpMod.Property<Prop, Cmd, DType>): ModOpMod.Result<*>
-        fun subscribe(to: ModOpMod.Destination<Dest>, onEvent: ModOpMod.OnEvent<Dest, MsgApi, MType, DType>): ModOpMod.Result<Nothing>
-        fun send(to: ModOpMod.Destination<Dest>, modMsg: ModOpMod.Message<MsgApi, MType, DType>): ModOpMod.Result<Nothing>
+        val busMessageFactory: ((MessageType, DataType?) -> Msg)
+        fun set(prop: ModOpMod.Property<Prop, Cmd, DataType>, value: ModOpMod.Data.In<DataType>): ModOpMod.Result<Nothing>
+        fun get(prop: ModOpMod.Property<Prop, Cmd, DataType>): ModOpMod.Result<*>
+        fun subscribe(to: ModOpMod.Destination<Dest>, onEvent: ModOpMod.OnEvent<Dest, Msg, MessageType, DataType>): ModOpMod.Result<Nothing>
+        fun send(to: ModOpMod.Destination<Dest>, modMsg: ModOpMod.Message<Msg, MessageType, DataType>): ModOpMod.Result<Nothing>
         fun execute(cmd: ModOpMod.Command<Cmd>): ModOpMod.Result<Nothing>
 }
