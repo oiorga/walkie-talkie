@@ -28,9 +28,9 @@ import walkie.util.logd
 import walkie.util.randomString
 
 @Composable
-fun WTActivity.WTInfo(modifier: Modifier = Modifier,
+fun WTActivity.InfoScreen(modifier: Modifier = Modifier,
                       mainVModel: WTViewModel,
-                      wtUITheme: WTUiTheme = WTUiTheme()) {
+                      uiTheme: WTUiTheme = WTUiTheme()) {
     val pInfo: PackageInfo = packageManager.getPackageInfo(packageName, 0)
 
     val hostInfoMap = mapOf(
@@ -57,12 +57,12 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
 
     Box (modifier = modifier
         .fillMaxSize()
-        .background(color = wtUITheme.bgColor)
+        .background(color = uiTheme.bgColor)
     ) {
         Column (
             modifier = modifier
                 .align(Alignment.Center)
-                .background(wtUITheme.bgColor)
+                .background(uiTheme.bgColor)
                 .wrapContentSize()
         ) {
             Text(
@@ -70,38 +70,38 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                 modifier = modifier
                     .fillMaxWidth()
                     .background(
-                        color = wtUITheme.bgColor,
+                        color = uiTheme.bgColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                     )
                     .align(Alignment.CenterHorizontally),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.menuItemSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.menuItemSize,
                 textAlign = TextAlign.Center
             )
             EmptyLine()
             Text(
-                text = "Version: " + buildInfoMap["versionName"] + (if (!wtDebug() && !BuildConfig.DEBUG) "" else "(${buildInfoMap["versionCode"]})"),
+                text = "Version: " + buildInfoMap["versionName"] + (if (!debug() && !BuildConfig.DEBUG) "" else "(${buildInfoMap["versionCode"]})"),
                 modifier = modifier
                     .fillMaxWidth()
                     .background(
-                        color = wtUITheme.bgColor,
+                        color = uiTheme.bgColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                     ),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.chatFontSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.chatFontSize,
                 textAlign = TextAlign.Center
             )
-            if (wtDebug()) {
+            if (debug()) {
                 Text(
                     text = "Build Time: " + "${buildInfoMap["buildTime"]}",
                     modifier = modifier
                         .fillMaxWidth()
                         .background(
-                            color = wtUITheme.bgColor,
+                            color = uiTheme.bgColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                         ),
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.chatFontSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.chatFontSize,
                     textAlign = TextAlign.Center
                 )
                 Text(
@@ -109,11 +109,11 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                     modifier = modifier
                         .fillMaxWidth()
                         .background(
-                            color = wtUITheme.bgColor,
+                            color = uiTheme.bgColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                         ),
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.chatFontSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.chatFontSize,
                     textAlign = TextAlign.Center
                 )
                 Text(
@@ -121,11 +121,11 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                     modifier = modifier
                         .fillMaxWidth()
                         .background(
-                            color = wtUITheme.bgColor,
+                            color = uiTheme.bgColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                         ),
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.chatFontSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.chatFontSize,
                     textAlign = TextAlign.Center
                 )
                 Text(
@@ -133,11 +133,11 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                     modifier = modifier
                         .fillMaxWidth()
                         .background(
-                            color = wtUITheme.bgColor,
+                            color = uiTheme.bgColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                         ),
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.chatFontSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.chatFontSize,
                     textAlign = TextAlign.Center
                 )
                 Text(
@@ -145,33 +145,33 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                     modifier = modifier
                         .fillMaxWidth()
                         .background(
-                            color = wtUITheme.bgColor,
+                            color = uiTheme.bgColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                         ),
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.chatFontSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.chatFontSize,
                     textAlign = TextAlign.Center
                 )
                 EmptyLine()
             }
             Text(
-                text = "" + WT_COPYRIGHT,
+                text = "" + COPYRIGHT,
                 modifier = modifier
                     .fillMaxWidth()
                     .background(
-                        color = wtUITheme.bgColor,
+                        color = uiTheme.bgColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                     ),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.chatFontSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.chatFontSize,
                 textAlign = TextAlign.Center
             )
             EmptyLine()
-            WTDebug(
+            DebugToggle(
                 modifier = modifier
                     .fillMaxWidth()
                     .background(
-                        color = wtUITheme.bgColor,
+                        color = uiTheme.bgColor,
                         RoundedCornerShape(8.dp, 8.dp, 8.dp, 8.dp)
                     )
                     .align(Alignment.CenterHorizontally),
@@ -186,7 +186,7 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                 Column (
                     modifier = modifier
                         .align(Alignment.Center)
-                        .background(wtUITheme.bgColor)
+                        .background(uiTheme.bgColor)
                 ) {
                     hostInfoMap.forEach { (key, value) ->
                         Text(
@@ -195,11 +195,11 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
                                 .wrapContentSize()
                                 .align(Alignment.CenterHorizontally)
                                 .background(
-                                    color = wtUITheme.bgColor,
+                                    color = uiTheme.bgColor,
                                     RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                                 ),
-                            color = wtUITheme.textColor,
-                            fontSize = wtUITheme.chatFontSize,
+                            color = uiTheme.textColor,
+                            fontSize = uiTheme.chatFontSize,
                             textAlign = TextAlign.Justify
                         )
                     }
@@ -210,38 +210,38 @@ fun WTActivity.WTInfo(modifier: Modifier = Modifier,
 }
 
 @Composable
-fun WTActivity.WTDebug(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUiTheme = WTUiTheme()) {
-    val tag = "WTDebug/${randomString(2U)}"
+fun WTActivity.DebugToggle(modifier: Modifier = Modifier, mainVModel: WTViewModel, uiTheme: WTUiTheme = WTUiTheme()) {
+    val tag = "debugToggle/${randomString(2U)}"
     var clickCount = remember { 0 }
     val spaces = "                        "
-    val text = remember { mutableStateOf(if (wtDebug()) "Disable App Debug" else spaces) }
+    val text = remember { mutableStateOf(if (debug()) "Disable App Debug" else spaces) }
 
-    logd(tag, "clickCount: $clickCount ${wtDebug()}")
+    logd(tag, "clickCount: $clickCount ${debug()}")
 
     Text(
         text = text.value,
         modifier = modifier
             .wrapContentSize()
-            .background(color = wtUITheme.bgColor, RoundedCornerShape(8.dp, 8.dp, 8.dp, 8.dp))
+            .background(color = uiTheme.bgColor, RoundedCornerShape(8.dp, 8.dp, 8.dp, 8.dp))
             .clickable {
-                if (mainVModel.wtDebug()) {
-                    mainVModel.wtDebug(false)
+                if (mainVModel.debug()) {
+                    mainVModel.debug(false)
                     text.value = spaces
                 } else {
                     clickCount++
                     if (clickCount >= 7) {
-                        mainVModel.wtDebug(true)
+                        mainVModel.debug(true)
                         text.value = "Disable Debug"
                     }
                 }
             },
-        color = wtUITheme.textColor,
-        fontSize = wtUITheme.chatFontSize,
+        color = uiTheme.textColor,
+        fontSize = uiTheme.chatFontSize,
         textAlign = TextAlign.Justify
     )
 }
 
-private const val WT_HELP = "Welcome to the Walky Talky chat app!" +
+private const val HELP_TEXT = "Welcome to the Walky Talky chat app!" +
         "\n" +
         "\nHave up to four phones within wireless distance, running the app." +
         "\nHave wireless enabled on all phones. No connection to an existing network is required." +
@@ -249,33 +249,33 @@ private const val WT_HELP = "Welcome to the Walky Talky chat app!" +
         "\n" +
         "\nTo be continued..."
 
-private const val WT_COPYRIGHT = "Copyright (c) 2024–2026 Ovidiu Iorga" + "\nLicensed under the MIT License"
+private const val COPYRIGHT = "Copyright (c) 2024–2026 Ovidiu Iorga" + "\nLicensed under the MIT License"
 
 @Composable
-fun WTActivity.WTHelp(modifier: Modifier = Modifier, mainVModel: WTViewModel, wtUITheme: WTUiTheme = WTUiTheme()) {
+fun WTActivity.HelpScreen(modifier: Modifier = Modifier, mainVModel: WTViewModel, uiTheme: WTUiTheme = WTUiTheme()) {
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(color = wtUITheme.bgColor)
+            .background(color = uiTheme.bgColor)
     ) {
         Column(
             modifier = modifier
                 .align(Alignment.Center)
-                .background(wtUITheme.bgColor)
+                .background(uiTheme.bgColor)
                 .wrapContentSize()
         ) {
             Text(
-                text = WT_HELP,
+                text = HELP_TEXT,
                 modifier = modifier
                     .fillMaxWidth()
                     .background(
-                        color = wtUITheme.bgColor,
+                        color = uiTheme.bgColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                     )
                     .align(Alignment.CenterHorizontally),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.chatFontSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.chatFontSize,
                 textAlign = TextAlign.Center
             )
         }
@@ -283,6 +283,6 @@ fun WTActivity.WTHelp(modifier: Modifier = Modifier, mainVModel: WTViewModel, wt
 }
 
 fun WTActivity.customComposablesInit() {
-    wtHub.customComposables["About"] = { mod, theme -> WTInfo(mod, wtVModel, theme) }
-    wtHub.customComposables["Help"] = { mod, theme -> WTHelp(mod, wtVModel, theme) }
+    hub.customComposables["About"] = { mod, theme -> InfoScreen(mod, viewModel, theme) }
+    hub.customComposables["Help"] = { mod, theme -> HelpScreen(mod, viewModel, theme) }
 }

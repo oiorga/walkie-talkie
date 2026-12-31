@@ -40,21 +40,21 @@ import walkie.util.logd
 import walkie.util.randomString
 import kotlin.random.Random
 
-private val wtPeersUiTheme: WTUiTheme = WTUiTheme(
+private val peersUiTheme: WTUiTheme = WTUiTheme(
     topTitle = "Nearby Devices",
     bottomTitle = ""
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
-    val tag = "WTActivityPeersUI/${randomString(2u)}"
-    val mainVModel = this.wtVModel
+internal fun WTActivity.PeersScreen(navNode: WTNavNode? = null) {
+    val tag = "PeersScreen/${randomString(2u)}"
+    val mainVModel = this.viewModel
     val switchScreen: Boolean = mainVModel.switchScreen
 
     logd(tag, "$tag Entry 0 triggerUpdate: ${mainVModel.triggerUIUpdate} switchScreen: $switchScreen")
 
-    mainVModel.wtViewModelUpdate(WTNavigation.MainPeers)
+    mainVModel.viewModelUpdate(WTNavigation.MainPeers)
 
     LaunchedEffect (switchScreen) {
         logd(tagKClass, tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
@@ -65,8 +65,8 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
         modifier = Modifier.fillMaxSize(),
         topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
-            wtUITheme = wtPeersUiTheme) },
-        bottomBar = { BottomBarUi(wtPeersUiTheme) },
+            uiTheme = peersUiTheme) },
+        bottomBar = { BottomBarUi(peersUiTheme) },
         contentColor = Color.Transparent
     ) {
         logd(tag, "ScaffoldScreen: ${mainVModel.triggerUIUpdate}")
@@ -75,9 +75,9 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
             mainVModel = mainVModel,
             modifier = Modifier
                 .fillMaxWidth(1F)
-                .background(wtPeersUiTheme.bgColor)
+                .background(peersUiTheme.bgColor)
                 .imePadding(),
-            wtUITheme = wtPeersUiTheme,
+            uiTheme = peersUiTheme,
             mainVModel.triggerUIUpdate
         )
     }
@@ -87,10 +87,10 @@ internal fun WTActivity.WTActivityPeersUI(wtNavNode: WTNavNode? = null) {
 internal fun WTActivity.PeersUiMainEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = wtPeersUiTheme,
+    uiTheme: WTUiTheme = peersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
-    val tag = "PeersUiMainEntry/${randomString(2u)}"
+    val tag = "peersMainEntry/${randomString(2u)}"
 
     logd(tagKClass, tag, "Entry")
 
@@ -104,11 +104,11 @@ internal fun WTActivity.PeersUiMainEntry(
         Box(
             modifier = mod
                 /* .clickable { mainVModel.changeScreen(WTNavigation.MainPeers) } */
-                .padding(wtUITheme.lazyListItemPadding)
+                .padding(uiTheme.lazyListItemPadding)
                 .align(Alignment.Start)
                 .wrapContentSize(align = Alignment.TopStart)
                 .background(
-                    wtUITheme.bgChatColor,
+                    uiTheme.bgChatColor,
                     RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                 )
                 .fillMaxWidth()
@@ -119,13 +119,13 @@ internal fun WTActivity.PeersUiMainEntry(
                     text = "Nearby Devices",
                     modifier = modifier
                         .background(
-                            wtUITheme.bgChatColor,
+                            uiTheme.bgChatColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                         )
-                        .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
+                        .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
                         .fillMaxWidth(.4F) ,
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.lazyListItemSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.lazyListItemSize,
                     textAlign = TextAlign.Left
                 )
             }
@@ -138,7 +138,7 @@ internal fun WTActivity.PeersUiEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
     peer: CommPeerInfo,
-    wtUITheme: WTUiTheme = wtPeersUiTheme,
+    uiTheme: WTUiTheme = peersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "PeersUiEntry/${randomString(2u)}"
@@ -147,10 +147,10 @@ internal fun WTActivity.PeersUiEntry(
 
     Box(
         modifier = modifier
-            .padding(wtUITheme.lazyListItemPadding)
+            .padding(uiTheme.lazyListItemPadding)
             .wrapContentSize(align = Alignment.TopStart)
             .background(
-                wtUITheme.bgColor,
+                uiTheme.bgColor,
                 RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
             )
             .fillMaxWidth(),
@@ -167,13 +167,13 @@ internal fun WTActivity.PeersUiEntry(
                 modifier = modifier
                     .clickable { }
                     .background(
-                        wtUITheme.bgChatColor,
+                        uiTheme.bgChatColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp),
                     )
-                    .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
+                    .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
                     .fillMaxWidth(.5F),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.lazyListItemSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.lazyListItemSize,
                 textAlign = TextAlign.Left
             )
             /*
@@ -182,11 +182,11 @@ internal fun WTActivity.PeersUiEntry(
                 text = "Connected",
                 modifier = modifier.clickable { }
                     .background(
-                        wtUITheme.bgChatColor,
+                        uiTheme.bgChatColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp),                    )
                    .fillMaxWidth(.5F),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.lazyListItemSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.lazyListItemSize,
                 textAlign = TextAlign.Left
             )
             */
@@ -196,14 +196,14 @@ internal fun WTActivity.PeersUiEntry(
                 modifier = mod
                     /* .clickable { openChatOnClick(mainVModel, peer = peer) } */
                     .background(
-                        wtUITheme.bgChatColor,
+                        uiTheme.bgChatColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp),
                     )
-                    .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
-                    /* .padding(wtUITheme.lazyListItemPadding) */
+                    .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
+                    /* .padding(uiTheme.lazyListItemPadding) */
                     .fillMaxWidth(1F),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.lazyListItemSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.lazyListItemSize,
                 textAlign = TextAlign.Right
             )
         }
@@ -221,7 +221,7 @@ internal fun WTActivity.openChatOnClick(
 internal fun WTActivity.PeersMainScreen(
     mainVModel: WTViewModel,
     modifier: Modifier,
-    wtUITheme: WTUiTheme = wtPeersUiTheme,
+    uiTheme: WTUiTheme = peersUiTheme,
     triggerUpdate : Int) {
     val navList = mutableListOf<WTNavNode>()
     val searching: WTNavNode = WTNavNode(
@@ -231,7 +231,7 @@ internal fun WTActivity.PeersMainScreen(
             Searching(
                 modifier = mod!!,
                 mainVModel = mainVModel,
-                wtUITheme
+                uiTheme
             )
         })
 
@@ -239,7 +239,7 @@ internal fun WTActivity.PeersMainScreen(
 
     val scope = rememberCoroutineScope()
     val randomTrue = Random.nextBoolean()
-    wtComm.directNodesInfo().forEach { peerInfo ->
+    comm.directNodesInfo().forEach { peerInfo ->
         val navNode = WTNavNode(
             route = WTNavigation.RemoteChat,
             /* value = peerInfo, */
@@ -251,7 +251,7 @@ internal fun WTActivity.PeersMainScreen(
                     modifier = mod!!,
                     mainVModel = mainVModel,
                     peer = peerInfo,
-                    wtUITheme = wtUITheme,
+                    uiTheme = uiTheme,
                     onClick = if (!randomTrue) {
                         { openChatOnClick(mainVModel, peer = peerInfo) }
                     } else null,
@@ -276,7 +276,7 @@ internal fun WTActivity.PeersMainScreen(
 internal fun WTActivity.Searching(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = wtPeersUiTheme
+    uiTheme: WTUiTheme = peersUiTheme
 ) {
     val tag = "SearchingPeers/${randomString(2u)}"
     /*
@@ -302,33 +302,33 @@ internal fun WTActivity.Searching(
         modifier = modifier
             .wrapContentSize()
             .background(
-                wtUITheme.bgChatColor,
+                uiTheme.bgChatColor,
                 RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp))
     )
     {
         logd(tagKClass, tag, "RowScope")
         Box(modifier = modifier
-            .background(wtUITheme.bgChatColor)
-            .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
+            .background(uiTheme.bgChatColor)
+            .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
         ) {
             Text(
                 text = "Searching",
                 modifier = modifier
                     .clickable { }
                     .background(
-                        wtUITheme.bgChatColor,
+                        uiTheme.bgChatColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                     )
-                    /* .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding) */
+                    /* .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding) */
                     .wrapContentSize(),
-                color = wtUITheme.textColor,
-                fontSize = wtUITheme.lazyListItemSize,
+                color = uiTheme.textColor,
+                fontSize = uiTheme.lazyListItemSize,
                 textAlign = TextAlign.Left
             )
         }
 
         Box(modifier = modifier
-            .background(wtUITheme.bgChatColor)
+            .background(uiTheme.bgChatColor)
             .fillMaxHeight()
             .align(Alignment.CenterVertically)
         ) {
@@ -336,8 +336,8 @@ internal fun WTActivity.Searching(
                 modifier = modifier
                     .wrapContentSize()
                     .fillMaxHeight()
-                    .background(wtUITheme.bgChatColor)
-                    /* .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding) */,
+                    .background(uiTheme.bgChatColor)
+                    /* .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding) */,
                 mainVModel = mainVModel)
         }
         /*
@@ -346,12 +346,12 @@ internal fun WTActivity.Searching(
             modifier = modifier
                 .clickable { }
                 .background(
-                    wtUITheme.bgChatColor,
+                    uiTheme.bgChatColor,
                     RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp),
                 )
                 .fillMaxWidth(1F),
-            color = wtUITheme.textColor,
-            fontSize = wtUITheme.lazyListItemSize,
+            color = uiTheme.textColor,
+            fontSize = uiTheme.lazyListItemSize,
             textAlign = TextAlign.Left
         )
         */
@@ -362,15 +362,15 @@ internal fun WTActivity.Searching(
 internal fun WTActivity.Searching01(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = wtPeersUiTheme
+    uiTheme: WTUiTheme = peersUiTheme
 ) {
     Box(modifier = modifier
-        .background(wtUITheme.bgChatColor)
+        .background(uiTheme.bgChatColor)
     ) {
         LinearProgressIndicator(
             modifier = modifier.fillMaxWidth(),
-            color = wtUITheme.textColor,
-            trackColor = wtUITheme.bgChatColor,
+            color = uiTheme.textColor,
+            trackColor = uiTheme.bgChatColor,
         )
     }
 }

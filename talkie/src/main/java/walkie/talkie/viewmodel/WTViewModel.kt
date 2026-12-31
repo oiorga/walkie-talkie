@@ -48,9 +48,9 @@ class WTViewModelFactory(
 }
 
 class WTViewModel (
-    private val wtState: WTState,
-    val wtChat: WTChat,
-    private val wtDebugState: WTDebug,
+    private val state: WTState,
+    val chat: WTChat,
+    private val debugState: WTDebug,
 ) : ViewModel(), WTDebugInt,
     LoggingApi by Logging{
     companion object {
@@ -76,7 +76,7 @@ class WTViewModel (
     /* Needed by WTChatUi */
     lateinit var chatDiscussion: DiscussionAbs
     var chatDiscussionId: ChatGroupIdInt? = null
-    lateinit var wtSystemNode: NodeId
+    lateinit var systemNode: NodeId
 
     init {
         logging(true)
@@ -106,8 +106,8 @@ class WTViewModel (
     }
 
     fun lateInit() {
-        discussionMap = wtChat.discussionMap.discussionMap
-        wtSystemNode = wtState.systemNodeId as NodeId
+        discussionMap = chat.discussionMap.discussionMap
+        systemNode = state.systemNodeId as NodeId
     }
 
     fun onUiUpdate(event: WTBusEvent) {
@@ -127,7 +127,7 @@ class WTViewModel (
     fun processMessage(message: ChatMessage, action: UiMessageAction) {
         if (UiMessageAction.Send == action) {
             viewModelScope.launch {
-                wtChat.sendMessage(message)
+                chat.sendMessage(message)
             }
         }
     }
@@ -164,8 +164,8 @@ class WTViewModel (
         logd(tag, "($count): current: ${currentScreen()} newScreen: $screen switchScreen: $switchScreen").also { count++ }
     }
 
-    fun wtViewModelUpdate(navDest: WTNavigation) {
-        val tag = "wtViewModelUpdate/${randomString(2U)}"
+    fun viewModelUpdate(navDest: WTNavigation) {
+        val tag = "viewModelUpdate/${randomString(2U)}"
         logd(tag, "navDest: ${this.currentScreen} -> $navDest switchScreen: $switchScreen")
 
         currentScreen(navDest)
@@ -175,8 +175,8 @@ class WTViewModel (
             WTNavigation.LocalChatTesting,
             WTNavigation.LocalDebugItem -> {
                 chatDiscussionId = nextDiscussionId
-                wtState.currentDiscussionId = chatDiscussionId!!
-                chatDiscussion = wtChat.discussionMap.discussionMap[chatDiscussionId]!!
+                state.currentDiscussionId = chatDiscussionId!!
+                chatDiscussion = chat.discussionMap.discussionMap[chatDiscussionId]!!
             }
             WTNavigation.WT -> { }
             WTNavigation.Main -> { }
@@ -195,8 +195,8 @@ class WTViewModel (
         viewModelScope.cancel()
     }
 
-    override fun wtDebug(onOff: Boolean?): Boolean {
-        return wtDebugState.wtDebug(onOff)
+    override fun debug(onOff: Boolean?): Boolean {
+        return debugState.debug(onOff)
     }
 }
 
@@ -208,7 +208,7 @@ internal fun WTViewModel.openChatOnClick(
 
     logd(tag, "Entry: ${currentScreen()} dId: $nextDiscussionId")
     viewModelScope.launch {
-        wtChat.discussionMap.createDiscussion(
+        chat.discussionMap.createDiscussion(
             chatGroupId,
             NodeId.Builder().id(peer.id).unique(peer.unique!!).build()
         )

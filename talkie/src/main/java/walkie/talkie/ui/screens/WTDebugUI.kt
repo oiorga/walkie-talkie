@@ -35,26 +35,26 @@ import walkie.talkie.ui.util.ScaffoldScreen
 import walkie.talkie.ui.util.TopBarBack
 import walkie.talkie.ui.util.TopBarUi
 import walkie.talkie.viewmodel.WTViewModel
-import walkie.talkie.ui.nav.wtChatTypeToNavScreen
+import walkie.talkie.ui.nav.chatTypeToNavScreen
 import walkie.util.logd
 import walkie.util.randomString
 import kotlin.random.Random
 
-private val wtDebugUiTheme: WTUiTheme = WTUiTheme(
+private val debugUiTheme: WTUiTheme = WTUiTheme(
     topTitle = "Walkie Talkie Debug",
     bottomTitle = ""
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WTActivity.WTActivityDebugUI(wtNavNode: WTNavNode? = null) {
-    val tag = "WTActivityDebugUI"
-    val mainVModel = this.wtVModel
+internal fun WTActivity.DebugScreen(navNode: WTNavNode? = null) {
+    val tag = "DebugScreen"
+    val mainVModel = this.viewModel
     val switchScreen: Boolean = mainVModel.switchScreen
 
     logd(tag, "$tag Entry 0 triggerUpdate: ${mainVModel.triggerUIUpdate} switchScreen: $switchScreen")
 
-    mainVModel.wtViewModelUpdate(WTNavigation.MainDebug)
+    mainVModel.viewModelUpdate(WTNavigation.MainDebug)
 
     LaunchedEffect (switchScreen) {
         logd(tagKClass, tag, "$tag LaunchedEffect: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
@@ -66,9 +66,9 @@ internal fun WTActivity.WTActivityDebugUI(wtNavNode: WTNavNode? = null) {
             .fillMaxSize(),
         topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
-            wtUITheme = wtDebugUiTheme) },
-        bottomBar = { BottomBarUi(wtDebugUiTheme) },
-        contentColor = wtDebugUiTheme.bgColor
+            uiTheme = debugUiTheme) },
+        bottomBar = { BottomBarUi(debugUiTheme) },
+        contentColor = debugUiTheme.bgColor
     ) {
         logd(tag, "ScaffoldScreen: ${mainVModel.triggerUIUpdate}")
 
@@ -86,7 +86,7 @@ internal fun WTActivity.WTActivityDebugUI(wtNavNode: WTNavNode? = null) {
 internal fun WTActivity.DebugUiMainEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTUiTheme(),
+    uiTheme: WTUiTheme = WTUiTheme(),
     onClick: (() -> Unit)? = null
 ) {
     val tag = "DebugUiMainEntry"
@@ -102,11 +102,11 @@ internal fun WTActivity.DebugUiMainEntry(
         val mod = if (null != onClick) modifier.clickable { onClick() } else modifier
         Box(
             modifier = mod
-                .padding(wtUITheme.lazyListItemPadding)
+                .padding(uiTheme.lazyListItemPadding)
                 .align(Alignment.Start)
                 .wrapContentSize(align = Alignment.TopStart)
                 .background(
-                    wtUITheme.bgChatColor,
+                    uiTheme.bgChatColor,
                     RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                 )
                 .fillMaxWidth()
@@ -117,13 +117,13 @@ internal fun WTActivity.DebugUiMainEntry(
                     text = "Debug Menu",
                     modifier = modifier
                         .background(
-                            wtUITheme.bgChatColor,
+                            uiTheme.bgChatColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp),
                         )
-                        .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
+                        .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
                         .fillMaxWidth(.4F) ,
-                    color = wtUITheme.textColor,
-                    fontSize = wtUITheme.lazyListItemSize,
+                    color = uiTheme.textColor,
+                    fontSize = uiTheme.lazyListItemSize,
                     textAlign = TextAlign.Left
                 )
             }
@@ -150,7 +150,7 @@ internal fun WTActivity.DebugMainScreen(
                 logd(tagKClass, tag, "Creating navNode: chatGroupId: ${chatGroupId.groupId}")
                 val randomTrue = Random.nextBoolean()
                 val navNode = WTNavNode(
-                    route = wtChatTypeToNavScreen(chatGroupId.type),
+                    route = chatTypeToNavScreen(chatGroupId.type),
                     /* value = chatGroupId, */
                     onClick = if (randomTrue) { {
                             logd(tagKClass, tag, "onClick: chatGroupId: ${chatGroupId.groupId}")

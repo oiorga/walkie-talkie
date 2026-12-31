@@ -84,7 +84,7 @@ fun ChatDivider(modifier: Modifier) {
 fun WTActivity.ComposableChatItem(
     chatMessage: ChatMessageAbs,
     modifier: Modifier,
-    wtUITheme: WTUiTheme,
+    uiTheme: WTUiTheme,
     contentAlign: Alignment,
     textAlign: TextAlign) {
     val tag = "ComposableChatItem/${randomString(2U)}"
@@ -107,15 +107,15 @@ fun WTActivity.ComposableChatItem(
         )
         {
             Text(
-                text = if (wtDebug() || chatMessage.groupId.debug) "[${chatMessage.sender.node.uid()} -> ${chatMessage.groupId.groupId}]" else chatMessage.sender.node.id(),
+                text = if (debug() || chatMessage.groupId.debug) "[${chatMessage.sender.node.uid()} -> ${chatMessage.groupId.groupId}]" else chatMessage.sender.node.id(),
                 modifier = modifier
                     .background(
-                        wtUITheme.bgChatColor,
+                        uiTheme.bgChatColor,
                         RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
                     ),
                 textAlign = textAlign,
-                fontSize = wtUITheme.chatFontSize,
-                color = wtUITheme.chatColor
+                fontSize = uiTheme.chatFontSize,
+                color = uiTheme.chatColor
             )
         }
 
@@ -132,7 +132,7 @@ fun WTActivity.ComposableChatItem(
             )
             {
                 chatMessage.forEach { chatItem ->
-                    ComposableChatItem(modifier, chatItem, debug = wtDebug() || chatMessage.groupId.debug)
+                    ComposableChatItem(modifier, chatItem, debug = debug() || chatMessage.groupId.debug)
                 }
             }
         }
@@ -157,18 +157,18 @@ fun WTActivity.ComposableChatItem(modifier: Modifier, item: ChatMessageItemInt, 
 fun ComposableChatItemString(
     modifier: Modifier,
     item: String,
-    wtUITheme: WTUiTheme = WTUiTheme()) {
+    uiTheme: WTUiTheme = WTUiTheme()) {
     Text(
         text = item,
         modifier = modifier
             .background(
-                wtUITheme.bgChatColor,
+                uiTheme.bgChatColor,
                 RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)
             )
-            .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
+            .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
         ,
-        fontSize = wtUITheme.chatFontSize,
-        color = wtUITheme.chatColor
+        fontSize = uiTheme.chatFontSize,
+        color = uiTheme.chatColor
     )
 }
 
@@ -394,18 +394,18 @@ internal fun TopBarUi(
     windowInsets: WindowInsets? = null,
     colors: TopAppBarColors? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    wtUITheme: WTUiTheme = WTUiTheme()
+    uiTheme: WTUiTheme = WTUiTheme()
 ) {
     TopAppBar(
         modifier = modifier
-            .background(wtUITheme.topBgColor, shape = RoundedCornerShape(5)),
+            .background(uiTheme.topBgColor, shape = RoundedCornerShape(5)),
         title = title ?: {
-            Text(text = wtUITheme.topTitle.toString(),
+            Text(text = uiTheme.topTitle.toString(),
                 modifier = modifier
                     .fillMaxWidth()
-                    .background(wtUITheme.topBgColor),
+                    .background(uiTheme.topBgColor),
                 textAlign = TextAlign.Center,
-                color = wtUITheme.topTitleColor)
+                color = uiTheme.topTitleColor)
         },
         navigationIcon = navigationIcon ?: { },
         actions = actions ?: { },
@@ -413,25 +413,25 @@ internal fun TopBarUi(
         windowInsets = windowInsets ?: TopAppBarDefaults.windowInsets,
         scrollBehavior = scrollBehavior ?: TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState()),
         colors = colors ?: TopAppBarColors(
-            containerColor = wtUITheme.topBgColor,
-            scrolledContainerColor = wtUITheme.topBgColor,
-            navigationIconContentColor = wtUITheme.topBgColor,
-            titleContentColor = wtUITheme.topBgColor,
-            actionIconContentColor = wtUITheme.topBgColor,
-            subtitleContentColor = wtUITheme.topBgColor,
+            containerColor = uiTheme.topBgColor,
+            scrolledContainerColor = uiTheme.topBgColor,
+            navigationIconContentColor = uiTheme.topBgColor,
+            titleContentColor = uiTheme.topBgColor,
+            actionIconContentColor = uiTheme.topBgColor,
+            subtitleContentColor = uiTheme.topBgColor,
         )
     )
 }
 
 @Composable
-internal fun BottomBarUi(wtUITheme: WTUiTheme) {
+internal fun BottomBarUi(uiTheme: WTUiTheme) {
     BottomAppBar (
         modifier = Modifier.background(Color.Transparent),
-        containerColor = wtUITheme.bottomBgColor
+        containerColor = uiTheme.bottomBgColor
     ) {
-        Text(text = wtUITheme.bottomTitle.toString(),
+        Text(text = uiTheme.bottomTitle.toString(),
             modifier = Modifier.background(Color.Transparent),
-            color = wtUITheme.bottomTitleColor)
+            color = uiTheme.bottomTitleColor)
     }
 }
 
@@ -448,10 +448,10 @@ inline fun<reified T, reified K> T.Compose(key: K? = null, content: @Composable(
 internal fun WTActivity.TopBarBack(
     modifier: Modifier = Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTUiTheme()
+    uiTheme: WTUiTheme = WTUiTheme()
 ) {
     val tag = "TopBarBack/${randomString(2U)}"
-    val sendTextIcon: Painter = painterResource(id = wtUITheme.backIcon)
+    val sendTextIcon: Painter = painterResource(id = uiTheme.backIcon)
 
     logd(tag, "Entry: ${mainVModel.currentScreen()}")
     Icon(
@@ -459,13 +459,13 @@ internal fun WTActivity.TopBarBack(
         contentDescription = null,
         modifier = modifier
             .scale(.8F)
-            .background(wtUITheme.bgColor)
+            .background(uiTheme.bgColor)
             .wrapContentSize()
             .clickable {
                 logd(tag, "Clicking Back. ${mainVModel.currentScreen()}")
                 mainVModel.switchToScreen(WTNavigation.Back)
             },
-        tint = wtUITheme.textColor
+        tint = uiTheme.textColor
     )
 }
 
@@ -473,24 +473,24 @@ internal fun WTActivity.TopBarBack(
 internal fun<T> DropDownMenu(
     modifier: Modifier,
     itemsList: List<T>? = null,
-    wtUITheme: WTUiTheme = WTUiTheme(),
+    uiTheme: WTUiTheme = WTUiTheme(),
     itemMenuContent: (@Composable (T, Modifier) -> Unit)
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier
-        .background(wtUITheme.topBgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp))) {
+        .background(uiTheme.topBgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp))) {
         IconButton(onClick = { expanded = !expanded }) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = "DropDownMenu",
-                tint = wtUITheme.textColor
+                tint = uiTheme.textColor
             )
         }
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier.background(wtUITheme.topBgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp))
+            modifier.background(uiTheme.topBgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp))
         ) {
             itemsList?.forEach { item ->
                 itemMenuContent(item, modifier)
@@ -502,16 +502,16 @@ internal fun<T> DropDownMenu(
 
 
 @Composable
-fun EmptyLine(modifier: Modifier = Modifier, spacesNo: Int = 16, wtUITheme: WTUiTheme = WTUiTheme()) {
+fun EmptyLine(modifier: Modifier = Modifier, spacesNo: Int = 16, uiTheme: WTUiTheme = WTUiTheme()) {
     var spaceLine = ""
     for (i in 0..spacesNo) spaceLine += " "
     Text(
         text = spaceLine,
         modifier = modifier
             .fillMaxWidth()
-            .background(color = wtUITheme.bgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)),
-        color = wtUITheme.textColor,
-        fontSize = wtUITheme.chatFontSize,
+            .background(color = uiTheme.bgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)),
+        color = uiTheme.textColor,
+        fontSize = uiTheme.chatFontSize,
         textAlign = TextAlign.Center
     )
 }

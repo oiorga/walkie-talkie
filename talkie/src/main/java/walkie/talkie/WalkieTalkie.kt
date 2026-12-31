@@ -40,8 +40,8 @@ class WalkieTalkie():
     }
     val tag = TAG
 
-    val wtRoot: WTRoot = WTRoot()
-    val wtHub: WTRoot = wtRoot
+    val root: WTRoot = WTRoot()
+    val hub: WTRoot = root
 
     init {
         Logging.setGlobal(true)
@@ -53,9 +53,9 @@ class WalkieTalkie():
     override fun onCreate() {
         super.onCreate()
 
-        wtHubInit(stage = 0)
-        wtHubInit(stage = 1)
-        wtHubInit(stage = 2)
+        hubInit(stage = 0)
+        hubInit(stage = 1)
+        hubInit(stage = 2)
     }
 
     override fun onTerminate() {
@@ -70,13 +70,13 @@ class WalkieTalkie():
         super.onTrimMemory(level)
     }
 
-    override fun wtDebug(onOff: Boolean?): Boolean {
-        return wtRoot.wtDebug.wtDebug(onOff)
+    override fun debug(onOff: Boolean?): Boolean {
+        return root.debug.debug(onOff)
     }
 }
 
-internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
-    logd(tag,"WalkieTalkie.wtHubInit called stage: $stage init")
+internal fun WalkieTalkie.hubInit(stage: Int) : WTRoot {
+    logd(tag,"WalkieTalkie.hubInit called stage: $stage init")
 
     val initializationStage = when (stage) {
         0 -> InitializationStage.Core
@@ -88,34 +88,34 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
     if (initializationStage == null) {
         logd(
             tag,
-            "WalkieTalkie.wtHubInit stage: $stage out of range?"
+            "WalkieTalkie.hubInit stage: $stage out of range?"
         )
-        return wtHub
+        return hub
     }
 
-    if (!wtRoot.beginInitialization(initializationStage)) {
+    if (!root.beginInitialization(initializationStage)) {
         logd(
             tag,
-            "WalkieTalkie.wtHubInit stage: $stage unavailable for current initialization state"
+            "WalkieTalkie.hubInit stage: $stage unavailable for current initialization state"
         )
-        return wtHub
+        return hub
     }
 
     try {
         when (stage) {
             0 -> {
-                wtDebug(onOff = BuildConfig.DEBUG)
-                wtHub.wtDeviceName =
+                debug(onOff = BuildConfig.DEBUG)
+                hub.deviceName =
                     Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
-                wtHub.wtSystemNodeId = NodeId(wtHub.wtDeviceName, randomString(4U))
-                wtRoot.initializeRuntimeIfNeeded()
+                hub.systemNodeId = NodeId(hub.deviceName, randomString(4U))
+                root.initializeRuntimeIfNeeded()
 
-                wtHub.moduleOperations.subscribe(
+                hub.moduleOperations.subscribe(
                     to = WTModOpMod.To.CommonData,
                     onEvent = WTModOpMod.OnEvent(
-                        scope = wtHub.wtScope,
+                        scope = hub.scope,
                         onEventCall = { busId, message ->
-                            wtRoot.onCommonDataMessage(
+                            root.onCommonDataMessage(
                                 busId = busId,
                                 message = WTBusMessage(message.value!!)
                             )
@@ -126,20 +126,20 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
 
             1 -> {
                 wifiDInit()
-                wtHub.updateUiLiveData = UpdateUiLiveData()
-                wtRoot.initializeChat()
-                wtHub.wtGlobalDiscussionMap.updateUiLiveData =
-                    wtHub.updateUiLiveData
+                hub.updateUiLiveData = UpdateUiLiveData()
+                root.initializeChat()
+                hub.globalDiscussionMap.updateUiLiveData =
+                    hub.updateUiLiveData
 
-                val wtComm = wtRoot.initializeCommunication()
+                val comm = root.initializeCommunication()
 
-                wtHub.messageBus.busAdd(
-                    wtHub.wtGlobalDiscussionMap,
-                    wtComm,
-                    wtHub.wtWiFiD,
-                    wtHub.wtBcastReceiver,
-                    wtComm.prmComm,
-                    wtComm.prmComm.wtIPComm
+                hub.messageBus.busAdd(
+                    hub.globalDiscussionMap,
+                    comm,
+                    hub.wifiDirectManager,
+                    hub.broadcastReceiver,
+                    comm.prmComm,
+                    comm.prmComm.ipComm
                 )
 
             }
@@ -149,23 +149,23 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
             }
         }
     } catch (error: Throwable) {
-        wtRoot.failInitialization(initializationStage, error)
+        root.failInitialization(initializationStage, error)
         throw error
     }
 
-    wtRoot.completeInitialization(initializationStage)
-    return wtHub
+    root.completeInitialization(initializationStage)
+    return hub
 }
 
 internal fun WalkieTalkie.wifiDInit() {
     val manager: WifiP2pManager = getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
-    wtHub.wtWiFiD = WifiDirectManager(manager, wtHub.wtSystemNodeId, wtHub.wtScope)
-    wtHub.wtBcastReceiver = WifiDirectBroadcastReceiver(wtHub.wtScope)
+    hub.wifiDirectManager = WifiDirectManager(manager, hub.systemNodeId, hub.scope)
+    hub.broadcastReceiver = WifiDirectBroadcastReceiver(hub.scope)
 }
 
 internal fun WalkieTalkie.customDebugInit() {
     /* Peers List - testing */
-    wtHub.wtGlobalGroupMap[ChatGroupId(
+    hub.globalGroupMap[ChatGroupId(
         groupId = "WIFI Direct Info",
         groupName = "WIFI Direct Info",
         type = ChatGroupType.LocalDebug
@@ -179,7 +179,7 @@ internal fun WalkieTalkie.customDebugInit() {
         )
 
     /* Wi-Fi Direct Initial Testing - testing */
-    wtHub.wtGlobalGroupMap[ChatGroupId(
+    hub.globalGroupMap[ChatGroupId(
         groupId = "WIFI Direct All",
         groupName = "WIFI Direct All",
         ChatGroupType.LocalDebug
@@ -192,7 +192,7 @@ internal fun WalkieTalkie.customDebugInit() {
             ), mutableListOf()
         )
 
-    wtHub.wtGlobalGroupMap[ChatGroupId("Direct Peers", type = ChatGroupType.RemoteChatTesting)] =
+    hub.globalGroupMap[ChatGroupId("Direct Peers", type = ChatGroupType.RemoteChatTesting)] =
         ChatGroupList(
             ChatGroupId("Direct Peers", type = ChatGroupType.RemoteChatTesting),
             mutableListOf()
@@ -205,7 +205,7 @@ internal fun WalkieTalkie.customDebugInit() {
                     2
                 )
             }"
-        wtHub.wtGlobalGroupMap[ChatGroupId(groupId, type = ChatGroupType.LocalChatTesting)] =
+        hub.globalGroupMap[ChatGroupId(groupId, type = ChatGroupType.LocalChatTesting)] =
             ChatGroupList(
                 ChatGroupId(groupId, type = ChatGroupType.LocalChatTesting),
                 mutableListOf()
@@ -221,12 +221,12 @@ internal fun WalkieTalkie.customDebugInit() {
             length = 4,
             count = 7
         ).toList().forEach {
-            wtHub.wtGlobalGroupMap[ChatGroupId(
+            hub.globalGroupMap[ChatGroupId(
                 groupId = groupId,
                 type = ChatGroupType.LocalChatTesting
             )]?.add(NodeId(it, ""))
         }
 
-        commSquirrelWheel(scope = wtHub.wtScope, delay = 6000L, addRandom = 5L)
+        commSquirrelWheel(scope = hub.scope, delay = 6000L, addRandom = 5L)
     }
 }

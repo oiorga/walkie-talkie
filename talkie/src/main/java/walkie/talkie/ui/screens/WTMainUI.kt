@@ -30,7 +30,7 @@ import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode
-import walkie.talkie.ui.nav.wtChatTypeToNavScreen
+import walkie.talkie.ui.nav.chatTypeToNavScreen
 import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.Compose
 import walkie.talkie.ui.util.LazyScreen
@@ -40,29 +40,29 @@ import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
 
-private val wtMainUiTheme: WTUiTheme = WTUiTheme(
+private val mainUiTheme: WTUiTheme = WTUiTheme(
     topTitle = "Walky Talky",
     bottomTitle = ""
 )
 
-val WTActivity.wtMenuUiTheme: WTUiTheme
+val WTActivity.menuUiTheme: WTUiTheme
     get() =
         WTUiTheme(
-            topTitle = this.wtVModel.textInfoId,
+            topTitle = this.viewModel.textInfoId,
             bottomTitle = ""
         )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WTActivity.WTActivityMainUI(wtNavNode: WTNavNode? = null) {
+internal fun WTActivity.MainScreen(navNode: WTNavNode? = null) {
     val tag = "WTActivityMain"
-    val mainVModel = this.wtVModel
+    val mainVModel = this.viewModel
     val switchScreen: Boolean = mainVModel.switchScreen
     val uiUpdate = mainVModel.triggerUIUpdate
 
     logd(tag,"$tag: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()} switchScreen: $switchScreen")
 
-    mainVModel.wtViewModelUpdate(WTNavigation.Main)
+    mainVModel.viewModelUpdate(WTNavigation.Main)
 
     LaunchedEffect (switchScreen) {
         logd(tagKClass, tag, "$tag LaunchedEffect: currentScreen: ${mainVModel.currentScreen()} nextScreen: ${mainVModel.nextScreen()}")
@@ -76,18 +76,18 @@ internal fun WTActivity.WTActivityMainUI(wtNavNode: WTNavNode? = null) {
         ,
         topBar = {
             TopBarUi(
-                wtUITheme = wtMainUiTheme,
+                uiTheme = mainUiTheme,
                 actions = { MainScreenTopBarActionMenu(modifier = Modifier, mainVModel = mainVModel) }
             )
                  },
-        bottomBar = { BottomBarUi(wtMainUiTheme) },
-        containerColor = wtMainUiTheme.bgColor
+        bottomBar = { BottomBarUi(mainUiTheme) },
+        containerColor = mainUiTheme.bgColor
     ) {
         Compose(mainVModel.triggerUIUpdate) {
             MainScreen(
                 modifier = Modifier
                     .fillMaxWidth(1F)
-                    .background(wtMainUiTheme.bgColor),
+                    .background(mainUiTheme.bgColor),
                 mainVModel = mainVModel,
             )
         }
@@ -98,10 +98,10 @@ internal fun WTActivity.onDiscussionItemClick(
     mainVModel: WTViewModel,
     discussionItemId: ChatGroupIdInt
 ) {
-    val tag = "WTActivityMainUI"
+    val tag = "MainScreen"
     logd(tag, "$tag/onDiscussionItemClick(0): ${mainVModel.currentScreen()} dId: ${mainVModel.nextDiscussionId}")
     mainVModel.nextDiscussionId = discussionItemId
-    mainVModel.changeScreen(wtChatTypeToNavScreen(discussionItemId.type))
+    mainVModel.changeScreen(chatTypeToNavScreen(discussionItemId.type))
     logd(tag, "$tag/onDiscussionItemClick(1): ${mainVModel.currentScreen()} dId: ${mainVModel.nextDiscussionId}")
 }
 
@@ -109,16 +109,16 @@ internal fun WTActivity.onDiscussionItemClick(
 internal fun WTActivity.DiscussionItemEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTUiTheme(),
+    uiTheme: WTUiTheme = WTUiTheme(),
     discussionItemId: ChatGroupIdInt? = null,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "DiscussionItemEntry/${randomString(2U)}"
     val discussionMap = mainVModel.discussionMap
     val color =
-        if (null == discussionMap[discussionItemId]?.read) wtUITheme.textColor else if (true == discussionMap[discussionItemId]?.read) wtUITheme.lazyListItemColorSeen else wtUITheme.lazyListItemColorNew
+        if (null == discussionMap[discussionItemId]?.read) uiTheme.textColor else if (true == discussionMap[discussionItemId]?.read) uiTheme.lazyListItemColorSeen else uiTheme.lazyListItemColorNew
     val bgColor =
-        if (null == discussionMap[discussionItemId]?.read) wtUITheme.bgColor else if (true == discussionMap[discussionItemId]?.read) wtUITheme.lazyListItemBgColorSeen else wtUITheme.lazyListItemBgColorNew
+        if (null == discussionMap[discussionItemId]?.read) uiTheme.bgColor else if (true == discussionMap[discussionItemId]?.read) uiTheme.lazyListItemBgColorSeen else uiTheme.lazyListItemBgColorNew
 
     logd(
         tagKClass, tag,
@@ -135,7 +135,7 @@ internal fun WTActivity.DiscussionItemEntry(
     Box(
         modifier = mod
             /* .clickable { onDiscussionItemClick(mainVModel, discussionItemId!!) } */
-            .padding(wtUITheme.lazyListItemPadding)
+            .padding(uiTheme.lazyListItemPadding)
             /* .align(Alignment.Start) */
             .wrapContentSize(align = Alignment.TopStart)
             .background(
@@ -150,7 +150,7 @@ internal fun WTActivity.DiscussionItemEntry(
             tag,
             "BoxScope ${discussionItemId?.groupId} ${discussionMap[discussionItemId]?.read}"
         )
-        val gId = if (wtDebug()) discussionItemId?.groupId else (discussionItemId?.groupName)!!
+        val gId = if (debug()) discussionItemId?.groupId else (discussionItemId?.groupName)!!
         if (null != gId) {
             val timestamp = discussionMap[discussionItemId]?.timeStampLastUpdated
             Row(
@@ -166,14 +166,14 @@ internal fun WTActivity.DiscussionItemEntry(
                     text = gId,
                     modifier = modifier
                         .fillMaxHeight()
-                        .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
+                        .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
                         .align(Alignment.CenterVertically)
                         .background(
                             bgColor,
                             RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp),
                         ),
                     color = color,
-                    fontSize = wtUITheme.lazyListItemSize,
+                    fontSize = uiTheme.lazyListItemSize,
                     textAlign = TextAlign.Left
                 )
                 logd(
@@ -196,7 +196,7 @@ internal fun WTActivity.DiscussionItemEntry(
                         .padding()
                         .align(Alignment.Bottom),
                     color = color,
-                    fontSize = wtUITheme.dateFontSize,
+                    fontSize = uiTheme.dateFontSize,
                     textAlign = TextAlign.Right
                 )
             }
@@ -272,7 +272,7 @@ internal fun WTActivity.mainScreenList(
         )
     )
 
-    if (addDebug && wtDebug()) screenList.add(
+    if (addDebug && debug()) screenList.add(
         WTNavNode(
             route = WTNavigation.MainDebug,
             /* value = null, */

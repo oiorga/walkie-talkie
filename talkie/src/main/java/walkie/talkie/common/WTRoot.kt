@@ -28,20 +28,20 @@ import walkie.wifidirect.WifiDirectManager
  * Composition root for the Walkie Talkie application runtime.
  */
 class WTRoot : LoggingApi by Logging {
-    val wtState: WTState = WTState()
-    val wtDebug: WTDebug = WTDebug()
+    val state: WTState = WTState()
+    val debug: WTDebug = WTDebug()
 
-    var wtSystemNodeId: walkie.talkie.api.wtsystem.NodeIdInt
-        get() = wtState.systemNodeId
-        set(value) { wtState.systemNodeId = value }
+    var systemNodeId: walkie.talkie.api.wtsystem.NodeIdInt
+        get() = state.systemNodeId
+        set(value) { state.systemNodeId = value }
 
-    var wtDeviceName: String
-        get() = wtState.deviceName
-        set(value) { wtState.deviceName = value }
+    var deviceName: String
+        get() = state.deviceName
+        set(value) { state.deviceName = value }
 
-    var wtCurrentDiscussionId: walkie.talkie.api.wtchat.ChatGroupIdInt?
-        get() = wtState.currentDiscussionId
-        set(value) { wtState.currentDiscussionId = value }
+    var currentDiscussionId: walkie.talkie.api.wtchat.ChatGroupIdInt?
+        get() = state.currentDiscussionId
+        set(value) { state.currentDiscussionId = value }
 
     private val callMap: WTRemoteCallApi by lazy { WTRemoteCall() }
     private val busMux: WTMessageBus by lazy { WTMessageBus() }
@@ -63,23 +63,23 @@ class WTRoot : LoggingApi by Logging {
 
     private var runtimeInstance: CoroutineRuntime? = null
 
-    val wtRuntime: CoroutineRuntime
+    val runtime: CoroutineRuntime
         get() = runtimeInstance ?: error("Coroutine runtime has not been initialized")
 
-    val wtScope: CoroutineScope
-        get() = wtRuntime.scope
+    val scope: CoroutineScope
+        get() = runtime.scope
 
     lateinit var updateUiLiveData: UpdateUiLiveData
-    val wtChat: WTChat
+    val chat: WTChat
         get() = requireChat()
-    val wtGlobalDiscussionMap: DiscussionMap
-        get() = wtChat.discussionMap
-    val wtGlobalGroupMap: ChatGroupMap
-        get() = wtChat.groupMap
-    val wtComm: Comm
+    val globalDiscussionMap: DiscussionMap
+        get() = chat.discussionMap
+    val globalGroupMap: ChatGroupMap
+        get() = chat.groupMap
+    val comm: Comm
         get() = requireCommunication()
-    lateinit var wtWiFiD: WifiDirectManager
-    lateinit var wtBcastReceiver: WifiDirectBroadcastReceiver
+    lateinit var wifiDirectManager: WifiDirectManager
+    lateinit var broadcastReceiver: WifiDirectBroadcastReceiver
     var customComposables: MutableMap<String, @Composable (Modifier, WTUiTheme) -> Unit> = mutableMapOf()
 
     internal fun initializeRuntimeIfNeeded(): CoroutineRuntime = synchronized(this) {
@@ -92,16 +92,16 @@ class WTRoot : LoggingApi by Logging {
     private var commInstance: Comm? = null
 
     internal fun initializeCommunication(): Comm = synchronized(this) {
-        check(commInstance == null) { "WTComm has already been initialized" }
-        val runtime = wtRuntime
+        check(commInstance == null) { "Comm has already been initialized" }
+        val runtime = runtime
         Comm(
-            nodeId = wtState.systemNodeId,
+            nodeId = state.systemNodeId,
             scope = runtime.scope
         ).also { commInstance = it }
     }
 
     private fun requireCommunication(): Comm =
-        commInstance ?: error("WTComm has not been initialized")
+        commInstance ?: error("Comm has not been initialized")
 
     internal suspend fun onCommonDataMessage(
         busId: WTMessageBusId,
@@ -118,39 +118,39 @@ class WTRoot : LoggingApi by Logging {
     }
 
     internal fun beginInitialization(stage: InitializationStage): Boolean =
-        wtState.beginInitialization(stage)
+        state.beginInitialization(stage)
 
     internal fun completeInitialization(stage: InitializationStage) {
-        wtState.completeInitialization(stage)
+        state.completeInitialization(stage)
     }
 
     internal fun failInitialization(stage: InitializationStage, error: Throwable) {
-        wtState.failInitialization(stage, error)
+        state.failInitialization(stage, error)
     }
 
     private var chatInstance: WTChat? = null
 
     internal fun requireChat(): WTChat =
-        chatInstance ?: error("WTChat has not been initialized")
+        chatInstance ?: error("Chat has not been initialized")
 
     internal fun initializeChat(): WTChat = synchronized(this) {
-        check(chatInstance == null) { "WTChat has already been initialized" }
-        val runtime = wtRuntime
+        check(chatInstance == null) { "Chat has already been initialized" }
+        val runtime = runtime
         val groupMap = ChatGroupMap()
         val discussionMap = DiscussionMap(
             discussionMap = ChatDiscussionMap(),
             groupMap = groupMap,
-            systemNode = wtState.systemNodeId,
+            systemNode = state.systemNodeId,
             scope = runtime.scope
         )
         WTChat(
-            state = wtState,
+            state = state,
             groupMap = groupMap,
             discussionMap = discussionMap
         ).also { chatInstance = it }
     }
 
     suspend fun sendChatMessage(chatMessage: walkie.talkie.api.wtchat.ChatMessageAbs) {
-        wtChat.sendMessage(chatMessage)
+        chat.sendMessage(chatMessage)
     }
 }

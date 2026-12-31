@@ -40,7 +40,7 @@ import walkie.talkie.api.wtchat.ChatMessageAbs
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.ui.nav.WTNavNode
-import walkie.talkie.ui.nav.wtChatTypeToNavScreen
+import walkie.talkie.ui.nav.chatTypeToNavScreen
 import walkie.talkie.ui.util.BottomBarUi
 import walkie.talkie.ui.util.ChatDivider
 import walkie.talkie.ui.util.ComposableChatItem
@@ -53,23 +53,23 @@ import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
 
-val WTActivity.wtChatUiTheme: WTUiTheme
+val WTActivity.chatUiTheme: WTUiTheme
     get() =
         WTUiTheme(
-            topTitle = this.wtVModel.chatDiscussionId?.groupName,
+            topTitle = this.viewModel.chatDiscussionId?.groupName,
             bottomTitle = ""
         )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
-    val tag = "WTChat/${randomString(2U)}"
-    val chatVModel = this.wtVModel
-    val navDest: WTNavigation = wtChatTypeToNavScreen(chatVModel.nextDiscussionId!!.type)
+fun WTActivity.ChatScreen (navNode: WTNavNode? = null) {
+    val tag = "ChatScreen/${randomString(2U)}"
+    val chatVModel = this.viewModel
+    val navDest: WTNavigation = chatTypeToNavScreen(chatVModel.nextDiscussionId!!.type)
 
     logd(tag, "$tag Entry 0")
 
-    chatVModel.wtViewModelUpdate(navDest)
+    chatVModel.viewModelUpdate(navDest)
 
     logd(tag, "$tag Entry 1 triggerUpdate: ${chatVModel.triggerUIUpdate} ")
 
@@ -80,8 +80,8 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
         ,
         topBar = { TopBarUi(
             navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = chatVModel) },
-            wtUITheme = wtChatUiTheme) },
-        bottomBar = { BottomBarUi(wtChatUiTheme) },
+            uiTheme = chatUiTheme) },
+        bottomBar = { BottomBarUi(chatUiTheme) },
         contentColor = Color.Transparent
     ) {
         logd(tag, "ScaffoldScreen: ${chatVModel.triggerUIUpdate}")
@@ -91,8 +91,8 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
             modifier = Modifier
                 .fillMaxWidth(1F)
                 .consumeWindowInsets(PaddingValues())
-                .background(wtChatUiTheme.bgColor),
-            wtUITheme = wtChatUiTheme
+                .background(chatUiTheme.bgColor),
+            uiTheme = chatUiTheme
         )
     }
 
@@ -103,12 +103,12 @@ fun WTActivity.WTChat (wtNavNode: WTNavNode? = null) {
 internal fun WTActivity.ChatBox(
     chatVModel: WTViewModel,
     modifier: Modifier,
-    wtUITheme: WTUiTheme = wtChatUiTheme
+    uiTheme: WTUiTheme = chatUiTheme
 ) {
     val tag = "ChatBox"
     var textInput by remember { mutableStateOf("") }
-    val receiver = Receiver(chatVModel.wtSystemNode, chatVModel.chatDiscussionId!!)
-    val sender = Sender(node = chatVModel.wtSystemNode)
+    val receiver = Receiver(chatVModel.systemNode, chatVModel.chatDiscussionId!!)
+    val sender = Sender(node = chatVModel.systemNode)
     var hasFocus by remember { mutableStateOf(false) }
 
     logd(tag, "ChatBox Entry")
@@ -122,11 +122,11 @@ internal fun WTActivity.ChatBox(
     OutlinedTextField(
         value = textInput,
         modifier = modifier
-            .background(wtUITheme.bgColor)
+            .background(uiTheme.bgColor)
             /*
             .border(
                 width = 1.dp,
-                color = wtUITheme.chatColor,
+                color = uiTheme.chatColor,
                 shape = RoundedCornerShape(8.dp)
             )
             */
@@ -136,13 +136,13 @@ internal fun WTActivity.ChatBox(
             .imePadding()
             .onFocusChanged { focusState -> hasFocus = focusState.hasFocus },
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = wtUITheme.chatColor,
-            focusedBorderColor = wtUITheme.chatColor,
-            focusedLabelColor = wtUITheme.chatColor,
-            unfocusedBorderColor = wtUITheme.chatColor,
-            unfocusedTextColor = wtUITheme.chatColor,
-            unfocusedLabelColor = wtUITheme.chatColor,
-            cursorColor = wtUITheme.chatColor),
+            focusedTextColor = uiTheme.chatColor,
+            focusedBorderColor = uiTheme.chatColor,
+            focusedLabelColor = uiTheme.chatColor,
+            unfocusedBorderColor = uiTheme.chatColor,
+            unfocusedTextColor = uiTheme.chatColor,
+            unfocusedLabelColor = uiTheme.chatColor,
+            cursorColor = uiTheme.chatColor),
         shape = RoundedCornerShape(8.dp),
         onValueChange = { input->
             textInput = input
@@ -155,19 +155,19 @@ internal fun WTActivity.ChatBox(
                     textInput = ""
                 },
                     colors = IconButtonColors(
-                        containerColor = wtUITheme.bgColor,
-                        contentColor = wtUITheme.textColor,
-                        disabledContainerColor = wtUITheme.bgColor,
-                        disabledContentColor = wtUITheme.textColor)
+                        containerColor = uiTheme.bgColor,
+                        contentColor = uiTheme.textColor,
+                        disabledContainerColor = uiTheme.bgColor,
+                        disabledContentColor = uiTheme.textColor)
                 ) {
-                    val sendTextIcon: Painter = painterResource(id = wtUITheme.sendTextIcon)
+                    val sendTextIcon: Painter = painterResource(id = uiTheme.sendTextIcon)
                     Icon(
                         painter = sendTextIcon,
                         contentDescription = null,
                         modifier = modifier
                             .scale(.8F)
-                            .background(wtUITheme.bgColor),
-                        tint = wtUITheme.textColor
+                            .background(uiTheme.bgColor),
+                        tint = uiTheme.textColor
                     )
                 }
         },
@@ -175,15 +175,15 @@ internal fun WTActivity.ChatBox(
             text = "Message",
             /*
             modifier = modifier
-                .background(wtUITheme.bgColor)
+                .background(uiTheme.bgColor)
                 .border(
                     width = 1.dp,
-                    color = wtUITheme.chatColor,
+                    color = uiTheme.chatColor,
                     shape = RoundedCornerShape(8.dp)
                 )
                 .wrapContentSize(Alignment.TopStart),
             */
-            color = wtUITheme.textColor,
+            color = uiTheme.textColor,
             textAlign = TextAlign.Left
         ) }
     )
@@ -196,10 +196,10 @@ internal fun WTActivity.ChatItem(
     modifier: Modifier,
     chatVModel: WTViewModel,
     chatMessage: ChatMessageAbs,
-    wtUITheme: WTUiTheme = wtChatUiTheme
+    uiTheme: WTUiTheme = chatUiTheme
 ) {
     val tag = "ChatItem/${randomString(2U)}"
-    val isMine: Boolean = chatMessage.sender.node.uid() == chatVModel.wtSystemNode.uid()
+    val isMine: Boolean = chatMessage.sender.node.uid() == chatVModel.systemNode.uid()
     val contentAlign = if (isMine) Alignment.TopEnd else Alignment.TopStart
     val textAlign = if (contentAlign == Alignment.TopEnd) TextAlign.Right else TextAlign.Left
 
@@ -215,7 +215,7 @@ internal fun WTActivity.ChatItem(
     ComposableChatItem(
         chatMessage = chatMessage,
         modifier = modifier,
-        wtUITheme = wtUITheme,
+        uiTheme = uiTheme,
         contentAlign = contentAlign,
         textAlign = textAlign)
 
@@ -226,7 +226,7 @@ internal fun WTActivity.ChatItem(
 internal fun WTActivity.ChatScreen(
     modifier: Modifier,
     chatVModel: WTViewModel,
-    wtUITheme: WTUiTheme = wtChatUiTheme
+    uiTheme: WTUiTheme = chatUiTheme
     ) {
     val type = chatVModel.chatDiscussion.discussionId.type
     val tag = "WTActivityChat.Screen"
@@ -243,7 +243,7 @@ internal fun WTActivity.ChatScreen(
                         mod!!,
                         chatVModel,
                         it,
-                        wtUITheme
+                        uiTheme
                     )
                 }
             )
@@ -266,7 +266,7 @@ internal fun WTActivity.ChatScreen(
                     .fillMaxWidth()
                 ,
                 chatVModel = chatVModel,
-                wtUITheme = wtUITheme
+                uiTheme = uiTheme
             )
         }
     )

@@ -28,7 +28,7 @@ import walkie.util.randomString
 internal fun WTActivity.MainScreenTopBarActionMenu(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTUiTheme()
+    uiTheme: WTUiTheme = WTUiTheme()
 ) {
     val tag = "MainScreenTopBarAction/${randomString(2U)}"
     logd(tag, "Entry")
@@ -43,7 +43,7 @@ internal fun WTActivity.MainScreenTopBarActionMenu(
                       },
             value = "Help",
             preview = { mod ->
-                MenuItemInfo(entryId = "Help",  mod!!, mainVModel, wtUITheme, )
+                MenuItemInfo(entryId = "Help",  mod!!, mainVModel, uiTheme, )
             },
             /* navController = mainVModel.navGraph.navController */
         )
@@ -60,7 +60,7 @@ internal fun WTActivity.MainScreenTopBarActionMenu(
             */
             value = "About",
             preview = { mod ->
-                MenuItemInfo(entryId = "About", mod!!, mainVModel, wtUITheme)
+                MenuItemInfo(entryId = "About", mod!!, mainVModel, uiTheme)
             },
             /* navController = mainVModel.navGraph.navController */
         )
@@ -76,13 +76,13 @@ internal fun WTActivity.MenuItemInfo(
     entryId: String,
     modifier: Modifier,
     mainVModel: WTViewModel,
-    wtUITheme: WTUiTheme = WTUiTheme(),
+    uiTheme: WTUiTheme = WTUiTheme(),
     onClick: (() -> Unit)? = null
 ) {
     val mod =
         if (null != onClick) modifier.clickable { onClick() }
         else modifier.clickable {
-            if (null !== wtHub.customComposables[entryId]) {
+            if (null !== hub.customComposables[entryId]) {
                 mainVModel.textInfoId = entryId
                 mainVModel.switchToScreen(WTNavigation.TextInfo)
             }
@@ -92,35 +92,35 @@ internal fun WTActivity.MenuItemInfo(
         modifier = mod
             .wrapContentSize()
             .fillMaxWidth(1F)
-            .padding(wtUITheme.horizontalTextPadding, wtUITheme.verticalTextPadding)
-            .background(wtUITheme.topBgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)),
-        color = wtUITheme.textColor,
-        fontSize = wtUITheme.menuItemSize
+            .padding(uiTheme.horizontalTextPadding, uiTheme.verticalTextPadding)
+            .background(uiTheme.topBgColor, RoundedCornerShape(4.dp, 4.dp, 4.dp, 4.dp)),
+        color = uiTheme.textColor,
+        fontSize = uiTheme.menuItemSize
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WTActivity.MenuTextInfo() {
+internal fun WTActivity.TextInfoScreen() {
     val tag = "WTActivityMenuItem"
-    val mainVModel = this.wtVModel
+    val mainVModel = this.viewModel
 
-    mainVModel.wtViewModelUpdate(WTNavigation.TextInfo)
+    mainVModel.viewModelUpdate(WTNavigation.TextInfo)
 
     ScaffoldScreen (
         modifier = Modifier
             .fillMaxSize(1F)
-            .background(color = wtMenuUiTheme.bgColor)
+            .background(color = menuUiTheme.bgColor)
         ,
         topBar = {
             TopBarUi(
                 navigationIcon = { TopBarBack(modifier = Modifier, mainVModel = mainVModel) },
-                wtUITheme = wtMenuUiTheme
+                uiTheme = menuUiTheme
             )
         },
-        bottomBar = { BottomBarUi(wtMenuUiTheme) },
-        containerColor = wtMenuUiTheme.bgColor
+        bottomBar = { BottomBarUi(menuUiTheme) },
+        containerColor = menuUiTheme.bgColor
     ) {
-        wtHub.customComposables[mainVModel.textInfoId]?.invoke(Modifier, WTUiTheme())
+        hub.customComposables[mainVModel.textInfoId]?.invoke(Modifier, WTUiTheme())
     }
 }

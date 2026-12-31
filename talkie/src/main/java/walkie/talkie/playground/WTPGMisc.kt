@@ -84,14 +84,14 @@ fun WalkieTalkie.squirrelWheel (scope: CoroutineScope = MainScope(), delay: Long
 
 fun WalkieTalkie.commSquirrelWheel (scope: CoroutineScope, delay: Long = 3003L, addRandom: Long = 10L): Job {
     val tag: String = "commSquirrelWheel/${randomString(2U)}"
-    val wtHub = wtRoot
+    val hub = root
 
     logd(tag, "Entry")
 
     return scope.launch {
         logd(tag, "generateRandomMessageJob: 0")
         while (true) {
-            if (wtDebug()) {
+            if (debug()) {
                 wifiLocalRndMsgs()
                 wifiDirectIpPeersRndMsgs(scope, delay)
             }
@@ -102,7 +102,7 @@ fun WalkieTalkie.commSquirrelWheel (scope: CoroutineScope, delay: Long = 3003L, 
 }
 
 suspend fun WalkieTalkie.wifiLocalRndMsgs() {
-    if (!wtDebug())
+    if (!debug())
         return
 
     val tag = "wifiLocalRndMsgs/${randomString(2U)}"
@@ -120,11 +120,11 @@ suspend fun WalkieTalkie.wifiLocalRndMsgs() {
             )
         )
     )
-    wtHub.sendChatMessage(message)
+    hub.sendChatMessage(message)
 }
 
 suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: Long) {
-    if (!wtDebug())
+    if (!debug())
         return
 
     val tag = "wifiDirectIpPeersRndMsgs/${randomString(2U)}"
@@ -133,14 +133,14 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
 
     logd(tag, "Entry")
 
-    wtHub.wtComm.directNodesInfo().forEach { peer ->
+    hub.comm.directNodesInfo().forEach { peer ->
         val peerGId = ChatGroupId(groupId = peer.uid, groupName = peer.id, type = ChatGroupType.RemoteChatTesting)
         val peerNodeId = NodeId.Builder().id(peer.id).unique(peer.unique!!).build()
-        wtHub.wtGlobalGroupMap.addNode(
+        hub.globalGroupMap.addNode(
             peerGId,
             NodeId.Builder().id(peer.id).unique(peer.unique!!).build()
         )
-        wtHub.wtGlobalGroupMap.addNode(
+        hub.globalGroupMap.addNode(
             dPeersGroup,
             peerNodeId
         )
@@ -152,10 +152,10 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
             delay ((div + delay / div).milliseconds)
             scope.launch {
                 delay((div * (1 + Random.nextLong(maxK * delay / div))).milliseconds)
-                val messagePayload = "${wtHub.wtSystemNodeId.uid()} -> ${peer.uid}" +
+                val messagePayload = "${hub.systemNodeId.uid()} -> ${peer.uid}" +
                         " $c$maxK $k " + "[" + randomString(8U) + "]"
                 val message = ChatMessage(
-                    sender = Sender(wtHub.wtSystemNodeId),
+                    sender = Sender(hub.systemNodeId),
                     receiver = Receiver(peerNodeId, peerGId),
                     groupId = peerGId,
                     chatMessageItemList = ChatMessageItemList(
@@ -168,16 +168,16 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
                 )
 
                 logd(tag, "${message.sender.node.unique} -> ${message.receiver.node.unique}: $messagePayload")
-                wtHub.sendChatMessage(message)
+                hub.sendChatMessage(message)
             }
 
             delay ((div + delay / div).milliseconds)
             scope.launch {
                 delay((div * (1 + Random.nextLong(maxK * delay / div))).milliseconds)
-                val messagePayload = "${wtHub.wtSystemNodeId.uid()} -> ${peer.uid} " + "" +
+                val messagePayload = "${hub.systemNodeId.uid()} -> ${peer.uid} " + "" +
                         "[" + randomString(8U) + "]"
                 val message = ChatMessage(
-                    sender = Sender(wtHub.wtSystemNodeId),
+                    sender = Sender(hub.systemNodeId),
                     receiver = Receiver(peerNodeId, dPeersGroup),
                     groupId = dPeersGroup,
                     chatMessageItemList = ChatMessageItemList(
@@ -190,7 +190,7 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
                 )
 
                 logd(tag, "${message.sender.node.unique} -> ${message.receiver.node.unique}: $messagePayload")
-                wtHub.sendChatMessage(message)
+                hub.sendChatMessage(message)
             }
         }
     }

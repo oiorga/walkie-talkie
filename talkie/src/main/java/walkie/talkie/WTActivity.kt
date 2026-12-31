@@ -58,7 +58,7 @@ import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.runtime.WTRemoteCall
 import walkie.talkie.api.WTRemoteCallId
 import walkie.talkie.api.wtmodule.WTModOpMod
-import walkie.talkie.ui.nav.WTNavInit
+import walkie.talkie.ui.nav.navInit
 import walkie.talkie.ui.screens.customComposablesInit
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.talkie.viewmodel.WTViewModelFactory
@@ -109,30 +109,30 @@ class WTActivity(
         application as WalkieTalkie
     }
 
-    val wtRoot by lazy {
-        walkieTalkie.wtRoot
+    val root by lazy {
+        walkieTalkie.root
     }
 
-    val wtHub by lazy {
-        wtRoot
+    val hub by lazy {
+        root
     }
 
-    val wtVModel by viewModels<WTViewModel> {
+    val viewModel by viewModels<WTViewModel> {
         WTViewModelFactory(
-            state = wtRoot.wtState,
-            chat = wtRoot.requireChat(),
-            debug = wtRoot.wtDebug
+            state = root.state,
+            chat = root.requireChat(),
+            debug = root.debug
         )
     }
 
-    val wtComm: Comm
-        get() = wtHub.wtComm
+    val comm: Comm
+        get() = hub.comm
 
-    val wtScope: CoroutineScope
-        get() = wtHub.wtScope
+    val scope: CoroutineScope
+        get() = hub.scope
 
-    fun wtDebug (): Boolean {
-        return wtRoot.wtDebug.wtDebug()
+    fun debug(): Boolean {
+        return root.debug.debug()
     }
 
     init {
@@ -142,7 +142,7 @@ class WTActivity(
     private suspend fun wifiCleanUp() {
         val tag = "wifiCleanUp/${randomString(2U)}"
         logd(tag, "wifiCleanUp")
-        wtHub.wtWiFiD.stop()
+        hub.wifiDirectManager.stop()
     }
 
     override fun onStart() {
@@ -164,7 +164,7 @@ class WTActivity(
         unregisterWifiReceiverIfNeeded()
         super.onStop()
 
-        if (wtDebug()) {
+        if (debug()) {
             kill()
         }
     }
@@ -174,16 +174,16 @@ class WTActivity(
         logd(tag, "onDestroy")
 
         super.onDestroy()
-        if (wtDebug()) {
+        if (debug()) {
             kill()
         }
     }
 
     private fun kill() {
-        wtScope.launch() {
+        scope.launch() {
             withContext(NonCancellable) {
                 wifiCleanUp()
-                wtScope.cancel()
+                scope.cancel()
                 finishAffinity()
                 finishAndRemoveTask()
                 exitProcess(0)
@@ -202,7 +202,7 @@ class WTActivity(
 
         ContextCompat.registerReceiver(
             this,
-            wtHub.wtBcastReceiver,
+            hub.broadcastReceiver,
             intentFilter,
             ContextCompat.RECEIVER_EXPORTED
         )
@@ -218,7 +218,7 @@ class WTActivity(
             return
         }
         try {
-            unregisterReceiver(wtHub.wtBcastReceiver)
+            unregisterReceiver(hub.broadcastReceiver)
             wifiReceiverRegistered = false
         } catch (error: IllegalArgumentException) {
             logd(tag, "Failed to unregister Wi-Fi receiver; registration state retained: $error")
@@ -233,21 +233,21 @@ class WTActivity(
 
         super.onCreate(savedInstanceState)
 
-        wtVModel.lateInit()
-        wtHub.updateUiLiveData.event.observe(this, Observer<WTBusEvent> { event ->
-            wtVModel.onUiUpdate(event)
+        viewModel.lateInit()
+        hub.updateUiLiveData.event.observe(this, Observer<WTBusEvent> { event ->
+            viewModel.onUiUpdate(event)
         })
 
         customComposablesInit()
 
-        wtCustomInit()
+        customInit()
 
         installSplashScreen()
         /* In order to be able to use Java sockets from this activity */
         StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().permitAll().build())
         enableEdgeToEdge()
 
-        logd(tag, "navDest: ${wtVModel.currentScreen()}")
+        logd(tag, "navDest: ${viewModel.currentScreen()}")
 
         setContent {
             Surface(
@@ -255,15 +255,15 @@ class WTActivity(
                 color = MaterialTheme.colorScheme.background
             ) {
 
-                logd(tag, "navDest: ${wtVModel.currentScreen()}")
-                WTNavInit(
+                logd(tag, "navDest: ${viewModel.currentScreen()}")
+                navInit(
                     navController = rememberNavController(),
                     startDestination = WTNavigation.WT
                 )
             }
         }
 
-        wtHub.wtWiFiD.main(1000L)
+        hub.wifiDirectManager.main(1000L)
     }
 
     private val groupIdWDI = "WIFI Direct Info"
@@ -280,16 +280,16 @@ class WTActivity(
                         val groupId = groupIdWDI
                         if (info1["b"] != data) {
                             info1["b"] = data
-                            wtHub.wtGlobalDiscussionMap.replaceDiscussion(
+                            hub.globalDiscussionMap.replaceDiscussion(
                                 ChatGroupId(
                                     groupId = groupId,
                                     type = ChatGroupType.LocalDebug
                                 ), ChatDiscussion(ChatGroupId(groupId = groupIdWDI, type = ChatGroupType.LocalDebug))
                             )
                             val message = ChatMessage(
-                                sender = Sender(wtHub.wtSystemNodeId),
+                                sender = Sender(hub.systemNodeId),
                                 receiver = Receiver(
-                                    wtHub.wtSystemNodeId,
+                                    hub.systemNodeId,
                                     ChatGroupId(groupId = groupId, type = ChatGroupType.LocalDebug)
                                 ),
                                 groupId = ChatGroupId(groupId = groupId, type = ChatGroupType.LocalDebug),
@@ -299,7 +299,7 @@ class WTActivity(
                                     )
                                 )
                             )
-                            wtHub.sendChatMessage(message)
+                            hub.sendChatMessage(message)
                         }
                     }
                     is WTBusEvent.MeshDebugInfoMessage -> {
@@ -307,16 +307,16 @@ class WTActivity(
                         val groupId = groupIdWDI
                         if (info1["a"] != data) {
                             info1["a"] = data
-                            wtHub.wtGlobalDiscussionMap.replaceDiscussion(
+                            hub.globalDiscussionMap.replaceDiscussion(
                                 ChatGroupId(
                                     groupId = groupId,
                                     type = ChatGroupType.LocalDebug
                                 ), ChatDiscussion(ChatGroupId(groupId = groupId, type = ChatGroupType.LocalDebug))
                             )
                             val message = ChatMessage(
-                                sender = Sender(wtHub.wtSystemNodeId),
+                                sender = Sender(hub.systemNodeId),
                                 receiver = Receiver(
-                                    wtHub.wtSystemNodeId,
+                                    hub.systemNodeId,
                                     ChatGroupId(groupId = groupId, type = ChatGroupType.LocalDebug)
                                 ),
                                 groupId = ChatGroupId(groupId = groupId, type = ChatGroupType.LocalDebug),
@@ -326,13 +326,13 @@ class WTActivity(
                                     )
                                 )
                             )
-                            wtHub.sendChatMessage(message)
+                            hub.sendChatMessage(message)
                         }
                     }
                     WTBusEvent.WifiRestartChannel -> {
                         logd(tag, "RCWifiRestartChannel")
                         wifiRestartChannel()
-                        wtHub.wtComm.prmComm.wtIPComm.stop()
+                        hub.comm.prmComm.ipComm.stop()
                     }
                     else -> {
                         logd(tag, "channelOnReceive channelMessageType $busId/${event?.type}. Not implemented.")
@@ -353,13 +353,13 @@ internal fun WTActivity.wifiInitChannel() {
 
     logd(tag, "Entry")
 
-    val manager = wtHub.wtWiFiD.manager
+    val manager = hub.wifiDirectManager.manager
     val channel: WifiP2pManager.Channel? =
         manager.initialize(this.applicationContext, mainLooper, null)
     logd(tag, "Requested new channel ${channel.toString()}")
 
     channel?.also {
-        wtHub.wtWiFiD.attachChannel(it)
+        hub.wifiDirectManager.attachChannel(it)
     }
 }
 
@@ -369,10 +369,10 @@ internal fun WTActivity.wifiRestartChannel() {
     logd(tag, "Entry")
 
     wifiInitChannel()
-    wtHub.wtWiFiD.main(1000L)
+    hub.wifiDirectManager.main(1000L)
 }
 
-internal fun WTActivity.wtDeviceName() : String{
+internal fun WTActivity.deviceName() : String{
     return Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
 }
 
@@ -416,8 +416,8 @@ internal fun WTActivity.hasWifiPermissions(): Boolean {
     return ret
 }
 
-internal fun WTActivity.wtCustomInit(){
-    logd(tag,"WTActivity.wtHubInit")
+internal fun WTActivity.customInit(){
+    logd(tag,"WTActivity.hubInit")
 
     if (!hasWifiPermissions())
         requestWifiPermissions()
@@ -425,13 +425,13 @@ internal fun WTActivity.wtCustomInit(){
 
     registerRemoteCall(WTRemoteCallId.RCCheckWifiDirectPermissions) { _ -> hasWifiPermissions() }
     registerRemoteCall(WTRemoteCallId.RCRequestWifiDirectPermissions) { _ -> requestWifiPermissions() }
-    remoteCallAdd( wtHub.wtWiFiD)
-    busJoin(wtRoot.messageBus)
+    remoteCallAdd( hub.wifiDirectManager)
+    busJoin(root.messageBus)
 
     subscribe(
         to = WTModOpMod.To.Activity,
         onEvent = WTModOpMod.OnEvent(
-            scope = wtScope,
+            scope = scope,
             onEventCall = { busId, message ->
                 onBusMessage(
                     busId,
@@ -441,6 +441,6 @@ internal fun WTActivity.wtCustomInit(){
     )
 
     /* To move to App init section */
-    wtHub.wtComm.start()
+    hub.comm.start()
 
 }

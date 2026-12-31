@@ -12,7 +12,7 @@ import walkie.talkie.api.wtdebug.WTDebugInt
 class WTDebug : WTDebugInt {
     private var enabled: Boolean? = BuildConfig.DEBUG
 
-    override fun wtDebug(onOff: Boolean?): Boolean {
+    override fun debug(onOff: Boolean?): Boolean {
         if (onOff != null) {
             enabled = onOff
         }

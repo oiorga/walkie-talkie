@@ -13,11 +13,11 @@ import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.ui.nav.WTNavGraph.Companion.TAG
 import walkie.talkie.ui.nav.WTNavGraph.Companion.tagKClass
-import walkie.talkie.ui.screens.MenuTextInfo
-import walkie.talkie.ui.screens.WTActivityDebugUI
-import walkie.talkie.ui.screens.WTActivityMainUI
-import walkie.talkie.ui.screens.WTActivityPeersUI
-import walkie.talkie.ui.screens.WTChat
+import walkie.talkie.ui.screens.ChatScreen
+import walkie.talkie.ui.screens.DebugScreen
+import walkie.talkie.ui.screens.MainScreen
+import walkie.talkie.ui.screens.PeersScreen
+import walkie.talkie.ui.screens.TextInfoScreen
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
@@ -133,25 +133,25 @@ data class WTNavGraph (
 }
 
 @Composable
-internal fun WTActivity.WTUI(route: WTNavigation) {
+internal fun WTActivity.ui(route: WTNavigation) {
     when (route) {
         WTNavigation.Root,
         WTNavigation.WT,
-        WTNavigation.Main -> { WTActivityMainUI() }
+        WTNavigation.Main -> { MainScreen() }
         WTNavigation.RemoteChat,
         WTNavigation.RemoteChatTesting,
         WTNavigation.LocalDebugItem,
-        WTNavigation.LocalChatTesting -> { WTChat() }
-        WTNavigation.MainDebug -> { WTActivityDebugUI() }
-        WTNavigation.MainPeers -> { WTActivityPeersUI() }
+        WTNavigation.LocalChatTesting -> { ChatScreen() }
+        WTNavigation.MainDebug -> { DebugScreen() }
+        WTNavigation.MainPeers -> { PeersScreen() }
         WTNavigation.Back -> { }
         WTNavigation.None -> { }
-        WTNavigation.TextInfo -> { MenuTextInfo() }
+        WTNavigation.TextInfo -> { TextInfoScreen() }
     }
 }
 
 @Composable
-internal fun WTActivity.WTPreUI(route: WTNavigation) {
+internal fun WTActivity.preUi(route: WTNavigation) {
     when (route) {
         WTNavigation.Root,
         WTNavigation.WT,
@@ -169,7 +169,7 @@ internal fun WTActivity.WTPreUI(route: WTNavigation) {
 }
 
 @Composable
-internal fun WTActivity.WTPostUI(route: WTNavigation) {
+internal fun WTActivity.postUi(route: WTNavigation) {
     when (route) {
         WTNavigation.Root,
         WTNavigation.WT,
@@ -187,27 +187,27 @@ internal fun WTActivity.WTPostUI(route: WTNavigation) {
 }
 
 @Composable
-internal fun WTActivity.WTNavInit(
+internal fun WTActivity.navInit(
     navController: NavHostController = rememberNavController(),
     startDestination: WTNavigation
 ) {
-    wtVModel.navGraph = WTNavGraph(navController, startDestination)
-    val wtNavGraph = wtVModel.navGraph
+    viewModel.navGraph = WTNavGraph(navController, startDestination)
+    val navGraph = viewModel.navGraph
 
-    wtNavGraph.node(WTNavigation.WT) { WTUI(WTNavigation.WT) }
-    wtNavGraph.node(WTNavigation.Main) { WTUI(WTNavigation.WT) }
-    wtNavGraph.node(WTNavigation.RemoteChat) { WTUI(WTNavigation.RemoteChat) }
-    wtNavGraph.node(WTNavigation.RemoteChatTesting) { WTUI(WTNavigation.RemoteChatTesting) }
-    wtNavGraph.node(WTNavigation.LocalDebugItem) { WTUI(WTNavigation.LocalDebugItem) }
-    wtNavGraph.node(WTNavigation.LocalChatTesting) { WTUI(WTNavigation.LocalChatTesting) }
-    wtNavGraph.node(WTNavigation.MainDebug) { WTUI(WTNavigation.MainDebug) }
-    wtNavGraph.node(WTNavigation.MainPeers) { WTUI(WTNavigation.MainPeers) }
-    wtNavGraph.node(WTNavigation.TextInfo) { WTUI(WTNavigation.TextInfo) }
+    navGraph.node(WTNavigation.WT) { ui(WTNavigation.WT) }
+    navGraph.node(WTNavigation.Main) { ui(WTNavigation.WT) }
+    navGraph.node(WTNavigation.RemoteChat) { ui(WTNavigation.RemoteChat) }
+    navGraph.node(WTNavigation.RemoteChatTesting) { ui(WTNavigation.RemoteChatTesting) }
+    navGraph.node(WTNavigation.LocalDebugItem) { ui(WTNavigation.LocalDebugItem) }
+    navGraph.node(WTNavigation.LocalChatTesting) { ui(WTNavigation.LocalChatTesting) }
+    navGraph.node(WTNavigation.MainDebug) { ui(WTNavigation.MainDebug) }
+    navGraph.node(WTNavigation.MainPeers) { ui(WTNavigation.MainPeers) }
+    navGraph.node(WTNavigation.TextInfo) { ui(WTNavigation.TextInfo) }
 
-    wtNavGraph.Build()
+    navGraph.Build()
 }
 
-fun wtChatTypeToNavScreen(chatType: ChatGroupType): WTNavigation {
+fun chatTypeToNavScreen(chatType: ChatGroupType): WTNavigation {
     val navScreen: WTNavigation = when (chatType) {
         ChatGroupType.RemoteChat -> { WTNavigation.RemoteChat }
         ChatGroupType.RemoteChatTesting -> { WTNavigation.RemoteChatTesting }
