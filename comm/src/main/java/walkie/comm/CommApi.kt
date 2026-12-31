@@ -2,6 +2,6 @@ package walkie.comm
 
 import walkie.util.api.DispatchEventId
 
-enum class WTCommDispatchEventId: DispatchEventId {
+enum class CommDispatchEventId: DispatchEventId {
     ServerPort
 }

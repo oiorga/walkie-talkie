@@ -4,11 +4,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import walkie.comm.WTCommDispatchEventId
-import walkie.comm.WTCommPeerInfo
-import walkie.comm.WTIpMesh
-import walkie.comm.ip.WTIpComm
-import walkie.comm.ip.WTIpCommPacketType
+import walkie.comm.CommDispatchEventId
+import walkie.comm.CommPeerInfo
+import walkie.comm.IpMesh
+import walkie.comm.ip.IpComm
+import walkie.comm.ip.IpCommPacketType
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
@@ -35,7 +35,7 @@ import walkie.util.logging
 import walkie.util.randomString
 import java.net.InetAddress
 
-class WTPrmComm (
+class PrmComm (
     private val node: NodeIdInt,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
@@ -48,8 +48,13 @@ class WTPrmComm (
     WTMessageBusApi by _busMux,
     WTModuleOpModApi by _moduleOp,
     EventDispatcherApi<Any> by _dispatchEvent {
-    val wtIPComm: WTIpComm = WTIpComm(node, scope)
-    private val wtMesh: WTIpMesh = WTIpMesh(node.uid(), scope)
+    val ipComm: IpComm = IpComm(node, scope)
+
+    @Deprecated("Renamed to ipComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("ipComm"))
+    val wtIPComm: IpComm
+        get() = ipComm
+
+    private val mesh: IpMesh = IpMesh(node.uid(), scope)
 
     private val prmMutex: Mutex = Mutex()
 
@@ -62,16 +67,16 @@ class WTPrmComm (
     private var groupInfoCache: Pair<String, String>? = null
 
     companion object {
-        const val TAG = "WTPrmComm"
-        val tagKClass = WTPrmComm::class
+        const val TAG = "PrmComm"
+        val tagKClass = PrmComm::class
     }
 
-    fun directPeer (node: String): WTCommPeerInfo? {
-        return wtMesh.directPeer(MeshKey.Key(node))
+    fun directPeer (node: String): CommPeerInfo? {
+        return mesh.directPeer(MeshKey.Key(node))
     }
 
     fun directPeerAgeSeconds (node: String): Long {
-        return wtMesh.directPeerAgeSeconds(MeshKey.Key(node)) ?: 0
+        return mesh.directPeerAgeSeconds(MeshKey.Key(node)) ?: 0
     }
 
     init {
@@ -87,13 +92,13 @@ class WTPrmComm (
             )
         )
 
-        wtMesh.registerUpdateCall { destPeer, json ->
-            val tag = "wtMeshPRMSend/${randomString(2U)}"
+        mesh.registerUpdateCall { destPeer, json ->
+            val tag = "meshPRMSend/${randomString(2U)}"
             val dest = destPeer.umCI
-            logd(tagKClass, tag, "wtMesh sending: ${dest}/${inetToIpString(dest[0])} -> $json")
-            wtIPComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], WTIpCommPacketType.ControlMesh, json)
+            logd(tagKClass, tag, "mesh sending: ${dest}/${inetToIpString(dest[0])} -> $json")
+            ipComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], IpCommPacketType.ControlMesh, json)
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { newPeer ->
+        mesh.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { newPeer ->
             val added = prmMutex.withLock {
                 if ((newPeer as String) !in directNodes) {
                     directNodes += newPeer
@@ -107,18 +112,18 @@ class WTPrmComm (
             }
             peersUpdateSendDebugInfo()
         }
-        wtIPComm.subscribeEvent(WTCommDispatchEventId.ServerPort) { serverPort ->
-            dispatchEvent(WTCommDispatchEventId.ServerPort, serverPort!!)
+        ipComm.subscribeEvent(CommDispatchEventId.ServerPort) { serverPort ->
+            dispatchEvent(CommDispatchEventId.ServerPort, serverPort!!)
             peersUpdateSendDebugInfo()
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.MeshResetPeers) { _ ->
+        mesh.subscribeEvent(MeshDispatchEventId.MeshResetPeers) { _ ->
             prmMutex.withLock {
                 directNodes = emptyList()
             }
             dispatchEvent(MeshDispatchEventId.MeshResetPeers)
             peersUpdateSendDebugInfo()
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.MeshLostPeer) { newPeer ->
+        mesh.subscribeEvent(MeshDispatchEventId.MeshLostPeer) { newPeer ->
             val removed = prmMutex.withLock {
                 if ((newPeer as String) in directNodes) {
                     directNodes -= newPeer
@@ -132,15 +137,15 @@ class WTPrmComm (
             }
             peersUpdateSendDebugInfo()
         }
-        wtMesh.subscribeEvent(MeshDispatchEventId.MeshGetGroupOwner) { _ ->
+        mesh.subscribeEvent(MeshDispatchEventId.MeshGetGroupOwner) { _ ->
             val tag = "CBMeshGetGroupOwner/${randomString(2u)}"
 
             logd(tag, "Requesting GroupOwnerInfo: groupInfoCache: $groupInfoCache")
 
             if (null != groupInfoCache) {
-                wtMesh.addPeer(
+                mesh.addPeer(
                     MeshKey.Root,
-                    WTCommPeerInfo(
+                    CommPeerInfo(
                         node.id(),
                         node.unique,
                         WTMedium.WifiIp,
@@ -155,7 +160,7 @@ class WTPrmComm (
 
     suspend fun sendCommPacket(commPacket: CommPacket): Boolean {
         val tag = "sendCommPacket/${randomString(2u)}"
-        val directPeer = wtMesh.directPeer(MeshKey.Key(commPacket.receiverUid()))
+        val directPeer = mesh.directPeer(MeshKey.Key(commPacket.receiverUid()))
         val receiverUid = commPacket.receiverUid()
         val logF =
             (commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting)
@@ -168,10 +173,10 @@ class WTPrmComm (
             return false
         }
 
-        wtIPComm.sendIpCommPacket(
+        ipComm.sendIpCommPacket(
             umCI[0],
             umCI[1],
-            WTIpCommPacketType.Data,
+            IpCommPacketType.Data,
             commPacket.toJson()
         )
         return true
@@ -195,7 +200,7 @@ class WTPrmComm (
             WTMessageBusId.ToPRMComm -> {
                 when (event) {
                     is WTBusEvent.ControlMesh -> {
-                        wtMesh.addPeersJson(event.json)
+                        mesh.addPeersJson(event.json)
                     }
                     is WTBusEvent.LocalIp -> {
                         val localIpAddress = event.address
@@ -210,20 +215,20 @@ class WTPrmComm (
                             )
                         )
                         if (null != localIpAddress) {
-                            wtMesh.addPeer(
+                            mesh.addPeer(
                                 MeshKey.Key(node.uid()),
-                                WTCommPeerInfo(
+                                CommPeerInfo(
                                     node.id(),
                                     node.unique,
                                     WTMedium.WifiIp,
-                                    umCI = listOf(localIpAddress.toString(), wtIPComm.serverPort()!!.toString()),
+                                    umCI = listOf(localIpAddress.toString(), ipComm.serverPort()!!.toString()),
                                 )
                             )
                         } else {
                             /*
                             Don't reset anything in the mesh info. It will delete the group info
                             logd(tagKClass, tag,"Calling resetPeersInfo")
-                            wtMesh.resetPeersInfo()
+                            mesh.resetPeersInfo()
                             */
                         }
                     }
@@ -245,9 +250,9 @@ class WTPrmComm (
                                 groupIpAddress
                             )
                             */
-                            wtMesh.addPeer(
+                            mesh.addPeer(
                                 MeshKey.Root,
-                                WTCommPeerInfo(
+                                CommPeerInfo(
                                     node.id(),
                                     node.unique,
                                     WTMedium.WifiIp,
@@ -257,7 +262,7 @@ class WTPrmComm (
                             groupInfoCache = Pair(groupIpAddress.toString(), groupServerPort.toString())
                         } else {
                             logd(tagKClass, tag,"Calling resetPeersInfo")
-                            wtMesh.resetPeersInfo()
+                            mesh.resetPeersInfo()
                             groupInfoCache = null
                         }
                     }
@@ -280,7 +285,7 @@ class WTPrmComm (
         }
     }
 
-    fun WTPrmComm.peersUpdateSendDebugInfo() {
+    fun PrmComm.peersUpdateSendDebugInfo() {
         scope.launch {
             var str = "Peers List:"
             val directNodesCache = prmMutex.withLock {

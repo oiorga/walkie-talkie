@@ -8,8 +8,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import walkie.comm.WTCommDispatchEventId
-import walkie.comm.ip.WTIpComm.Companion.tagKClass
+import walkie.comm.CommDispatchEventId
+import walkie.comm.ip.IpComm.Companion.tagKClass
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
@@ -43,15 +43,15 @@ import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
 /* Ugly. To revisit. To prevent coroutines to restart at onCreate on screen rotation */
-class WTIpCommStatic private constructor() {
+class IpCommStatic private constructor() {
     companion object {
-        val INSTANCE: WTIpCommStatic by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { WTIpCommStatic() }
+        val INSTANCE: IpCommStatic by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { IpCommStatic() }
     }
     var wifiServerS: Boolean = false
     var wifiClientS: Boolean = false
 }
 
-class WTIpComm (
+class IpComm (
     private val nodeId: NodeIdInt,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
@@ -68,14 +68,14 @@ class WTIpComm (
     val ipOutQueue: BlockingQueue<Triple<InetAddress, Int, ByteArray>> = BlockingQueue<Triple<InetAddress, Int, ByteArray>>("$TAG/ipOutQueue", 100, scope = scope)
     val ipInQueue: BlockingQueue<String> = BlockingQueue<String>("$TAG/ipInQueue", 100, scope = scope)
 
-    var wtServer: TcpServer? = null
+    var server: TcpServer? = null
     var localServerIpAddress: InetAddress? = null
     private var serverPort: Int? = null
 
     companion object {
-        const val TAG = "WTIpComm"
+        const val TAG = "IpComm"
         const val SERVER_PORT: Int = 9900
-        val tagKClass = WTIpComm::class
+        val tagKClass = IpComm::class
     }
 
     val tag = TAG
@@ -97,11 +97,11 @@ class WTIpComm (
 
     suspend fun stop() {
         val tag = "stop/${randomString(2u)}"
-        logd(tag, "Stopping wtServer")
-        wtServer?.stop()
+        logd(tag, "Stopping server")
+        server?.stop()
         localServerIpAddress = null
         /* serverPort = null */
-        wtServer = null
+        server = null
     }
 
     fun serverPort(port: Int? = null): Int? {
@@ -111,9 +111,9 @@ class WTIpComm (
         return serverPort
     }
 
-    suspend fun sendIpCommPacket(destIp: String?, destPort: String, type: WTIpCommPacketType, payload: String) {
+    suspend fun sendIpCommPacket(destIp: String?, destPort: String, type: IpCommPacketType, payload: String) {
         val tag = "sendIpCommPacket/${randomString(2u)}"
-        val logF = (type == WTIpCommPacketType.ControlMesh)
+        val logF = (type == IpCommPacketType.ControlMesh)
 
         logd(tag, "$destIp -> $payload", logF)
         if (null != destIp) {
@@ -123,12 +123,12 @@ class WTIpComm (
             logd(tag, "$destIp/$ipAddress -> $payload", logF)
             if (null != ipAddress) {
                 logd(tag, "$destIp/$ipAddress -> $payload", logF)
-                sendByteArray(ipAddress, port, WTIpPacketComm(type, payload).toByteArray())
+                sendByteArray(ipAddress, port, IpPacketComm(type, payload).toByteArray())
             }
         }
     }
 
-    suspend fun sendIpCommPacket(destIp: String?, destPort: String, ipCommPacket: WTIpPacketComm) {
+    suspend fun sendIpCommPacket(destIp: String?, destPort: String, ipCommPacket: IpPacketComm) {
         val tag = "sendIpCommPacket/${randomString(2u)}"
 
         logd(tag, "$destIp -> $ipCommPacket")
@@ -172,7 +172,7 @@ class WTIpComm (
                         if (null == localServerIpAddress) {
                             logd(tag,
                                 "localServerIpAddress became null. Closing server.")
-                            wtServer?.close()
+                            server?.close()
                         }
                     }
                     else -> {
@@ -192,7 +192,7 @@ class WTIpComm (
     }
 }
 
-suspend fun WTIpComm.wifiServerCallback(client: Socket, input: Scanner) {
+suspend fun IpComm.wifiServerCallback(client: Socket, input: Scanner) {
     val tag = "wifiServerCallback/${randomString(2u)}"
 
     logd(tagKClass, tag, "From ${client.inetAddress.hostAddress}")
@@ -206,13 +206,13 @@ suspend fun WTIpComm.wifiServerCallback(client: Socket, input: Scanner) {
     ipInQueue.enqueue(jsonStr)
 }
 
-fun WTIpComm.wifiServerProcessInput(jsonStr: String) {
+fun IpComm.wifiServerProcessInput(jsonStr: String) {
     val tag = "wifiServerProcessInput/${randomString(2u)}"
-    var decodedJson: WTIpPacketComm? = null
+    var decodedJson: IpPacketComm? = null
 
     logd(tagKClass, tag,"Received(0): $jsonStr ")
 
-    var exc  =  tryExecute(tagKClass, tag, rethrowException = false) { decodedJson = Json.decodeFromString<WTIpPacketComm>(jsonStr) }
+    var exc  =  tryExecute(tagKClass, tag, rethrowException = false) { decodedJson = Json.decodeFromString<IpPacketComm>(jsonStr) }
     if (null != exc) {
         logd (tag, "Exception while decoding input json")
         throw (exc)
@@ -223,7 +223,7 @@ fun WTIpComm.wifiServerProcessInput(jsonStr: String) {
     logd(tagKClass,tag,"Received(1): ${decodedPacket.ipCommType} -> ${decodedPacket.toJson()} ")
 
     when (decodedPacket.ipCommType) {
-        WTIpCommPacketType.Data -> {
+        IpCommPacketType.Data -> {
             var commPacket: CommPacket? = null
             logd(tagKClass, tag,"Decoding input json CommPacket")
             exc = tryExecute(tagKClass, tag, rethrowException = false) { commPacket = Json.decodeFromString<CommPacket>(decodedPacket.jsonString) }
@@ -241,7 +241,7 @@ fun WTIpComm.wifiServerProcessInput(jsonStr: String) {
                 )
             )
         }
-        WTIpCommPacketType.ControlMesh -> {
+        IpCommPacketType.ControlMesh -> {
             send(
                 to = WTModOpMod.To.PRMComm,
                 modMsg = WTModOpMod.Msg(
@@ -257,18 +257,18 @@ fun WTIpComm.wifiServerProcessInput(jsonStr: String) {
     }
 }
 
-suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
+suspend fun IpComm.wifiServer(localIp: InetAddress? = null,
                                 delay: Long = 1000L) = coroutineScope {
     val tag = "wifiServer/${randomString(2u)}"
-    val s = WTIpCommStatic.INSTANCE
+    val s = IpCommStatic.INSTANCE
     var serverIp: InetAddress? = null
     val ipZero = getInetAddressByName("0.0.0.0")
 
     if (s.wifiServerS) return@coroutineScope
     s.wifiServerS = true
 
-    serverPort(WTIpComm.SERVER_PORT + Random.nextInt(99))
-    dispatchEvent(WTCommDispatchEventId.ServerPort, serverPort())
+    serverPort(IpComm.SERVER_PORT + Random.nextInt(99))
+    dispatchEvent(CommDispatchEventId.ServerPort, serverPort())
 
     scope.launch(Dispatchers.Default) {
         var count: Long = 0
@@ -302,7 +302,7 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
         ).also { count++ }
 
         if (null == serverIp) {
-            wtServer = TcpServer(
+            server = TcpServer(
                 ipAddress = ipZero,
                 port = serverPort(),
                 soTimeout = 1000,
@@ -322,11 +322,11 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 tag,
                 "$count: mainLoop serverIp(null Out): $serverIp / ${this@wifiServer.localServerIpAddress}"
             ).also { count++ }
-            wtServer?.wait()
-            wtServer?.close()
-            wtServer = null
+            server?.wait()
+            server?.close()
+            server = null
         } else {
-            wtServer = TcpServer(
+            server = TcpServer(
                 ipAddress = serverIp,
                 port = serverPort(),
                 soTimeout = 0,
@@ -341,28 +341,28 @@ suspend fun WTIpComm.wifiServer(localIp: InetAddress? = null,
                 count++
                 return@TcpServer (null != this@wifiServer.localServerIpAddress)
             }
-            wtServer?.wait()
-            wtServer?.close()
-            wtServer = null
+            server?.wait()
+            server?.close()
+            server = null
         }
     }
 }
 
-suspend fun WTIpComm.sendByteArray(ipAddress: InetAddress, port: Int, byteArray: ByteArray) {
+suspend fun IpComm.sendByteArray(ipAddress: InetAddress, port: Int, byteArray: ByteArray) {
     val tag = "sendByteArray/${randomString(2U)}"
     logd(tag, "ipAddress: $ipAddress port: $port")
     ipOutQueue.enqueue(Triple(ipAddress, port, byteArray))
 }
 
-suspend fun WTIpComm.sendJsonString(ipAddress: InetAddress, port: Int, jsonString: String) {
+suspend fun IpComm.sendJsonString(ipAddress: InetAddress, port: Int, jsonString: String) {
     sendByteArray(ipAddress, port, jsonString.toByteArray())
 }
 
-suspend fun WTIpComm.wifiClient(
+suspend fun IpComm.wifiClient(
     inOutQueue: BlockingQueue<Triple<InetAddress, Int, ByteArray>>? = null
     ) = coroutineScope {
      val tag = "wifiClient/${randomString(2u)}"
-    val s = WTIpCommStatic.INSTANCE
+    val s = IpCommStatic.INSTANCE
 
     if (s.wifiClientS) return@coroutineScope
     s.wifiClientS = true
@@ -437,13 +437,13 @@ suspend fun WTIpComm.wifiClient(
     }
 }
 
-fun WTIpComm.wtIpCommMain(scope: CoroutineScope): Job {
+fun IpComm.ipCommMain(scope: CoroutineScope): Job {
     return scope.launch(Dispatchers.IO) {
         launch { wifiServer() }
         launch { wifiClient() }
     }
 }
 
-internal fun CommPacket.toIpComm() : WTIpPacketComm {
-    return WTIpPacketComm(WTIpCommPacketType.Data, this.toJson())
+internal fun CommPacket.toIpPacketComm() : IpPacketComm {
+    return IpPacketComm(IpCommPacketType.Data, this.toJson())
 }

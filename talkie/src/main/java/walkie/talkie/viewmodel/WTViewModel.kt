@@ -2,7 +2,6 @@ package walkie.talkie.viewmodel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -10,10 +9,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatMessage
-import walkie.comm.WTCommPeerInfo
+import walkie.comm.CommPeerInfo
 import walkie.talkie.api.wtchat.ChatGroupIdInt
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtchat.DiscussionAbs
@@ -203,7 +201,7 @@ class WTViewModel (
 }
 
 internal fun WTViewModel.openChatOnClick(
-    peer: WTCommPeerInfo
+    peer: CommPeerInfo
 ) {
     val tag = "openChatOnClick/${randomString(2U)}"
     val chatGroupId = ChatGroupId(peer.uid, peer.id, type = ChatGroupType.RemoteChat)

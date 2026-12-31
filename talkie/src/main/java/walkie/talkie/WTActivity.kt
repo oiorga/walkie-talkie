@@ -42,7 +42,7 @@ import walkie.chat.ChatMessageItem
 import walkie.chat.ChatMessageItemList
 import walkie.chat.Receiver
 import walkie.chat.Sender
-import walkie.comm.WTComm
+import walkie.comm.Comm
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
@@ -125,7 +125,7 @@ class WTActivity(
         )
     }
 
-    val wtComm: WTComm
+    val wtComm: Comm
         get() = wtHub.wtComm
 
     val wtScope: CoroutineScope
@@ -332,7 +332,7 @@ class WTActivity(
                     WTBusEvent.WifiRestartChannel -> {
                         logd(tag, "RCWifiRestartChannel")
                         wifiRestartChannel()
-                        wtHub.wtComm.wtPRMComm.wtIPComm.stop()
+                        wtHub.wtComm.prmComm.wtIPComm.stop()
                     }
                     else -> {
                         logd(tag, "channelOnReceive channelMessageType $busId/${event?.type}. Not implemented.")

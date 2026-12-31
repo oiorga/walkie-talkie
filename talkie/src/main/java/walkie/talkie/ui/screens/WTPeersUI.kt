@@ -22,12 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
-import walkie.comm.WTCommPeerInfo
+import walkie.comm.CommPeerInfo
 import walkie.talkie.api.wtmisc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.tagKClass
@@ -140,7 +137,7 @@ internal fun WTActivity.PeersUiMainEntry(
 internal fun WTActivity.PeersUiEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    peer: WTCommPeerInfo,
+    peer: CommPeerInfo,
     wtUITheme: WTUiTheme = wtPeersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
@@ -215,7 +212,7 @@ internal fun WTActivity.PeersUiEntry(
 
 internal fun WTActivity.openChatOnClick(
     mainVModel: WTViewModel,
-    peer: WTCommPeerInfo
+    peer: CommPeerInfo
 ) {
     mainVModel.openChatOnClick(peer)
 }

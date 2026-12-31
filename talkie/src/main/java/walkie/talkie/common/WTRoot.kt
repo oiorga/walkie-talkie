@@ -5,13 +5,12 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CoroutineScope
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.WTBusMessageApi
-import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.chat.ChatDiscussionMap
 import walkie.chat.ChatGroupMap
-import walkie.comm.WTComm
+import walkie.comm.Comm
 import walkie.talkie.globalmap.DiscussionMap
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.runtime.WTModuleOpMod
@@ -77,7 +76,7 @@ class WTRoot : LoggingApi by Logging {
         get() = wtChat.discussionMap
     val wtGlobalGroupMap: ChatGroupMap
         get() = wtChat.groupMap
-    val wtComm: WTComm
+    val wtComm: Comm
         get() = requireCommunication()
     lateinit var wtWiFiD: WifiDirectManager
     lateinit var wtBcastReceiver: WifiDirectBroadcastReceiver
@@ -90,18 +89,18 @@ class WTRoot : LoggingApi by Logging {
         ).also { runtimeInstance = it }
     }
 
-    private var commInstance: WTComm? = null
+    private var commInstance: Comm? = null
 
-    internal fun initializeCommunication(): WTComm = synchronized(this) {
+    internal fun initializeCommunication(): Comm = synchronized(this) {
         check(commInstance == null) { "WTComm has already been initialized" }
         val runtime = wtRuntime
-        WTComm(
+        Comm(
             nodeId = wtState.systemNodeId,
             scope = runtime.scope
         ).also { commInstance = it }
     }
 
-    private fun requireCommunication(): WTComm =
+    private fun requireCommunication(): Comm =
         commInstance ?: error("WTComm has not been initialized")
 
     internal suspend fun onCommonDataMessage(

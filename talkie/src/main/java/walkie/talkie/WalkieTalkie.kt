@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import kotlinx.coroutines.CoroutineScope
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatGroupList
-import walkie.comm.WTComm
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.wtchat.ChatGroupType
 import walkie.talkie.api.wtdebug.WTDebugInt
@@ -139,8 +138,8 @@ internal fun WalkieTalkie.wtHubInit(stage: Int) : WTRoot {
                     wtComm,
                     wtHub.wtWiFiD,
                     wtHub.wtBcastReceiver,
-                    wtComm.wtPRMComm,
-                    wtComm.wtPRMComm.wtIPComm
+                    wtComm.prmComm,
+                    wtComm.prmComm.wtIPComm
                 )
 
             }

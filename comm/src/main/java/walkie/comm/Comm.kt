@@ -1,11 +1,10 @@
 package walkie.comm
 
 import kotlinx.coroutines.CoroutineScope
-import walkie.comm.ip.wtIpCommMain
-import walkie.comm.prm.WTPrmComm
+import walkie.comm.ip.ipCommMain
+import walkie.comm.prm.PrmComm
 import walkie.talkie.api.wtmodule.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.wtmodule.WTModOpMod
@@ -28,7 +27,7 @@ import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
 
-class WTComm (
+class Comm (
     private val nodeId: NodeIdInt,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
@@ -44,27 +43,27 @@ class WTComm (
     WTCommPacketOut,
     WTCommPacketIn
 {
-    val wtPRMComm: WTPrmComm = WTPrmComm(nodeId, scope)
+    val prmComm: PrmComm = PrmComm(nodeId, scope)
 
     companion object {
-        const val TAG = "WTComm"
-        val tagKClass = WTComm::class
+        const val TAG = "Comm"
+        val tagKClass = Comm::class
     }
 
     val tag = TAG
 
     private fun directNodes(): List<String> {
-        return wtPRMComm.directNodesSnapshot
+        return prmComm.directNodesSnapshot
     }
 
-    fun directNodesInfo(): List<WTCommPeerInfo> {
+    fun directNodesInfo(): List<CommPeerInfo> {
         val tag = "directNodesInfo/${randomString(2U)}"
-        val directNodesList = mutableListOf<WTCommPeerInfo>()
+        val directNodesList = mutableListOf<CommPeerInfo>()
 
         directNodes().filter { peer ->
             peer != nodeId.uid()
         }.forEach { peer ->
-            val directPeer = wtPRMComm.directPeer(peer)
+            val directPeer = prmComm.directPeer(peer)
             if (null != directPeer) {
                 directNodesList.add(directPeer)
             } else {
@@ -80,8 +79,8 @@ class WTComm (
         logd(tag, "Init Entry")
 
         /*
-        this.registerReceiver(PipeId.ToPRMComm, wtPRMComm.scope, wtPRMComm)
-        wtPRMComm.wtIPComm.registerReceiver(PipeId.ToComm, scope, this)
+        this.registerReceiver(PipeId.ToPRMComm, prmComm.scope, prmComm)
+        prmComm.ipComm.registerReceiver(PipeId.ToComm, scope, this)
         */
 
         /*
@@ -97,7 +96,7 @@ class WTComm (
                 })
         )
 
-        wtPRMComm.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { _ ->
+        prmComm.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { _ ->
             send(
                 to = WTModOpMod.To.CommonData,
                 modMsg = WTModOpMod.Msg(
@@ -105,7 +104,7 @@ class WTComm (
                 )
             )
         }
-        wtPRMComm.subscribeEvent(WTCommDispatchEventId.ServerPort) { serverPort ->
+        prmComm.subscribeEvent(CommDispatchEventId.ServerPort) { serverPort ->
             logd(tag, "$this sending serverPort: $serverPort to RCToWifi")
 
             send(
@@ -119,7 +118,7 @@ class WTComm (
     }
 
     fun start() {
-        wtPRMComm.wtIPComm.wtIpCommMain(scope)
+        prmComm.ipComm.ipCommMain(scope)
     }
 
     private suspend fun chatMessageLoopback(commPacket: CommPacketInt) {
@@ -146,7 +145,7 @@ class WTComm (
         commPacket.logD(tag, logF)
         if (commPacket.groupIdType == ChatGroupType.RemoteChat ||
             commPacket.groupIdType == ChatGroupType.RemoteChatTesting) {
-            wtPRMComm.sendCommPacket(commPacket as CommPacket)
+            prmComm.sendCommPacket(commPacket as CommPacket)
         }
     }
 
@@ -203,3 +202,32 @@ class WTComm (
         chatMessageOut(commPacket)
     }
 }
+
+/*
+@Deprecated("Renamed to Comm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("Comm"))
+typealias WTComm = Comm
+
+@Deprecated("Renamed to CommDispatchEventId", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("CommDispatchEventId"))
+typealias WTCommDispatchEventId = CommDispatchEventId
+
+@Deprecated("Renamed to CommPeerInfo", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("CommPeerInfo"))
+typealias WTCommPeerInfo = CommPeerInfo
+
+@Deprecated("Renamed to IpMesh", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpMesh"))
+typealias WTIpMesh = IpMesh
+
+@Deprecated("Renamed to IpCommStatic", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpCommStatic"))
+typealias WTIpCommStatic = IpCommStatic
+
+@Deprecated("Renamed to IpComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpComm"))
+typealias WTIpComm = IpComm
+
+@Deprecated("Renamed to IpPacketComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpPacketComm"))
+typealias WTIpPacketComm = IpPacketComm
+
+@Deprecated("Renamed to IpCommPacketType", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpCommPacketType"))
+typealias WTIpCommPacketType = IpCommPacketType
+
+@Deprecated("Renamed to PrmComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("PrmComm"))
+typealias WTPrmComm = PrmComm
+*/

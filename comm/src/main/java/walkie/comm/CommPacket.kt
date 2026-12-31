@@ -19,18 +19,19 @@ import walkie.util.mesh.Mesh
 import walkie.util.randomString
 
 @Serializable
-data class WTCommPeerInfo (
+data class CommPeerInfo (
     override var id: String,
     override var unique: String? = null,
     override val underlyingMedium: WTMedium = WTMedium.WifiIp,
     override val umCI: List<String> = listOf(),
     @Transient
-    private val logging: LoggingApi = Logging // direct interface delegation does not work properly with Serializable in the init { } block
+    /* direct interface delegation does not work properly with Serializable in the init { } block */
+    private val logging: LoggingApi = Logging
 ) : WTPeerInt,
     LoggingApi by logging {
     companion object {
-        private const val TAG = "WTCommPeerInfo"
-        val tagKClass = WTCommPeerInfo::class
+        private const val TAG = "CommPeerInfo"
+        val tagKClass = CommPeerInfo::class
     }
 
     init {
@@ -49,15 +50,19 @@ data class WTCommPeerInfo (
 
     val uid: String
         get() = nodeUniqueId(id, unique!!)
+
+    override fun iLog(): Boolean {
+        return super.iLog()
+    }
 }
 
-class WTIpMesh(
+class IpMesh(
     uniqueId: String,
     scope: CoroutineScope
-) : Mesh<String, WTCommPeerInfo>(uniqueId, scope) {
+) : Mesh<String, CommPeerInfo>(uniqueId, scope) {
     companion object {
-        const val TAG = "WTIPMesh"
-        val tagKClass = WTIpMesh::class
+        const val TAG = "IpMesh"
+        val tagKClass = IpMesh::class
     }
 
     val json = Json {
@@ -68,7 +73,7 @@ class WTIpMesh(
     init {
         logging(true)
     }
-    override fun encodeToString(kToVTable: Pair<MeshKey<String>, Map<MeshKey<String>, WTCommPeerInfo>>): String {
+    override fun encodeToString(kToVTable: Pair<MeshKey<String>, Map<MeshKey<String>, CommPeerInfo>>): String {
 
         val tag = "encodeToString/${randomString(2U)}"
         var jsonStr: String? = null
@@ -84,13 +89,13 @@ class WTIpMesh(
         }
     }
 
-    override fun decodeFromString(input: String): Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>? {
+    override fun decodeFromString(input: String): Pair<MeshKey<String>, MutableMap<MeshKey<String>, CommPeerInfo>>? {
         val tag = "decodeFromString/${randomString(2U)}"
-        var kToVTable: Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>? = null
+        var kToVTable: Pair<MeshKey<String>, MutableMap<MeshKey<String>, CommPeerInfo>>? = null
 
         val exc = tryExecute(tagKClass, tag, rethrowException = false) {
             logd(tagKClass, tag, "Decoding input json to kToVTable")
-            kToVTable = json.decodeFromString<Pair<MeshKey<String>, MutableMap<MeshKey<String>, WTCommPeerInfo>>>(input)
+            kToVTable = json.decodeFromString<Pair<MeshKey<String>, MutableMap<MeshKey<String>, CommPeerInfo>>>(input)
         }
 
         return if (exc == null) {
