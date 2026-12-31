@@ -21,14 +21,14 @@ import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
 
-class WTWifiDirect(
+class WifiDirect(
     private val manager: WifiP2pManager,
     private var channel: WifiP2pManager.Channel,
-    private var env: WTWifiDirectEnv,
+    private var env: WifiDirectEnv,
 ) : LoggingApi by Logging {
     companion object {
-        const val TAG = "WTWifiDirect"
-        val tagKClass = WTWifiDirect::class
+        const val TAG = "WifiDirect"
+        val tagKClass = WifiDirect::class
     }
     val tag = TAG
 
@@ -51,31 +51,31 @@ class WTWifiDirect(
     suspend fun isP2pStateEnabled(): Boolean {
         val tag = "isP2pStateEnabled/${randomString(2u)}"
 
-        val res: WTWifiDirectResult<Int> =
+        val res: WifiDirectResult<Int> =
             p2pRequest(tag) { ch, callback ->
                 manager.requestP2pState(ch) { state ->
                     callback(state)
                 }
             }
 
-        return ((res is WTWifiDirectResult.Data<Int>) && res.data == WIFI_P2P_STATE_ENABLED)
+        return ((res is WifiDirectResult.Data<Int>) && res.data == WIFI_P2P_STATE_ENABLED)
     }
 
 
     @SuppressLint("MissingPermission")
-    suspend fun requestPeersInfo(): WTWifiDirectResult<WifiP2pDeviceList> {
+    suspend fun requestPeersInfo(): WifiDirectResult<WifiP2pDeviceList> {
         val tag = "requestPeersInfo/${randomString(2u)}"
 
         logd(tag, "Enter")
 
-        val res: WTWifiDirectResult<WifiP2pDeviceList> =
+        val res: WifiDirectResult<WifiP2pDeviceList> =
             p2pRequest(tag) { ch, callback ->
                 manager.requestPeers(ch) { peers ->
                     callback(peers)
                 }
             }
 
-        (res as? WTWifiDirectResult.Data<WifiP2pDeviceList>)?.let {
+        (res as? WifiDirectResult.Data<WifiP2pDeviceList>)?.let {
             logd(
                 tagKClass,
                 tag,
@@ -90,19 +90,19 @@ class WTWifiDirect(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun requestDeviceInfo(): WTWifiDirectResult<WifiP2pDevice?> {
+    suspend fun requestDeviceInfo(): WifiDirectResult<WifiP2pDevice?> {
         val tag = "requestDeviceInfo/${randomString(2u)}"
 
         logd(tag, "Enter")
 
-        val res: WTWifiDirectResult<WifiP2pDevice?> =
+        val res: WifiDirectResult<WifiP2pDevice?> =
             p2pRequest(tag) { ch, callback ->
                 manager.requestDeviceInfo(ch) { device ->
                     callback(device)
                 }
             }
 
-        (res as? WTWifiDirectResult.Data<WifiP2pDevice?>)?.let {
+        (res as? WifiDirectResult.Data<WifiP2pDevice?>)?.let {
             logd(
                 tagKClass,
                 tag,
@@ -114,19 +114,19 @@ class WTWifiDirect(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun requestGroupInfo(): WTWifiDirectResult<WifiP2pGroup?> {
+    suspend fun requestGroupInfo(): WifiDirectResult<WifiP2pGroup?> {
         val tag = "requestGroupInfo/${randomString(2u)}"
 
         logd(tag, "Enter")
 
-        val res: WTWifiDirectResult<WifiP2pGroup?> =
+        val res: WifiDirectResult<WifiP2pGroup?> =
             p2pRequest(tag) { ch, callback ->
                 manager.requestGroupInfo(ch) { info ->
                     callback(info)
                 }
             }
 
-        (res as? WTWifiDirectResult.Data<WifiP2pGroup?>)?.let {
+        (res as? WifiDirectResult.Data<WifiP2pGroup?>)?.let {
             logd(
                 tagKClass,
                 tag,
@@ -139,7 +139,7 @@ class WTWifiDirect(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun removeGroup(): WTWifiDirectResult<Unit> {
+    suspend fun removeGroup(): WifiDirectResult<Unit> {
         val tag = "removeGroup/${randomString(2u)}"
 
         logd(tag, "Enter")
@@ -163,7 +163,7 @@ class WTWifiDirect(
             groupOwnerIntent = GROUP_OWNER_INTENT_MIN
             wps.setup = WpsInfo.PBC
         }
-    ): WTWifiDirectResult<Unit> {
+    ): WifiDirectResult<Unit> {
         val tag = "connect/${randomString(2u)}"
 
         logd(tag, "Enter connect to ${device.uniqueWifiId()}")
@@ -180,7 +180,7 @@ class WTWifiDirect(
         }
     }
 
-    suspend fun cancelConnect(): WTWifiDirectResult<Unit> {
+    suspend fun cancelConnect(): WifiDirectResult<Unit> {
         val tag = "cancelConnect/${randomString(2u)}"
 
         logd(tag, "Enter")
@@ -196,7 +196,7 @@ class WTWifiDirect(
         }
     }
 
-    suspend fun clearServiceRequests(): WTWifiDirectResult<Unit> {
+    suspend fun clearServiceRequests(): WifiDirectResult<Unit> {
         val tag = "clearServiceRequests/${randomString(2u)}"
 
         logd(tag, "Enter")
@@ -212,7 +212,7 @@ class WTWifiDirect(
         }
     }
 
-    suspend fun clearLocalServices(): WTWifiDirectResult<Unit> {
+    suspend fun clearLocalServices(): WifiDirectResult<Unit> {
         val tag = "clearLocalServices/${randomString(2u)}"
 
         logd(tag, "Enter")
@@ -229,7 +229,7 @@ class WTWifiDirect(
     }
 
     @SuppressLint("NewApi")
-    suspend fun stopPeersDiscovery(): WTWifiDirectResult<Unit> {
+    suspend fun stopPeersDiscovery(): WifiDirectResult<Unit> {
         val tag = "stopPeerDiscovery/${randomString(2u)}"
 
         logd(tag, "Entry")
@@ -246,7 +246,7 @@ class WTWifiDirect(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun discoverServices(): WTWifiDirectResult<Unit> {
+    suspend fun discoverServices(): WifiDirectResult<Unit> {
         val tag = "discoverServices/${randomString(2u)}"
 
         return p2pAction(tag,
@@ -260,19 +260,19 @@ class WTWifiDirect(
         }
     }
 
-    suspend fun requestConnectionInfo(): WTWifiDirectResult<WifiP2pInfo?> {
+    suspend fun requestConnectionInfo(): WifiDirectResult<WifiP2pInfo?> {
         val tag = "requestConnectionInfo/${randomString(2u)}"
 
         logd(tag, "Enter")
 
-        val res: WTWifiDirectResult<WifiP2pInfo?> =
+        val res: WifiDirectResult<WifiP2pInfo?> =
             p2pRequest<WifiP2pInfo>(tag) { ch, callback ->
                 manager.requestConnectionInfo(ch) { info ->
                     callback(info)
                 }
             }
 
-        (res as? WTWifiDirectResult.Data)?.let {
+        (res as? WifiDirectResult.Data)?.let {
             logd(
                 tagKClass,
                 tag,
@@ -285,7 +285,7 @@ class WTWifiDirect(
     @SuppressLint("MissingPermission")
     suspend fun addLocalService(instanceName: String,
                                 serviceType: String,
-                                record: Map<String, String>): WTWifiDirectResult<Unit> {
+                                record: Map<String, String>): WifiDirectResult<Unit> {
         val tag = "addLocalService/${randomString(2u)}"
 
         logd(tag, "Entry: $record")
@@ -308,7 +308,7 @@ class WTWifiDirect(
 
     suspend fun removeLocalService(instanceName: String,
                                    serviceType: String,
-                                   record: Map<String, String>): WTWifiDirectResult<Unit> {
+                                   record: Map<String, String>): WifiDirectResult<Unit> {
         val tag = "removeLocalService/${randomString(2u)}"
 
         logd(tag, "Entry: $record")
@@ -330,7 +330,7 @@ class WTWifiDirect(
     }
 
     suspend fun removeServiceRequest(instanceName: String,
-                                     serviceType: String): WTWifiDirectResult<Unit> {
+                                     serviceType: String): WifiDirectResult<Unit> {
         val tag = "removeServiceRequest/${randomString(2u)}"
         val serviceRequest = WifiP2pDnsSdServiceRequest.newInstance(instanceName, serviceType)
 
@@ -348,7 +348,7 @@ class WTWifiDirect(
     }
 
     suspend fun addServiceRequest(instanceName: String,
-                                  serviceType: String): WTWifiDirectResult<Unit> {
+                                  serviceType: String): WifiDirectResult<Unit> {
         val tag = "addServiceRequest/${randomString(2u)}"
 
         logd(tag, "Entry")
@@ -384,11 +384,11 @@ class WTWifiDirect(
         crossinline action:
             (WifiP2pManager.Channel,
              WifiP2pManager.ActionListener) -> Unit
-    ): WTWifiDirectResult<Unit> {
+    ): WifiDirectResult<Unit> {
         if (!checkWifiPermissions()) {
             logd(tagKClass, tag,
                 "Not enough Wi Fi Permissions")
-            return WTWifiDirectResult.Error.App.NoWifiPermissions
+            return WifiDirectResult.Error.App.NoWifiPermissions
         }
 
         return when (
@@ -401,11 +401,11 @@ class WTWifiDirect(
                     tagKClass,
                     tag,
                     successMsg)
-                WTWifiDirectResult.Success
+                WifiDirectResult.Success
             }
             is CallbackResult.Failure -> {
                 val error =
-                    WTWifiDirectResult.p2pError(
+                    WifiDirectResult.p2pError(
                         res.reason
                     )
 
@@ -424,13 +424,13 @@ class WTWifiDirect(
         crossinline action:
             (WifiP2pManager.Channel,
              (T) -> Unit) -> Unit
-    ): WTWifiDirectResult<T> {
+    ): WifiDirectResult<T> {
         if (!checkWifiPermissions()) {
             logd(
                 tagKClass, tag,
                 "No Wi Fi Permissions"
             )
-            return WTWifiDirectResult.Error.App.NoWifiPermissions
+            return WifiDirectResult.Error.App.NoWifiPermissions
         }
 
         val data: T = awaitP2pRequest { callback ->
@@ -440,7 +440,7 @@ class WTWifiDirect(
         logd(tagKClass,
             tag,
             data.toString())
-        return WTWifiDirectResult.Data(data)
+        return WifiDirectResult.Data(data)
     }
 }
 

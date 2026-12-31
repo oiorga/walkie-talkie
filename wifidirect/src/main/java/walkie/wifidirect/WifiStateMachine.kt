@@ -19,7 +19,7 @@ import kotlin.random.Random
 
 enum class P2pConnection {
     Null,
-    NoWTService,
+    NoService,
     NotConnected,
     InProgress,
     Timeout,
@@ -28,14 +28,14 @@ enum class P2pConnection {
     Fail
 }
 
-interface WTWiFiErrorTrackerInt {
+interface WifiErrorTrackerInt {
     val op: String
-    val err: WTWifiDirectResult.Error
+    val err: WifiDirectResult.Error
     val coolingDown: Boolean
     val description: String
 }
 
-class WTWiFiErrorTracker(override val op: String, override val err: WTWifiDirectResult.Error): WTWiFiErrorTrackerInt{
+class WifiErrorTracker(override val op: String, override val err: WifiDirectResult.Error): WifiErrorTrackerInt{
     companion object {
         const val MAX = 17
     }
@@ -43,7 +43,7 @@ class WTWiFiErrorTracker(override val op: String, override val err: WTWifiDirect
     private var age: Int = 0
 
     init {
-        if (err == WTWifiDirectResult.Error.P2p.Busy) {
+        if (err == WifiDirectResult.Error.P2p.Busy) {
             countDown.startRandom()
         }
     }
@@ -63,17 +63,17 @@ class WTWiFiErrorTracker(override val op: String, override val err: WTWifiDirect
         get() = "$op/${err.errStr}/$age/$ttl"
 }
 
-data class WTWifiDirectServiceInfo (
+data class WifiDirectServiceInfo (
     var id: String,
     var unique: String,
     var rnd: String,
     var localServerPort: String
 )
 
-data class WTWifiDirectPeerInfo (
+data class WifiDirectPeerInfo (
     val device: WifiP2pDevice,
     var p2pConnection: P2pConnection = P2pConnection.Null,
-    var serviceInfo: WTWifiDirectServiceInfo? = null,
+    var serviceInfo: WifiDirectServiceInfo? = null,
 ) {
     val isGroupOwner: Boolean
         get() = device.isGroupOwner
@@ -89,7 +89,7 @@ data class WTWifiDirectPeerInfo (
         /* Connecting in Progress */
         const val CIP = 15
     }
-    val wtService: Boolean
+    val hasService: Boolean
         get() = (serviceInfo != null)
 
     val cip = CountDown(CIP)
@@ -99,34 +99,34 @@ internal fun WifiP2pDevice.uniqueWifiId(): String {
     return ("${this.deviceName}.${this.deviceAddress}")
 }
 
-interface WTWifiDirectEnv {
+interface WifiDirectEnv {
     fun checkWifiPermissions(): Boolean
 }
 
-interface WtWifiEnabledInt<T> {
+interface WifiEnabledInt<T> {
     val connecting: T
     val peersDiscovery: T
     val serviceDiscovery: T
     val advertiseLocalService: T
 }
 
-sealed class WtWifiEvent {
+sealed class WifiEvent {
     val description: String
         get() = "${jvmEnclosingClassSimpleName()}.${simpleNameOrJvm()}"
     override fun toString(): String {
         return description
     }
 
-    sealed class WTWiFi: WtWifiEvent() {
-        object Timeout: WTWiFi()
-        object Default: WTWiFi()
-        object WifiStop: WTWiFi()
-        object PeersDiscoveryStart: WTWiFi()
-        object PeersDiscoveryStop: WTWiFi()
-        data class LocalServerPort(val value: Int? = null): WTWiFi()
-        object MergePeersServicesInfo: WTWiFi()
+    sealed class Wifi: WifiEvent() {
+        object Timeout: Wifi()
+        object Default: Wifi()
+        object WifiStop: Wifi()
+        object PeersDiscoveryStart: Wifi()
+        object PeersDiscoveryStop: Wifi()
+        data class LocalServerPort(val value: Int? = null): Wifi()
+        object MergePeersServicesInfo: Wifi()
 
-        sealed class Command: WtWifiEvent() {
+        sealed class Command: WifiEvent() {
             data class CancelConnect(val apply: Boolean = true): Command()
             data class PeersDiscovery(val enable: Boolean = true): Command()
             data class ServiceDiscovery(val enable: Boolean = true): Command()
@@ -134,7 +134,7 @@ sealed class WtWifiEvent {
         }
     }
 
-    sealed class P2p: WtWifiEvent() {
+    sealed class P2p: WifiEvent() {
         /* When first received form the bcast receiver */
         object WifiEnabled: P2p()
         /* When checked though requestP2pState */
@@ -162,7 +162,7 @@ sealed class WtWifiEvent {
     }
 }
 
-sealed class WtWifiState {
+sealed class WifiState {
     val description: String
         get() = "${jvmEnclosingClassSimpleName()}.${simpleNameOrJvm()}"
     override fun toString(): String {
@@ -170,34 +170,34 @@ sealed class WtWifiState {
     }
     data class Disabled (
         val wifiPermissions: Boolean = false,
-    ) : WtWifiState()
+    ) : WifiState()
 
     data class Enabled(
         override val connecting: Boolean = false,
         override val peersDiscovery: Boolean = false,
         override val serviceDiscovery: Boolean = false,
         override val advertiseLocalService: Boolean = false,
-    ): WtWifiEnabledInt<Boolean>, WtWifiState()
+    ): WifiEnabledInt<Boolean>, WifiState()
 }
 
-data class WTWiFiDB(
+data class WifiDB(
     val nodeId: NodeIdInt,
-    val state: WtWifiState,
+    val state: WifiState,
     val thisDevice: WifiP2pDevice? = null,
     val p2pInfo: WifiP2pInfo? = null,
     val groupInfo: WifiP2pGroup? = null,
     val localServerPort: Int? = null,
     val p2pPeers: List<WifiP2pDevice> = emptyList(),
-    val directWTPeers: Map<String, WTWifiDirectPeerInfo> = emptyMap(),
-    val directServices: Map<String, WTWifiDirectServiceInfo> = emptyMap(),
-    private var connectToDeviceCached: WTWifiDirectPeerInfo? = null,
+    val directPeers: Map<String, WifiDirectPeerInfo> = emptyMap(),
+    val directServices: Map<String, WifiDirectServiceInfo> = emptyMap(),
+    private var connectToDeviceCached: WifiDirectPeerInfo? = null,
     var tick: Int = 0,
     private var cycle: Int  = CYCLE + Random.nextInt(CYCLE / 2),
-    private var errTracker: WTWiFiErrorTracker? = null,
+    private var errTracker: WifiErrorTracker? = null,
 ) : LoggingApi by Logging {
     companion object {
-        const val TAG = "WTWiFiDB"
-        val tagKClass = WTWiFiDB::class
+        const val TAG = "WifiDB"
+        val tagKClass = WifiDB::class
         const val CYCLE = 7
         const val SERVICE_WALKIETALKIE = "WalkieTalkie"
         const val SERVICE_WALKIETALKIE_GO = "WalkieTalkieGO"
@@ -217,20 +217,20 @@ data class WTWiFiDB(
 
     val tag = TAG
 
-    private var nextEventList: List<WtWifiEvent> = emptyList()
+    private var nextEventList: List<WifiEvent> = emptyList()
 
-    fun consumeNextEvents(): List<WtWifiEvent> =
+    fun consumeNextEvents(): List<WifiEvent> =
         nextEventList.also {
             nextEventList = emptyList()
         }
 
-    fun wifiError(op: String, err: WTWifiDirectResult.Error) {
-        errTracker = WTWiFiErrorTracker(op, err)
+    fun wifiError(op: String, err: WifiDirectResult.Error) {
+        errTracker = WifiErrorTracker(op, err)
     }
 
     fun eraseP2pError() = run { errTracker = null }
 
-    fun <T>onEngineCoolingDown(block: (WTWiFiErrorTrackerInt) -> T): T? {
+    fun <T>onEngineCoolingDown(block: (WifiErrorTrackerInt) -> T): T? {
         errTracker?.let { errT ->
             if (errT.coolingDown) {
                 return block(errT)
@@ -251,51 +251,51 @@ data class WTWiFiDB(
     }
 
     fun transition(
-        event: WtWifiEvent,
+        event: WifiEvent,
         thisDevice: WifiP2pDevice? = null,
         p2pInfo: WifiP2pInfo? = null,
         groupInfo: WifiP2pGroup? = null,
         p2pPeers: List<WifiP2pDevice> = emptyList(),
-        directServices: Map<String, WTWifiDirectServiceInfo>? = emptyMap()
-    ): WTWiFiDB {
+        directServices: Map<String, WifiDirectServiceInfo>? = emptyMap()
+    ): WifiDB {
         val tag = "transition/${randomString(2U)}"
 
         logdAppend(tag, "\n\tevent: ${event.description} state: $state")
 
         val newWifiDB = when (event) {
-            WtWifiEvent.P2p.WifiIsEnabled,
-            WtWifiEvent.P2p.WifiEnabled -> {
-                if (state is WtWifiState.Enabled) {
+            WifiEvent.P2p.WifiIsEnabled,
+            WifiEvent.P2p.WifiEnabled -> {
+                if (state is WifiState.Enabled) {
                     this
                 } else {
-                    nextEventList = listOf(WtWifiEvent.WTWiFi.Default)
+                    nextEventList = listOf(WifiEvent.Wifi.Default)
                     copy(
-                        state = WtWifiState.Enabled(),
+                        state = WifiState.Enabled(),
                         thisDevice = thisDevice ?: this.thisDevice
                     )
                 }
             }
 
-            is WtWifiEvent.P2p.WifiDisabled -> {
-                if (this.state == WtWifiState.Disabled(event.wifiPermissions)) {
+            is WifiEvent.P2p.WifiDisabled -> {
+                if (this.state == WifiState.Disabled(event.wifiPermissions)) {
                     this
                 }
                 else {
-                    copy(state = WtWifiState.Disabled(event.wifiPermissions))
+                    copy(state = WifiState.Disabled(event.wifiPermissions))
                 }
             }
 
-            WtWifiEvent.P2p.ThisDeviceChanged -> {
+            WifiEvent.P2p.ThisDeviceChanged -> {
                 logdAppend(tag, "\n\tdeviceName: ${thisDevice?.deviceName}")
                 copy(
                     thisDevice = thisDevice,
                     groupInfo = groupInfo,
-                    directWTPeers = if (null == groupInfo) emptyMap() else this.directWTPeers,
+                    directPeers = if (null == groupInfo) emptyMap() else this.directPeers,
                     directServices = if (null == groupInfo) emptyMap() else this.directServices
                 )
             }
 
-            WtWifiEvent.P2p.ConnectionChanged -> {
+            WifiEvent.P2p.ConnectionChanged -> {
                 logdAppend(tag, "\n\tp2pInfo: ${p2pInfo?.isGroupOwner} / Formed: ${p2pInfo?.groupFormed}")
                 /* Force an advLocalService bounce */
                 if ((true == p2pInfo?.groupFormed) && p2pInfo.isGroupOwner) {
@@ -310,46 +310,46 @@ data class WTWiFiDB(
                     p2pInfo = p2pInfo,
                     groupInfo = groupInfo,
                     thisDevice = thisDevice ?: this.thisDevice,
-                    directWTPeers = if (null == groupInfo) emptyMap() else this.directWTPeers,
+                    directPeers = if (null == groupInfo) emptyMap() else this.directPeers,
                     directServices = if (null == groupInfo) emptyMap() else this.directServices
                 )
             }
 
-            WtWifiEvent.P2p.PeersChanged -> {
+            WifiEvent.P2p.PeersChanged -> {
                 logdAppend(tag,"\n\tPeersChanged: ${
                     p2pPeers.joinToString(" ") { device ->
                         "${device.deviceName} " 
                     }
                 }")
-                nextEventList = listOf(WtWifiEvent.WTWiFi.MergePeersServicesInfo)
+                nextEventList = listOf(WifiEvent.Wifi.MergePeersServicesInfo)
                 copy(p2pPeers = p2pPeers)
             }
 
-            is WtWifiEvent.P2p.TxtRecordListener,
-            is WtWifiEvent.P2p.ServiceResponseListener -> {
+            is WifiEvent.P2p.TxtRecordListener,
+            is WifiEvent.P2p.ServiceResponseListener -> {
                 logdAppend(tag, "\n\tPeersChanged: ${
                     directServices?.values?.joinToString(" ") { serviceInfo ->
                         "${serviceInfo.id} ${serviceInfo.unique} ${serviceInfo.localServerPort}"
                     }
                 }")
 
-                nextEventList = listOf(WtWifiEvent.WTWiFi.MergePeersServicesInfo)
+                nextEventList = listOf(WifiEvent.Wifi.MergePeersServicesInfo)
                 copy(directServices = directServices ?: this.directServices)
             }
 
-            is WtWifiEvent.WTWiFi.LocalServerPort -> {
+            is WifiEvent.Wifi.LocalServerPort -> {
                 event.value!!
                 copy(localServerPort = event.value)
             }
 
-            WtWifiEvent.WTWiFi.Timeout,
-            WtWifiEvent.WTWiFi.Default -> {
+            WifiEvent.Wifi.Timeout,
+            WifiEvent.Wifi.Default -> {
                 processTick()
                 processDefault()
             }
 
-            WtWifiEvent.WTWiFi.MergePeersServicesInfo -> {
-                copy(directWTPeers = mergePeersServicesInfo(),
+            WifiEvent.Wifi.MergePeersServicesInfo -> {
+                copy(directPeers = mergePeersServicesInfo(),
                     p2pPeers = emptyList())
             }
 
@@ -376,7 +376,7 @@ data class WTWiFiDB(
         }
     }
 
-    fun processDefault(): WTWiFiDB {
+    fun processDefault(): WifiDB {
         val tag = "processDefault/${randomString(2U)}"
 
         return if (0 != wifiErrorTick()) {
@@ -386,14 +386,14 @@ data class WTWiFiDB(
         }
     }
 
-    fun processEnabledState(): WTWiFiDB {
+    fun processEnabledState(): WifiDB {
         val tag = "processEnabled/${randomString(2U)}"
         val currentState = state
 
         logd(tag, "tick: $tick state: ${state.toString()}")
 
         return when (currentState) {
-            is WtWifiState.Enabled -> {
+            is WifiState.Enabled -> {
                 var peersDiscovery: Boolean? = null
                 var serviceDiscovery: Boolean? = null
                 var advertiseLocalService: Boolean? = null
@@ -405,8 +405,8 @@ data class WTWiFiDB(
                     advertiseLocalService = true
                     tick = restartChannelTimeout
                 } else if (!isReady) {
-                    if (isWTServicePeerPresent && !isGroupFormed && !state.connecting) {
-                        logd(tag, "directWTPeers: $directWTPeers")
+                    if (isServicePeerPresent && !isGroupFormed && !state.connecting) {
+                        logd(tag, "directPeers: $directPeers")
                         connecting = true
                     }
 
@@ -459,16 +459,16 @@ data class WTWiFiDB(
 
                 if ((peersDiscovery != null) || (serviceDiscovery != null) || (advertiseLocalService != null)) {
                     nextEventList = buildList {
-                        peersDiscovery?.let { add(WtWifiEvent.WTWiFi.Command.PeersDiscovery(it)) }
-                        serviceDiscovery?.let { add(WtWifiEvent.WTWiFi.Command.ServiceDiscovery(it)) }
-                        advertiseLocalService?.let { add(WtWifiEvent.WTWiFi.Command.AdvertiseLocalService(it)) }
+                        peersDiscovery?.let { add(WifiEvent.Wifi.Command.PeersDiscovery(it)) }
+                        serviceDiscovery?.let { add(WifiEvent.Wifi.Command.ServiceDiscovery(it)) }
+                        advertiseLocalService?.let { add(WifiEvent.Wifi.Command.AdvertiseLocalService(it)) }
                     }
                 }
                 logd(tag, "nextEvent: $nextEventList")
 
                 if ((connecting != null) || (peersDiscovery != null) || (serviceDiscovery != null) || (advertiseLocalService != null)) {
                     copy(
-                        state = WtWifiState.Enabled(
+                        state = WifiState.Enabled(
                             connecting ?: state.connecting,
                             peersDiscovery ?: state.peersDiscovery,
                             serviceDiscovery ?: state.serviceDiscovery,
@@ -516,15 +516,15 @@ data class WTWiFiDB(
             logd(
                 tag,
                 "!isConnected: ${!isConnected} " +
-                        "directWTPeers: ${directWTPeers.isEmpty()} " +
+                        "directPeers: ${directPeers.isEmpty()} " +
                         "directServices: ${directServices.isEmpty()} "
             )
-            (!isConnected || directWTPeers.isEmpty())
+            (!isConnected || directPeers.isEmpty())
         }
     val hasWifiPermissions: Boolean
-        get() = (state != WtWifiState.Disabled(false))
+        get() = (state != WifiState.Disabled(false))
     val isWifiEnabled: Boolean
-        get() = (state is WtWifiState.Enabled)
+        get() = (state is WifiState.Enabled)
     val isGroupOwner: Boolean
         get() = ((true == p2pInfo?.groupFormed) && p2pInfo.isGroupOwner)
     val isGroupFormed: Boolean
@@ -548,19 +548,19 @@ data class WTWiFiDB(
         get() = groupInfo?.`interface`?.let { iFace ->
             getInterfaceIpv4Address(iFace)
         }
-    val groupOwner: WTWifiDirectPeerInfo?
+    val groupOwner: WifiDirectPeerInfo?
         get() = let { _ ->
             val p2pOwner = if (isGroupOwner) thisDevice else groupInfo?.owner
-            directWTPeers[p2pOwner?.uniqueWifiId()]
-                ?: p2pOwner?.let { device -> WTWifiDirectPeerInfo(device) }
+            directPeers[p2pOwner?.uniqueWifiId()]
+                ?: p2pOwner?.let { device -> WifiDirectPeerInfo(device) }
         }
     val groupServerPort: Int?
         get() =
             (if (isGroupOwner) (localServerPort)
-            else if (isGroupFormed) (directWTPeers[groupOwnerDevice?.uniqueWifiId()]?.serviceInfo?.localServerPort?.toInt())
+            else if (isGroupFormed) (directPeers[groupOwnerDevice?.uniqueWifiId()]?.serviceInfo?.localServerPort?.toInt())
             else (null))
-    val isWTServicePeerPresent: Boolean
-        get() = directWTPeers.values.any { it.wtService }
+    val isServicePeerPresent: Boolean
+        get() = directPeers.values.any { it.hasService }
     val localServiceRecord: Map<String, String>?
         get() =
             if (localServerPort == null)
@@ -575,7 +575,7 @@ data class WTWiFiDB(
                 )
     val cachedServiceRecord: Map<String, String>?
         get() =
-            if ((state is WtWifiState.Enabled) && state.advertiseLocalService)
+            if ((state is WifiState.Enabled) && state.advertiseLocalService)
                 localServiceRecord
             else
                 null
@@ -584,10 +584,10 @@ data class WTWiFiDB(
     val deviceUnique: String
         get() = nodeId.unique()
 
-    val connectToDevice: WTWifiDirectPeerInfo?
+    val connectToDevice: WifiDirectPeerInfo?
         get() = run {
             connectToDeviceCached?.let { cached ->
-                if (cached !in directWTPeers.values) {
+                if (cached !in directPeers.values) {
                     connectToDeviceCached = null
                 }
             }
@@ -599,15 +599,15 @@ data class WTWiFiDB(
             connectToDeviceCached
         }
 
-    private fun selectNextConnectToDevice():  WTWifiDirectPeerInfo? {
+    private fun selectNextConnectToDevice():  WifiDirectPeerInfo? {
         if (isReady)
             return null
         
-        if (groupOwner?.wtService != null && !isGroupOwner) {
+        if (groupOwner?.hasService != null && !isGroupOwner) {
             return groupOwner
         }
         
-        directWTPeers.values.forEach { peer ->
+        directPeers.values.forEach { peer ->
             if (peer.device == thisDevice) {
                 error("KBOOM1")
             }
@@ -624,14 +624,14 @@ data class WTWiFiDB(
                 error("KBOOM3")
             }
 
-            if (!peer.wtService) {
-                peer.p2pConnection = P2pConnection.NoWTService
+            if (!peer.hasService) {
+                peer.p2pConnection = P2pConnection.NoService
                 return@forEach
             }
             when (peer.p2pConnection) {
                 P2pConnection.Null,
                 P2pConnection.NotConnected,
-                P2pConnection.NoWTService -> {
+                P2pConnection.NoService -> {
                     peer.p2pConnection = P2pConnection.NotConnected
                     return@selectNextConnectToDevice peer
                 }
@@ -648,7 +648,7 @@ data class WTWiFiDB(
                     error("Should not get here")
                 }
                 /*
-                P2pConnection.NoWTService -> {
+                P2pConnection.NoService -> {
                     peer.p2pConnection = P2pConnection.NotConnected
                 }
                 */
@@ -658,35 +658,35 @@ data class WTWiFiDB(
         return null
     }
 
-    fun reset(): WTWiFiDB = copy(
+    fun reset(): WifiDB = copy(
             nodeId = this.nodeId,
-            state = WtWifiState.Disabled(),
+            state = WifiState.Disabled(),
             thisDevice = this.thisDevice,
             p2pInfo = null,
             groupInfo = null,
             localServerPort = this.localServerPort,
             p2pPeers = emptyList(),
-            directWTPeers = emptyMap(),
+            directPeers = emptyMap(),
             directServices = emptyMap(),
             connectToDeviceCached = null,
             tick = restartChannelTimeout,
             cycle = CYCLE + Random.nextInt(CYCLE / 2)
         )
 
-    fun mergePeersServicesInfo(): Map<String, WTWifiDirectPeerInfo> {
+    fun mergePeersServicesInfo(): Map<String, WifiDirectPeerInfo> {
         val tag = "mergePeersServicesInfo/${randomString(2u)}"
 
         logdAppend(tag, "Entry: \n\t")
 
-        val newDirectWifiPeers = directWTPeers.toMutableMap()
+        val newDirectWifiPeers = directPeers.toMutableMap()
 
         p2pPeers.forEach { device ->
             newDirectWifiPeers[device.uniqueWifiId()] =
-                newDirectWifiPeers[device.uniqueWifiId()] ?: WTWifiDirectPeerInfo(device)
+                newDirectWifiPeers[device.uniqueWifiId()] ?: WifiDirectPeerInfo(device)
             val wifiPeer = newDirectWifiPeers[device.uniqueWifiId()]!!
 
-            val wtService = directServices[device.uniqueWifiId()]
-            wifiPeer.serviceInfo = wtService ?: wifiPeer.serviceInfo
+            val hasService = directServices[device.uniqueWifiId()]
+            wifiPeer.serviceInfo = hasService ?: wifiPeer.serviceInfo
 
             logdAppend(tag, "[${thisDevice?.deviceName} ${device.uniqueWifiId()}  ${device.deviceName}] ")
         }

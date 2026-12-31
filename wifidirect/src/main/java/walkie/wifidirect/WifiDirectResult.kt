@@ -2,7 +2,7 @@ package walkie.wifidirect
 
 import android.net.wifi.p2p.WifiP2pManager
 
-sealed class WTWifiDirectResult<out T> {
+sealed class WifiDirectResult<out T> {
     abstract val errStr: String
 
     companion object {
@@ -19,29 +19,29 @@ sealed class WTWifiDirectResult<out T> {
             }
     }
 
-    object Success: WTWifiDirectResult<Nothing>() {
+    object Success: WifiDirectResult<Nothing>() {
         override val errStr: String = "Success"
     }
 
-    data class Data<out T>(val data: T) : WTWifiDirectResult<T>() {
+    data class Data<out T>(val data: T) : WifiDirectResult<T>() {
         override val errStr = "SuccessData"
     }
 
-    fun <T> WTWifiDirectResult<T>.dataOrNull(): T? {
-        return (this as? WTWifiDirectResult.Data)?.data
+    fun <T> WifiDirectResult<T>.dataOrNull(): T? {
+        return (this as? WifiDirectResult.Data)?.data
     }
 
-    inline fun <T> WTWifiDirectResult<T>.onData(block: (T) -> Unit) {
-        if (this is WTWifiDirectResult.Data<T>) {
+    inline fun <T> WifiDirectResult<T>.onData(block: (T) -> Unit) {
+        if (this is WifiDirectResult.Data<T>) {
             block(data)
         }
     }
 
-    fun <T> WTWifiDirectResult.Data<T>.onData(block: (T) -> Unit) {
+    fun <T> WifiDirectResult.Data<T>.onData(block: (T) -> Unit) {
         block(data)
     }
 
-    sealed class Error: WTWifiDirectResult<Nothing>() {
+    sealed class Error: WifiDirectResult<Nothing>() {
         sealed class P2p(val errId: Int) : Error() {
             abstract val p2pString: String
             override val errStr
@@ -74,3 +74,4 @@ sealed class WTWifiDirectResult<out T> {
         }
     }
 }
+

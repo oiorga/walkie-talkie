@@ -6,6 +6,7 @@ import android.util.Log
 import walkie.util.getInterfaceIpv4Address
 import walkie.util.randomString
 
+
 internal fun WifiP2pGroup.logD(tag: String = "WifiP2pGroup") {
     Log.d(
         tag,
@@ -29,35 +30,37 @@ internal fun WifiP2pInfo.logD(tag: String = "WifiP2pInfo") {
     )
 }
 
-internal fun WTWifiDirectManager.wtWifiDirectInfo() : String {
-    val tag = "wtWifiDirectInfo/${randomString(2u)}"
+internal fun WifiDirectManager.wifiDirectInfo(): String {
+    val tag = "wifiDirectInfo/${randomString(2u)}"
 
     var info = ""
 
-    info += "P2P Info: " + if (null == this.wtWiFiP2pInfo) "null" else ""
-    info += "\n\tState / Wifi Permissions: ${(if (wifiP2pEnable) "Enabled" else "Disabled")} / ${(if (checkWifiPermissions()) "Yes" else "No")}" +
-            "\n\tis Formed/Owner: ${wtWiFi.isGroupFormed}/${wtWiFi.isGroupOwner}" +
-            "\n\tGroup Address: " + this.wtWiFiP2pInfo?.groupOwnerAddress +
-            "\n\tLocal IPAddress: " + this.wtLocalIp
+    val wifiDB = this.wifi
 
-    info += "\nGroup Info: " + wtGroupOwner?.device?.uniqueWifiId()
+    info += "P2P Info: " + if (null == wifiDB.p2pInfo) "null" else ""
+    info += "\n\tState / Wifi Permissions: ${(if (isWifiP2pEnabled) "Enabled" else "Disabled")} / ${(if (checkWifiPermissions()) "Yes" else "No")}" +
+            "\n\tis Formed/Owner: ${wifiDB.isGroupFormed}/${wifiDB.isGroupOwner}" +
+            "\n\tGroup Address: " + wifiDB.p2pInfo?.groupOwnerAddress +
+            "\n\tLocal IPAddress: " + localIp
 
-    info += "\n\tCurrent Device: ${thisDevice?.uniqueWifiId()} $deviceUid" +
-            "\n\tGroup Owner: $wtGroupOwnerName" +
-            "\n\tInterface: ${wtWiFi.groupInterface} ${wtWiFi.groupInterfaceIpAddress}" +
-            "\n\tGroup IP Address: $wtGroupIp $wtGroupServerPort" +
-            "\n\tis Formed/Owner: $wtIsGroupFormed/$wtIsGroupOwner "+
-            "\n\tnetworkName: " + wtWiFi.networkName +
-            "\n\tClient List: " + wtWiFi.clientList?.joinToString(" ") { "\t[${it.deviceName}]" }
+    info += "\nGroup Info: " + groupOwner?.device?.uniqueWifiId()
 
-    val currentState = wtWiFi.state
-    val peersDiscoveryState = (currentState is WtWifiState.Enabled && currentState.peersDiscovery)
-    val serviceDiscoveryActive = (currentState is WtWifiState.Enabled && currentState.serviceDiscovery)
-    val serviceAdvAdd = (currentState is WtWifiState.Enabled && currentState.advertiseLocalService)
-    val connecting = wtWiFi.isWTServicePeerPresent
+    info += "\n\tCurrent Device: ${thisDevice?.uniqueWifiId()} ${node.uid()}" +
+            "\n\tGroup Owner: $groupOwnerName" +
+            "\n\tInterface: ${wifiDB.groupInterface} ${wifiDB.groupInterfaceIpAddress}" +
+            "\n\tGroup IP Address: $groupIp $groupServerPort" +
+            "\n\tis Formed/Owner: $isGroupFormed/$isGroupOwner "+
+            "\n\tnetworkName: " + wifiDB.networkName +
+            "\n\tClient List: " + wifiDB.clientList?.joinToString(" ") { "\t[${it.deviceName}]" }
 
-    info += "\nTick / Reset Countdown: ${wtWiFi.tick} / ${if (wtWiFi.isReady) "Off" else channelCountdown}"
-    wtWiFi.onEngineCoolingDown { errT ->
+    val currentState = wifiDB.state
+    val peersDiscoveryState = (currentState is WifiState.Enabled && currentState.peersDiscovery)
+    val serviceDiscoveryActive = (currentState is WifiState.Enabled && currentState.serviceDiscovery)
+    val serviceAdvAdd = (currentState is WifiState.Enabled && currentState.advertiseLocalService)
+    val connecting = wifiDB.isServicePeerPresent
+
+    info += "\nTick / Reset Countdown: ${wifiDB.tick} / ${if (wifiDB.isReady) "Off" else channelCountdown}"
+    wifiDB.onEngineCoolingDown { errT ->
         info += if (errT.coolingDown) "\nLast P2p Error: ${errT.err.errStr}" else ""
         info += if (errT.coolingDown) "\nP2p Engine cool down: ${errT.description}" else ""
     }
@@ -67,20 +70,20 @@ internal fun WTWifiDirectManager.wtWifiDirectInfo() : String {
     info += "\n connectingAllowed: " + if (connecting) "Yes" else "No"
     info += "\n connectTo: ${connectToDevice?.uniqueWifiId} ${connectToDevice?.p2pConnection} ${connectToDevice?.cip?.value}"
 
-    this.directWTPeers.forEach { (_, device) ->
-        val sInfo = directWTPeers[device.uniqueWifiId]?.serviceInfo
+    directPeers.forEach { (_, device) ->
+        val sInfo = directPeers[device.uniqueWifiId]?.serviceInfo
         val serviceInfo = if (null != sInfo) ("${sInfo.id} ${sInfo.unique} ${sInfo.rnd} ${sInfo.localServerPort}") else ("null")
 
         info += "\n " + device.name + " [${device.uniqueWifiId}]" +
-                "\n\t" + "walkieTalkie service: $serviceInfo" + " ${device.wtService} " +
+                "\n\t" + "walkieTalkie service: $serviceInfo" + " ${device.hasService} " +
                 "\n\t" + "isGroupOwner: " + device.isGroupOwner +
                 //"\n\t" + "maAddress: " + device.address +
                 "\n\t" + "connection status: ${device.p2pConnection} ${device.cip.value}"
     }
 
     info += "\nWIFI WalkieTalkie Peers List "
-    this.directWTPeers.forEach { (key, device) ->
-        info += "\n$key -> ${if (key != device.uniqueWifiId) "${device.uniqueWifiId} ???" else "" } ${device.wtService}"
+    directPeers.forEach { (key, device) ->
+        info += "\n$key -> ${if (key != device.uniqueWifiId) "${device.uniqueWifiId} ???" else "" } ${device.hasService}"
     }
 
     /* logd(tag, info) */

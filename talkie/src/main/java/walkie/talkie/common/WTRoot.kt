@@ -22,6 +22,8 @@ import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
 import walkie.util.randomString
+import walkie.wifidirect.WifiDirectBroadcastReceiver
+import walkie.wifidirect.WifiDirectManager
 
 /**
  * Composition root for the Walkie Talkie application runtime.
@@ -77,8 +79,8 @@ class WTRoot : LoggingApi by Logging {
         get() = wtChat.groupMap
     val wtComm: WTComm
         get() = requireCommunication()
-    lateinit var wtWiFiD: walkie.wifidirect.WTWifiDirectManager
-    lateinit var wtBcastReceiver: walkie.wifidirect.WifiDirectBroadcastReceiver
+    lateinit var wtWiFiD: WifiDirectManager
+    lateinit var wtBcastReceiver: WifiDirectBroadcastReceiver
     var customComposables: MutableMap<String, @Composable (Modifier, WTUiTheme) -> Unit> = mutableMapOf()
 
     internal fun initializeRuntimeIfNeeded(): CoroutineRuntime = synchronized(this) {
