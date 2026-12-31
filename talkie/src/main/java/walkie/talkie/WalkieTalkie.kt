@@ -41,7 +41,6 @@ class WalkieTalkie():
     val tag = TAG
 
     val root: WTRoot = WTRoot()
-    val hub: WTRoot = root
 
     init {
         Logging.setGlobal(true)
@@ -53,9 +52,9 @@ class WalkieTalkie():
     override fun onCreate() {
         super.onCreate()
 
-        hubInit(stage = 0)
-        hubInit(stage = 1)
-        hubInit(stage = 2)
+        rootInit(stage = 0)
+        rootInit(stage = 1)
+        rootInit(stage = 2)
     }
 
     override fun onTerminate() {
@@ -75,8 +74,8 @@ class WalkieTalkie():
     }
 }
 
-internal fun WalkieTalkie.hubInit(stage: Int) : WTRoot {
-    logd(tag,"WalkieTalkie.hubInit called stage: $stage init")
+internal fun WalkieTalkie.rootInit(stage: Int) : WTRoot {
+    logd(tag,"WalkieTalkie.rootInit called stage: $stage init")
 
     val initializationStage = when (stage) {
         0 -> InitializationStage.Core
@@ -88,32 +87,32 @@ internal fun WalkieTalkie.hubInit(stage: Int) : WTRoot {
     if (initializationStage == null) {
         logd(
             tag,
-            "WalkieTalkie.hubInit stage: $stage out of range?"
+            "WalkieTalkie.rootInit stage: $stage out of range?"
         )
-        return hub
+        return root
     }
 
     if (!root.beginInitialization(initializationStage)) {
         logd(
             tag,
-            "WalkieTalkie.hubInit stage: $stage unavailable for current initialization state"
+            "WalkieTalkie.rootInit stage: $stage unavailable for current initialization state"
         )
-        return hub
+        return root
     }
 
     try {
         when (stage) {
             0 -> {
                 debug(onOff = BuildConfig.DEBUG)
-                hub.deviceName =
+                root.deviceName =
                     Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
-                hub.systemNodeId = NodeId(hub.deviceName, randomString(4U))
+                root.systemNodeId = NodeId(root.deviceName, randomString(4U))
                 root.initializeRuntimeIfNeeded()
 
-                hub.moduleOperations.subscribe(
+                root.moduleOperations.subscribe(
                     to = WTModOpMod.To.CommonData,
                     onEvent = WTModOpMod.OnEvent(
-                        scope = hub.scope,
+                        scope = root.scope,
                         onEventCall = { busId, message ->
                             root.onCommonDataMessage(
                                 busId = busId,
@@ -126,18 +125,18 @@ internal fun WalkieTalkie.hubInit(stage: Int) : WTRoot {
 
             1 -> {
                 wifiDInit()
-                hub.updateUiLiveData = UpdateUiLiveData()
+                root.updateUiLiveData = UpdateUiLiveData()
                 root.initializeChat()
-                hub.globalDiscussionMap.updateUiLiveData =
-                    hub.updateUiLiveData
+                root.globalDiscussionMap.updateUiLiveData =
+                    root.updateUiLiveData
 
                 val comm = root.initializeCommunication()
 
-                hub.messageBus.busAdd(
-                    hub.globalDiscussionMap,
+                root.messageBus.busAdd(
+                    root.globalDiscussionMap,
                     comm,
-                    hub.wifiDirectManager,
-                    hub.broadcastReceiver,
+                    root.wifiDirectManager,
+                    root.broadcastReceiver,
                     comm.prmComm,
                     comm.prmComm.ipComm
                 )
@@ -154,18 +153,18 @@ internal fun WalkieTalkie.hubInit(stage: Int) : WTRoot {
     }
 
     root.completeInitialization(initializationStage)
-    return hub
+    return root
 }
 
 internal fun WalkieTalkie.wifiDInit() {
     val manager: WifiP2pManager = getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
-    hub.wifiDirectManager = WifiDirectManager(manager, hub.systemNodeId, hub.scope)
-    hub.broadcastReceiver = WifiDirectBroadcastReceiver(hub.scope)
+    root.wifiDirectManager = WifiDirectManager(manager, root.systemNodeId, root.scope)
+    root.broadcastReceiver = WifiDirectBroadcastReceiver(root.scope)
 }
 
 internal fun WalkieTalkie.customDebugInit() {
     /* Peers List - testing */
-    hub.globalGroupMap[ChatGroupId(
+    root.globalGroupMap[ChatGroupId(
         groupId = "WIFI Direct Info",
         groupName = "WIFI Direct Info",
         type = ChatGroupType.LocalDebug
@@ -179,7 +178,7 @@ internal fun WalkieTalkie.customDebugInit() {
         )
 
     /* Wi-Fi Direct Initial Testing - testing */
-    hub.globalGroupMap[ChatGroupId(
+    root.globalGroupMap[ChatGroupId(
         groupId = "WIFI Direct All",
         groupName = "WIFI Direct All",
         ChatGroupType.LocalDebug
@@ -192,7 +191,7 @@ internal fun WalkieTalkie.customDebugInit() {
             ), mutableListOf()
         )
 
-    hub.globalGroupMap[ChatGroupId("Direct Peers", type = ChatGroupType.RemoteChatTesting)] =
+    root.globalGroupMap[ChatGroupId("Direct Peers", type = ChatGroupType.RemoteChatTesting)] =
         ChatGroupList(
             ChatGroupId("Direct Peers", type = ChatGroupType.RemoteChatTesting),
             mutableListOf()
@@ -205,7 +204,7 @@ internal fun WalkieTalkie.customDebugInit() {
                     2
                 )
             }"
-        hub.globalGroupMap[ChatGroupId(groupId, type = ChatGroupType.LocalChatTesting)] =
+        root.globalGroupMap[ChatGroupId(groupId, type = ChatGroupType.LocalChatTesting)] =
             ChatGroupList(
                 ChatGroupId(groupId, type = ChatGroupType.LocalChatTesting),
                 mutableListOf()
@@ -221,12 +220,12 @@ internal fun WalkieTalkie.customDebugInit() {
             length = 4,
             count = 7
         ).toList().forEach {
-            hub.globalGroupMap[ChatGroupId(
+            root.globalGroupMap[ChatGroupId(
                 groupId = groupId,
                 type = ChatGroupType.LocalChatTesting
             )]?.add(NodeId(it, ""))
         }
 
-        commSquirrelWheel(scope = hub.scope, delay = 6000L, addRandom = 5L)
+        commSquirrelWheel(scope = root.scope, delay = 6000L, addRandom = 5L)
     }
 }

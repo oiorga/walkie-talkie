@@ -120,7 +120,7 @@ suspend fun WalkieTalkie.wifiLocalRndMsgs() {
             )
         )
     )
-    hub.sendChatMessage(message)
+    root.sendChatMessage(message)
 }
 
 suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: Long) {
@@ -133,14 +133,14 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
 
     logd(tag, "Entry")
 
-    hub.comm.directNodesInfo().forEach { peer ->
+    root.comm.directNodesInfo().forEach { peer ->
         val peerGId = ChatGroupId(groupId = peer.uid, groupName = peer.id, type = ChatGroupType.RemoteChatTesting)
         val peerNodeId = NodeId.Builder().id(peer.id).unique(peer.unique!!).build()
-        hub.globalGroupMap.addNode(
+        root.globalGroupMap.addNode(
             peerGId,
             NodeId.Builder().id(peer.id).unique(peer.unique!!).build()
         )
-        hub.globalGroupMap.addNode(
+        root.globalGroupMap.addNode(
             dPeersGroup,
             peerNodeId
         )
@@ -152,10 +152,10 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
             delay ((div + delay / div).milliseconds)
             scope.launch {
                 delay((div * (1 + Random.nextLong(maxK * delay / div))).milliseconds)
-                val messagePayload = "${hub.systemNodeId.uid()} -> ${peer.uid}" +
+                val messagePayload = "${root.systemNodeId.uid()} -> ${peer.uid}" +
                         " $c$maxK $k " + "[" + randomString(8U) + "]"
                 val message = ChatMessage(
-                    sender = Sender(hub.systemNodeId),
+                    sender = Sender(root.systemNodeId),
                     receiver = Receiver(peerNodeId, peerGId),
                     groupId = peerGId,
                     chatMessageItemList = ChatMessageItemList(
@@ -168,16 +168,16 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
                 )
 
                 logd(tag, "${message.sender.node.unique} -> ${message.receiver.node.unique}: $messagePayload")
-                hub.sendChatMessage(message)
+                root.sendChatMessage(message)
             }
 
             delay ((div + delay / div).milliseconds)
             scope.launch {
                 delay((div * (1 + Random.nextLong(maxK * delay / div))).milliseconds)
-                val messagePayload = "${hub.systemNodeId.uid()} -> ${peer.uid} " + "" +
+                val messagePayload = "${root.systemNodeId.uid()} -> ${peer.uid} " + "" +
                         "[" + randomString(8U) + "]"
                 val message = ChatMessage(
-                    sender = Sender(hub.systemNodeId),
+                    sender = Sender(root.systemNodeId),
                     receiver = Receiver(peerNodeId, dPeersGroup),
                     groupId = dPeersGroup,
                     chatMessageItemList = ChatMessageItemList(
@@ -190,7 +190,7 @@ suspend fun WalkieTalkie.wifiDirectIpPeersRndMsgs(scope: CoroutineScope, delay: 
                 )
 
                 logd(tag, "${message.sender.node.unique} -> ${message.receiver.node.unique}: $messagePayload")
-                hub.sendChatMessage(message)
+                root.sendChatMessage(message)
             }
         }
     }
