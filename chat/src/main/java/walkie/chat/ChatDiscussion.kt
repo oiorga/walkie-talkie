@@ -1,10 +1,10 @@
 package walkie.chat
 
-import walkie.util.api.GenericListAbs
+import walkie.util.api.GenericListApi
 import walkie.talkie.api.chat.ChatGroupIdApi
-import walkie.talkie.api.chat.ChatMessageAbs
-import walkie.talkie.api.chat.DiscussionAbs
-import walkie.talkie.api.chat.DiscussionMapAbs
+import walkie.talkie.api.chat.ChatMessageApi
+import walkie.talkie.api.chat.DiscussionApi
+import walkie.talkie.api.chat.DiscussionMapApi
 import walkie.talkie.api.chat.ReceiverApi
 import walkie.talkie.api.chat.SenderApi
 import walkie.util.Logging
@@ -15,7 +15,7 @@ import walkie.util.randomString
 class ChatDiscussion(
     override val discussionId: ChatGroupIdApi,
     private val discussionMessageList: DiscussionItemList = DiscussionItemList(),
-) : DiscussionAbs(discussionId, discussionMessageList),
+) : DiscussionApi(discussionId, discussionMessageList),
     LoggingApi by Logging {
 
     companion object {
@@ -34,7 +34,7 @@ class ChatDiscussion(
         logd(TAG, "init: ${discussionId.groupId}")
     }
 
-    private fun appendOrCreateGroup(chatMessage: ChatMessageAbs) {
+    private fun appendOrCreateGroup(chatMessage: ChatMessageApi) {
         val lastMessage = discussionMessageList.lastOrNull()
 
         if (lastMessage != null &&
@@ -46,7 +46,7 @@ class ChatDiscussion(
         }
     }
 
-    private fun addDummyMessage(chatMessage: ChatMessageAbs) {
+    private fun addDummyMessage(chatMessage: ChatMessageApi) {
         discussionMessageList.add(
             ChatMessage(
                 chatMessage.receiver,
@@ -62,7 +62,7 @@ class ChatDiscussion(
         }
     }
 
-    override fun addChatMessage(chatMessage: ChatMessageAbs) {
+    override fun addChatMessage(chatMessage: ChatMessageApi) {
         val tag = "addChatMessage/${discussionId.groupId}"
 
         logd(tag, "Entry")
@@ -81,8 +81,8 @@ class ChatDiscussion(
 }
 
 class DiscussionItemList(
-    itemList: MutableList<ChatMessageAbs> = mutableListOf()
-) : GenericListAbs<ChatMessageAbs>(itemList),
+    itemList: MutableList<ChatMessageApi> = mutableListOf()
+) : GenericListApi<ChatMessageApi>(itemList),
     LoggingApi by Logging {
 
     companion object {
@@ -98,8 +98,8 @@ class DiscussionItemList(
 }
 
 class ChatDiscussionMap(
-    discussionMessageMap: MutableMap<ChatGroupIdApi, DiscussionAbs> = mutableMapOf<ChatGroupIdApi, DiscussionAbs>()
-) : DiscussionMapAbs(discussionMessageMap),
+    discussionMessageMap: MutableMap<ChatGroupIdApi, DiscussionApi> = mutableMapOf<ChatGroupIdApi, DiscussionApi>()
+) : DiscussionMapApi(discussionMessageMap),
     LoggingApi by Logging {
     companion object {
         const val TAG = "ChatDiscussionMap"

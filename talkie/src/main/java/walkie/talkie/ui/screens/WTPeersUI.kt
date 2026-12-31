@@ -40,7 +40,7 @@ import walkie.util.logd
 import walkie.util.randomString
 import kotlin.random.Random
 
-private val peersUiTheme: WTUiTheme = WTUiTheme(
+private val peersUiTheme: WTUITheme = WTUITheme(
     topTitle = "Nearby Devices",
     bottomTitle = ""
 )
@@ -87,7 +87,7 @@ internal fun WTActivity.PeersScreen(navNode: WTNavNode? = null) {
 internal fun WTActivity.PeersUiMainEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    uiTheme: WTUiTheme = peersUiTheme,
+    uiTheme: WTUITheme = peersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "peersMainEntry/${randomString(2u)}"
@@ -138,7 +138,7 @@ internal fun WTActivity.PeersUiEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
     peer: CommPeerInfo,
-    uiTheme: WTUiTheme = peersUiTheme,
+    uiTheme: WTUITheme = peersUiTheme,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "PeersUiEntry/${randomString(2u)}"
@@ -221,7 +221,7 @@ internal fun WTActivity.openChatOnClick(
 internal fun WTActivity.PeersMainScreen(
     mainVModel: WTViewModel,
     modifier: Modifier,
-    uiTheme: WTUiTheme = peersUiTheme,
+    uiTheme: WTUITheme = peersUiTheme,
     triggerUpdate : Int) {
     val navList = mutableListOf<WTNavNode>()
     val searching: WTNavNode = WTNavNode(
@@ -276,7 +276,7 @@ internal fun WTActivity.PeersMainScreen(
 internal fun WTActivity.Searching(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    uiTheme: WTUiTheme = peersUiTheme
+    uiTheme: WTUITheme = peersUiTheme
 ) {
     val tag = "SearchingPeers/${randomString(2u)}"
     /*
@@ -362,7 +362,7 @@ internal fun WTActivity.Searching(
 internal fun WTActivity.Searching01(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    uiTheme: WTUiTheme = peersUiTheme
+    uiTheme: WTUITheme = peersUiTheme
 ) {
     Box(modifier = modifier
         .background(uiTheme.bgChatColor)

@@ -1,8 +1,8 @@
 package walkie.util
 
-import walkie.util.api.GenericListAbs
+import walkie.util.api.GenericListApi
 
-class GenericList<T>: GenericListAbs<T>()
+class GenericList<T>: GenericListApi<T>()
 
 public fun <T> genericListOf(
     vararg elements: T

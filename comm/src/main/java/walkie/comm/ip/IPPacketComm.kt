@@ -11,7 +11,7 @@ import walkie.util.randomString
 import walkie.util.tryExecute
 
 @Serializable
-enum class IpCommPacketType {
+enum class IPCommPacketType {
     Control,
     ControlMesh,
     ControlBroadcast,
@@ -21,8 +21,8 @@ enum class IpCommPacketType {
 }
 
 @Serializable
-class IpPacketComm (
-    val ipCommType: IpCommPacketType,
+class IPPacketComm (
+    val ipCommType: IPCommPacketType,
     val jsonString: String,
     @Transient
     val logging: LoggingApi = Logging // direct interface delegation does not work properly with Serializable in the init { } block
@@ -30,8 +30,8 @@ class IpPacketComm (
   {
 
     companion object {
-        const val TAG = "IpPacketComm"
-        val tagKClass = IpPacketComm::class
+        const val TAG = "IPPacketComm"
+        val tagKClass = IPPacketComm::class
     }
 
     init {
@@ -40,7 +40,7 @@ class IpPacketComm (
 
     fun toByteArray(): ByteArray {
         val tag = "toByteArray/${randomString(2U)}"
-        logd(tag, "toByteArray input Json IpPacketComm")
+        logd(tag, "toByteArray input Json IPPacketComm")
         return toJson().toByteArray()
     }
 
@@ -49,7 +49,7 @@ class IpPacketComm (
         var str: String? = null
         val json = Json { encodeDefaults = true }
 
-        logd(tag, "encodeToString input Json IpPacketComm")
+        logd(tag, "encodeToString input Json IPPacketComm")
         tryExecute(tagKClass, tag) {
             str = json.encodeToString(this)
         }

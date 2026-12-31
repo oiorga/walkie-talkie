@@ -2,8 +2,8 @@ package walkie.talkie.api.chat
 
 import android.util.Log
 import kotlinx.serialization.Serializable
-import walkie.util.api.GenericListAbs
-import walkie.util.api.GenericMapAbs
+import walkie.util.api.GenericListApi
+import walkie.util.api.GenericMapApi
 import walkie.talkie.api.system.NodeIdApi
 import walkie.util.api.LoggingApi
 
@@ -42,12 +42,12 @@ interface ChatGroupIdApi {
                 ChatGroupType.RemoteChatTesting == type)
 }
 
-abstract class ChatGroupMapAbs (
-    groupIdMap: MutableMap<ChatGroupIdApi, ChatGroupListAbs>
-) : GenericMapAbs<ChatGroupIdApi, ChatGroupListAbs>(groupIdMap)
+abstract class ChatGroupMapApi (
+    groupIdMap: MutableMap<ChatGroupIdApi, ChatGroupListApi>
+) : GenericMapApi<ChatGroupIdApi, ChatGroupListApi>(groupIdMap)
 
-abstract class ChatGroupListAbs (
+abstract class ChatGroupListApi (
     open val groupId: ChatGroupIdApi,
     private val groupIdList: MutableList<NodeIdApi>
 ) : LoggingApi,
-    GenericListAbs<NodeIdApi>(groupIdList)
+    GenericListApi<NodeIdApi>(groupIdList)

@@ -6,9 +6,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import walkie.comm.CommDispatchEventId
 import walkie.comm.CommPeerInfo
-import walkie.comm.IpMesh
-import walkie.comm.ip.IpComm
-import walkie.comm.ip.IpCommPacketType
+import walkie.comm.IPMesh
+import walkie.comm.ip.IPComm
+import walkie.comm.ip.IPCommPacketType
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
@@ -48,13 +48,13 @@ class PrmComm (
     WTMessageBusApi by _busMux,
     WTModuleOpModApi by _moduleOp,
     EventDispatcherApi<Any> by _dispatchEvent {
-    val ipComm: IpComm = IpComm(node, scope)
+    val ipComm: IPComm = IPComm(node, scope)
 
     @Deprecated("Renamed to ipComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("ipComm"))
-    val wtIPComm: IpComm
+    val wtIPComm: IPComm
         get() = ipComm
 
-    private val mesh: IpMesh = IpMesh(node.uid(), scope)
+    private val mesh: IPMesh = IPMesh(node.uid(), scope)
 
     private val prmMutex: Mutex = Mutex()
 
@@ -96,7 +96,7 @@ class PrmComm (
             val tag = "meshPRMSend/${randomString(2U)}"
             val dest = destPeer.umCI
             logd(tagKClass, tag, "mesh sending: ${dest}/${inetToIpString(dest[0])} -> $json")
-            ipComm.sendIpCommPacket(inetToIpString(dest[0]), dest[1], IpCommPacketType.ControlMesh, json)
+            ipComm.sendIPCommPacket(inetToIpString(dest[0]), dest[1], IPCommPacketType.ControlMesh, json)
         }
         mesh.subscribeEvent(MeshDispatchEventId.MeshNewPeer) { newPeer ->
             val added = prmMutex.withLock {
@@ -173,10 +173,10 @@ class PrmComm (
             return false
         }
 
-        ipComm.sendIpCommPacket(
+        ipComm.sendIPCommPacket(
             umCI[0],
             umCI[1],
-            IpCommPacketType.Data,
+            IPCommPacketType.Data,
             commPacket.toJson()
         )
         return true
@@ -209,7 +209,7 @@ class PrmComm (
                             "$type localIpAddress: $localIpAddress")
 
                         send(
-                            to = WTModOpMod.To.IpComm,
+                            to = WTModOpMod.To.IPComm,
                             modMsg = WTModOpMod.Msg(
                                 WTBusEvent.LocalIp(localIpAddress)
                             )
@@ -245,7 +245,7 @@ class PrmComm (
                             null != groupServerPort) {
                             /*
                             channelSend(
-                                WTChannelId.RCToIpComm,
+                                WTChannelId.RCToIPComm,
                                 WTChannelMessageType.RCLocalIp,
                                 groupIpAddress
                             )

@@ -9,7 +9,7 @@ import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.WTRemoteCallId
 import walkie.talkie.api.module.WTModuleOpModApi
-import walkie.util.ModuleOpMod
+import walkie.util.BaseModuleOpMod
 
 class WTModuleOpMod(
     override val messageBus: WTMessageBusApi?,
@@ -17,7 +17,7 @@ class WTModuleOpMod(
     override val busMessageFactory: (WTBusMessageType, WTBusEvent?) -> WTBusMessageApi = { _, event ->
         WTBusMessage(event ?: error("A bus message requires an event"))
     }
-) : ModuleOpMod<
+) : BaseModuleOpMod<
         WTRemoteCallId,
         WTMessageBusId,
         WTRemoteCallId,

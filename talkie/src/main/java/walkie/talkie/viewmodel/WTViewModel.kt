@@ -14,8 +14,8 @@ import walkie.chat.ChatMessage
 import walkie.comm.CommPeerInfo
 import walkie.talkie.api.chat.ChatGroupIdApi
 import walkie.talkie.api.chat.ChatGroupType
-import walkie.talkie.api.chat.DiscussionAbs
-import walkie.talkie.api.chat.DiscussionMapAbs
+import walkie.talkie.api.chat.DiscussionApi
+import walkie.talkie.api.chat.DiscussionMapApi
 import walkie.talkie.api.debug.WTDebugApi
 import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.api.WTBusEvent
@@ -66,7 +66,7 @@ class WTViewModel (
         private set
     private var currentScreen: WTNavigation = WTNavigation.WT
     private var nextScreen: WTNavigation = WTNavigation.WT
-    lateinit var discussionMap: DiscussionMapAbs
+    lateinit var discussionMap: DiscussionMapApi
         private set
     var nextDiscussionId: ChatGroupIdApi? = null
     lateinit var navGraph: WTNavGraph
@@ -74,7 +74,7 @@ class WTViewModel (
     var textInfoId = ""
 
     /* Needed by WTChatUi */
-    lateinit var chatDiscussion: DiscussionAbs
+    lateinit var chatDiscussion: DiscussionApi
     var chatDiscussionId: ChatGroupIdApi? = null
     lateinit var systemNode: NodeId
 

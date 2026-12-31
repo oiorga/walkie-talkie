@@ -4,14 +4,14 @@ import android.os.Build
 import android.util.Log
 import kotlinx.serialization.Serializable
 
-abstract class GenericListAbs<T>(
+abstract class GenericListApi<T>(
     private val itemList: MutableList<T> = mutableListOf()
 ) : MutableList<T> by itemList {
-    private val tag = "GenericListAbs"
+    private val tag = "GenericListApi"
 
     init {
         if (itemList.isEmpty()) {
-            Log.d(tag, "GenericListAbs called empty on init")
+            Log.d(tag, "GenericListApi called empty on init")
         }
     }
 
@@ -35,14 +35,14 @@ abstract class GenericListAbs<T>(
 }
 
 @Serializable
-abstract class GenericMapAbs<K, V>(
+abstract class GenericMapApi<K, V>(
     private val map: MutableMap<K, V> = mutableMapOf()
 ) : MutableMap<K, V> by map {
-    private val tag = "GenericListAbs"
+    private val tag = "GenericMapApi"
 
     init {
         if (map.isEmpty()) {
-            Log.d(tag, "GenericListAbs called empty on init")
+            Log.d(tag, "GenericMapApi called empty on init")
         }
     }
 }

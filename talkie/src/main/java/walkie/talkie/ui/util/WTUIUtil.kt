@@ -58,11 +58,11 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import walkie.talkie.WTActivity
-import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.ChatMessageApi
 import walkie.talkie.api.chat.ChatMessageItemApi
 import walkie.talkie.api.misc.WTNavigation
-import walkie.talkie.ui.screens.WTUiTheme
-import walkie.talkie.ui.theme.UiTheme
+import walkie.talkie.ui.screens.WTUITheme
+import walkie.talkie.ui.theme.UITheme
 import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
@@ -82,9 +82,9 @@ fun ChatDivider(modifier: Modifier) {
 
 @Composable
 fun WTActivity.ComposableChatItem(
-    chatMessage: ChatMessageAbs,
+    chatMessage: ChatMessageApi,
     modifier: Modifier,
-    uiTheme: WTUiTheme,
+    uiTheme: WTUITheme,
     contentAlign: Alignment,
     textAlign: TextAlign) {
     val tag = "ComposableChatItem/${randomString(2U)}"
@@ -157,7 +157,7 @@ fun WTActivity.ComposableChatItem(modifier: Modifier, item: ChatMessageItemApi, 
 fun ComposableChatItemString(
     modifier: Modifier,
     item: String,
-    uiTheme: WTUiTheme = WTUiTheme()) {
+    uiTheme: WTUITheme = WTUITheme()) {
     Text(
         text = item,
         modifier = modifier
@@ -334,7 +334,7 @@ fun ScaffoldScreen(
     ) {
     val tag = "ScaffoldScreen"
 
-    UiTheme {
+    UITheme {
         Log.d(tag, "Calling Scaffold:")
         Scaffold(
             modifier = modifier
@@ -394,7 +394,7 @@ internal fun TopBarUi(
     windowInsets: WindowInsets? = null,
     colors: TopAppBarColors? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    uiTheme: WTUiTheme = WTUiTheme()
+    uiTheme: WTUITheme = WTUITheme()
 ) {
     TopAppBar(
         modifier = modifier
@@ -424,7 +424,7 @@ internal fun TopBarUi(
 }
 
 @Composable
-internal fun BottomBarUi(uiTheme: WTUiTheme) {
+internal fun BottomBarUi(uiTheme: WTUITheme) {
     BottomAppBar (
         modifier = Modifier.background(Color.Transparent),
         containerColor = uiTheme.bottomBgColor
@@ -448,7 +448,7 @@ inline fun<reified T, reified K> T.Compose(key: K? = null, content: @Composable(
 internal fun WTActivity.TopBarBack(
     modifier: Modifier = Modifier,
     mainVModel: WTViewModel,
-    uiTheme: WTUiTheme = WTUiTheme()
+    uiTheme: WTUITheme = WTUITheme()
 ) {
     val tag = "TopBarBack/${randomString(2U)}"
     val sendTextIcon: Painter = painterResource(id = uiTheme.backIcon)
@@ -473,7 +473,7 @@ internal fun WTActivity.TopBarBack(
 internal fun<T> DropDownMenu(
     modifier: Modifier,
     itemsList: List<T>? = null,
-    uiTheme: WTUiTheme = WTUiTheme(),
+    uiTheme: WTUITheme = WTUITheme(),
     itemMenuContent: (@Composable (T, Modifier) -> Unit)
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -502,7 +502,7 @@ internal fun<T> DropDownMenu(
 
 
 @Composable
-fun EmptyLine(modifier: Modifier = Modifier, spacesNo: Int = 16, uiTheme: WTUiTheme = WTUiTheme()) {
+fun EmptyLine(modifier: Modifier = Modifier, spacesNo: Int = 16, uiTheme: WTUITheme = WTUITheme()) {
     var spaceLine = ""
     for (i in 0..spacesNo) spaceLine += " "
     Text(

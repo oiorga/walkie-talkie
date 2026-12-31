@@ -40,7 +40,7 @@ import walkie.util.logd
 import walkie.util.randomString
 import kotlin.random.Random
 
-private val debugUiTheme: WTUiTheme = WTUiTheme(
+private val debugUiTheme: WTUITheme = WTUITheme(
     topTitle = "Walkie Talkie Debug",
     bottomTitle = ""
 )
@@ -86,7 +86,7 @@ internal fun WTActivity.DebugScreen(navNode: WTNavNode? = null) {
 internal fun WTActivity.DebugUiMainEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
-    uiTheme: WTUiTheme = WTUiTheme(),
+    uiTheme: WTUITheme = WTUITheme(),
     onClick: (() -> Unit)? = null
 ) {
     val tag = "DebugUiMainEntry"

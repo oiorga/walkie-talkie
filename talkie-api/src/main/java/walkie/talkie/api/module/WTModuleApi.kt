@@ -43,7 +43,7 @@ sealed class WTModOpMod: ModOpMod<
         object Activity : To(WTMessageBusId.ToActivity)
         object Wifi : To(WTMessageBusId.ToWifi)
         object CommonData : To(WTMessageBusId.TOCommonData)
-        object IpComm : To(WTMessageBusId.ToIpComm)
+        object IPComm : To(WTMessageBusId.ToIPComm)
         object PRMComm : To(WTMessageBusId.ToPRMComm)
         object Chat : To(WTMessageBusId.ToChat)
     }

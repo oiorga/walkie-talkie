@@ -56,13 +56,13 @@ data class CommPeerInfo (
     }
 }
 
-class IpMesh(
+class IPMesh(
     uniqueId: String,
     scope: CoroutineScope
 ) : Mesh<String, CommPeerInfo>(uniqueId, scope) {
     companion object {
-        const val TAG = "IpMesh"
-        val tagKClass = IpMesh::class
+        const val TAG = "IPMesh"
+        val tagKClass = IPMesh::class
     }
 
     val json = Json {

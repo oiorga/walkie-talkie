@@ -1,7 +1,7 @@
 package walkie.talkie.api.misc
 
 import kotlinx.serialization.Serializable
-import walkie.util.api.GenericMapAbs
+import walkie.util.api.GenericMapApi
 
 /*
 @Serializable
@@ -61,7 +61,7 @@ sealed class WTNavigation(open val route: Node) {
         get() = this.route.name
 }
 
-data class InfoMap(val id: String) : GenericMapAbs<String, String>() {
+data class InfoMap(val id: String) : GenericMapApi<String, String>() {
     val toString: String
         get() {
             var str = ""

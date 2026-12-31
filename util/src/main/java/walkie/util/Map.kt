@@ -1,5 +1,5 @@
 package walkie.util
 
-import walkie.util.api.GenericMapAbs
+import walkie.util.api.GenericMapApi
 
-class GenericMap<K, V>: GenericMapAbs<K, V>()
+class GenericMap<K, V>: GenericMapApi<K, V>()

@@ -213,20 +213,20 @@ typealias WTCommDispatchEventId = CommDispatchEventId
 @Deprecated("Renamed to CommPeerInfo", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("CommPeerInfo"))
 typealias WTCommPeerInfo = CommPeerInfo
 
-@Deprecated("Renamed to IpMesh", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpMesh"))
-typealias WTIpMesh = IpMesh
+@Deprecated("Renamed to IPMesh", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPMesh"))
+typealias WTIpMesh = IPMesh
 
-@Deprecated("Renamed to IpCommStatic", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpCommStatic"))
-typealias WTIpCommStatic = IpCommStatic
+@Deprecated("Renamed to IPCommStatic", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPCommStatic"))
+typealias WTIpCommStatic = IPCommStatic
 
-@Deprecated("Renamed to IpComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpComm"))
-typealias WTIpComm = IpComm
+@Deprecated("Renamed to IPComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPComm"))
+typealias WTIpComm = IPComm
 
-@Deprecated("Renamed to IpPacketComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpPacketComm"))
-typealias WTIpPacketComm = IpPacketComm
+@Deprecated("Renamed to IPPacketComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPPacketComm"))
+typealias WTIpPacketComm = IPPacketComm
 
-@Deprecated("Renamed to IpCommPacketType", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IpCommPacketType"))
-typealias WTIpCommPacketType = IpCommPacketType
+@Deprecated("Renamed to IPCommPacketType", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPCommPacketType"))
+typealias WTIpCommPacketType = IPCommPacketType
 
 @Deprecated("Renamed to PrmComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("PrmComm"))
 typealias WTPrmComm = PrmComm

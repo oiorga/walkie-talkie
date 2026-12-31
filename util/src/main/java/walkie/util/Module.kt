@@ -9,7 +9,7 @@ import walkie.util.api.ModuleOpModApi
 import walkie.util.api.RemoteCallApi
 import walkie.util.api.RemoteCallId
 
-abstract class ModuleOpMod<
+abstract class BaseModuleOpMod<
         Prop: Cmd,
         Dest: MessageBusId,
         Cmd: RemoteCallId,
@@ -26,7 +26,7 @@ abstract class ModuleOpMod<
 
     companion object {
         const val TAG = "ModOpMod"
-        val tagKClass = ModOpMod::class
+        val tagKClass = BaseModuleOpMod::class
     }
 
     override fun set(

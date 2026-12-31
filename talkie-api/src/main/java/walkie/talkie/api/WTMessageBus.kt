@@ -107,7 +107,7 @@ enum class WTMessageBusId : MessageBusId {
     ToWifi,
     ToChat,
     ToPRMComm,
-    ToIpComm,
+    ToIPComm,
     ToActivity,
     TOCommonData
 }

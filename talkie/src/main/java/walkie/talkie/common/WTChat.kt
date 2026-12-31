@@ -3,8 +3,8 @@ package walkie.talkie.common
 import walkie.chat.ChatDiscussion
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatGroupMap
-import walkie.talkie.api.chat.ChatMessageAbs
-import walkie.talkie.api.chat.DiscussionAbs
+import walkie.talkie.api.chat.ChatMessageApi
+import walkie.talkie.api.chat.DiscussionApi
 import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.globalmap.DiscussionMap
 
@@ -16,7 +16,7 @@ class WTChat(
     val groupMap: ChatGroupMap,
     val discussionMap: DiscussionMap,
 ) {
-    suspend fun sendMessage(chatMessage: ChatMessageAbs) {
+    suspend fun sendMessage(chatMessage: ChatMessageApi) {
         discussionMap.sendMessage(chatMessage)
     }
 
@@ -31,7 +31,7 @@ class WTChat(
         return discussionMap.createDiscussion(chatGroupId, nodeId)
     }
 
-    suspend fun removeDiscussion(chatGroupId: ChatGroupId): DiscussionAbs? {
+    suspend fun removeDiscussion(chatGroupId: ChatGroupId): DiscussionApi? {
         val removed = discussionMap.removeDiscussion(chatGroupId)
         if (removed != null && state.currentDiscussionId == chatGroupId) {
             state.currentDiscussionId = null

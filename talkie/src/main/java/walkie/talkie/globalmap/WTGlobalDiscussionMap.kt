@@ -18,9 +18,9 @@ import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.chat.ChatGroupType
-import walkie.talkie.api.chat.ChatMessageAbs
-import walkie.talkie.api.chat.DiscussionAbs
-import walkie.talkie.api.chat.DiscussionMapAbs
+import walkie.talkie.api.chat.ChatMessageApi
+import walkie.talkie.api.chat.DiscussionApi
+import walkie.talkie.api.chat.DiscussionMapApi
 import walkie.talkie.api.comm.CommPacket
 import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.runtime.WTMessageBus
@@ -37,7 +37,7 @@ import walkie.util.logging
 import walkie.util.randomString
 
 data class DiscussionMap(
-    val discussionMap: DiscussionMapAbs,
+    val discussionMap: DiscussionMapApi,
     private val groupMap: ChatGroupMap,
     private val systemNode: NodeIdApi,
     val scope: CoroutineScope,
@@ -79,7 +79,7 @@ data class DiscussionMap(
         )
     }
 
-    private suspend fun addMessage(chatMessage: ChatMessageAbs) {
+    private suspend fun addMessage(chatMessage: ChatMessageApi) {
         val tag = "addMessage/${randomString(2U)}"
         val logF = (chatMessage.groupId.type == ChatGroupType.RemoteChatTesting || chatMessage.groupId.type == ChatGroupType.RemoteChat)
 
@@ -107,7 +107,7 @@ data class DiscussionMap(
             )
             chatMessage.logD(tag, logF)
 
-            var tempVar: DiscussionAbs? = discussionMap[gId]
+            var tempVar: DiscussionApi? = discussionMap[gId]
 
             if (null == tempVar) {
                 tempVar = ChatDiscussion(gId)
@@ -156,20 +156,20 @@ data class DiscussionMap(
         return chatDiscussion
     }
 
-    suspend fun removeDiscussion(chatGroupId: ChatGroupId) : DiscussionAbs? {
+    suspend fun removeDiscussion(chatGroupId: ChatGroupId) : DiscussionApi? {
         return mutex.withLock {
             discussionMap.remove(chatGroupId)
         }
     }
 
-    suspend fun replaceDiscussion(chatGroupId: ChatGroupId, chatDiscussion: ChatDiscussion) : DiscussionAbs? {
+    suspend fun replaceDiscussion(chatGroupId: ChatGroupId, chatDiscussion: ChatDiscussion) : DiscussionApi? {
         return mutex.withLock {
             discussionMap[chatGroupId] = chatDiscussion
             discussionMap[chatGroupId]
         }
     }
 
-    suspend fun sendMessage(chatMessage: ChatMessageAbs) {
+    suspend fun sendMessage(chatMessage: ChatMessageApi) {
         val tag = "sendMessage/${randomString(2U)}"
         val logF = (chatMessage.groupId.type == ChatGroupType.RemoteChat ||
                 chatMessage.groupId.type == ChatGroupType.RemoteChatTesting)
@@ -226,7 +226,7 @@ data class DiscussionMap(
         }
     }
 
-    private fun sendToComm(chatMessage: ChatMessageAbs, receiver: Receiver? = null) {
+    private fun sendToComm(chatMessage: ChatMessageApi, receiver: Receiver? = null) {
         val tag = "sendToComm/${randomString(2U)}"
         val logF = chatMessage.groupId.type == ChatGroupType.RemoteChat || chatMessage.groupId.type == ChatGroupType.RemoteChatTesting
 

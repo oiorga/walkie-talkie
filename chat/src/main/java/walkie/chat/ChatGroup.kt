@@ -2,8 +2,8 @@ package walkie.chat
 
 import android.util.Log
 import walkie.talkie.api.chat.ChatGroupIdApi
-import walkie.talkie.api.chat.ChatGroupListAbs
-import walkie.talkie.api.chat.ChatGroupMapAbs
+import walkie.talkie.api.chat.ChatGroupListApi
+import walkie.talkie.api.chat.ChatGroupMapApi
 import walkie.talkie.api.chat.ChatGroupType
 import walkie.talkie.api.chat.ReceiverApi
 import walkie.talkie.api.chat.SenderApi
@@ -12,8 +12,8 @@ import walkie.util.logd
 import walkie.util.logging
 
 class ChatGroupMap(
-    private val groupMap: MutableMap<ChatGroupIdApi, ChatGroupListAbs> = mutableMapOf()
-) : ChatGroupMapAbs(groupMap) {
+    private val groupMap: MutableMap<ChatGroupIdApi, ChatGroupListApi> = mutableMapOf()
+) : ChatGroupMapApi(groupMap) {
     private val tag = "ChatGroupMap"
 
     init {
@@ -22,7 +22,7 @@ class ChatGroupMap(
         }
     }
 
-    private fun createGroup (chatGroupId: ChatGroupIdApi) : ChatGroupListAbs {
+    private fun createGroup (chatGroupId: ChatGroupIdApi) : ChatGroupListApi {
         return groupMap.getOrPut(chatGroupId) {
             ChatGroupList(chatGroupId)
         }
@@ -36,7 +36,7 @@ class ChatGroupMap(
         }
     }
 
-    fun removeGroup (chatGroupId: ChatGroupIdApi) : ChatGroupListAbs? {
+    fun removeGroup (chatGroupId: ChatGroupIdApi) : ChatGroupListApi? {
         val ret = groupMap.remove(chatGroupId)
         return ret
     }
@@ -49,7 +49,7 @@ class ChatGroupMap(
 class ChatGroupList(
     override val groupId: ChatGroupIdApi,
     private var groupIdList: MutableList<NodeIdApi> = mutableListOf()
-) : ChatGroupListAbs(groupId, groupIdList) {
+) : ChatGroupListApi(groupId, groupIdList) {
     private val tag = "ChatMessageItemList"
 
     init {

@@ -15,7 +15,7 @@ import walkie.util.api.LoggingApi
 import walkie.util.api.MessageBusApi
 import walkie.util.api.MessageBusBaseApi
 
-abstract class MessageBusBase<BusId, Message: BusMessageBaseApi<MessageType, DataType>, MessageType, DataType>() :
+abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, DataType>, MessageType, DataType>() :
     MessageBusBaseApi<BusId, Message, MessageType, DataType>,
     LoggingApi by Logging
 {
@@ -30,7 +30,7 @@ abstract class MessageBusBase<BusId, Message: BusMessageBaseApi<MessageType, Dat
 
     companion object {
         private const val TAG = "BusMux"
-        val tagKClass = MessageBusBase::class
+        val tagKClass = BaseMessageBus::class
     }
 
     init {
@@ -189,4 +189,4 @@ open class BusMessage<MessageType: BusMessageType, DataType>(
     override val data: DataType?
 ) : BusMessageApi<MessageType, DataType>
 
-open class MessageBus<BusId: MessageBusId, Message: BusMessageApi<MessageType, DataType>, MessageType: BusMessageType, DataType>(): MessageBusBase<BusId, Message, MessageType, DataType>(), MessageBusApi<BusId, Message, MessageType, DataType>
+open class MessageBus<BusId: MessageBusId, Message: BusMessageApi<MessageType, DataType>, MessageType: BusMessageType, DataType>(): BaseMessageBus<BusId, Message, MessageType, DataType>(), MessageBusApi<BusId, Message, MessageType, DataType>

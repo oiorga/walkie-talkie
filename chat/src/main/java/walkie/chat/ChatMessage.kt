@@ -1,9 +1,9 @@
 package walkie.chat
 
 import android.util.Log
-import walkie.util.api.GenericListAbs
+import walkie.util.api.GenericListApi
 import walkie.talkie.api.chat.ChatGroupIdApi
-import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.ChatMessageApi
 import walkie.talkie.api.chat.ChatMessageItemApi
 import walkie.talkie.api.chat.ReceiverApi
 import walkie.talkie.api.chat.SenderApi
@@ -20,8 +20,8 @@ class ChatMessage(
     override val receiver: ReceiverApi,
     override val sender: SenderApi,
     override val groupId: ChatGroupIdApi,
-    val chatMessageItemList: GenericListAbs<ChatMessageItemApi> = ChatMessageItemList()
-    ) : ChatMessageAbs(receiver, sender, groupId, chatMessageItemList) {
+    val chatMessageItemList: GenericListApi<ChatMessageItemApi> = ChatMessageItemList()
+    ) : ChatMessageApi(receiver, sender, groupId, chatMessageItemList) {
     override val creationTimestamp: Long
 
     companion object {
@@ -157,7 +157,7 @@ class ChatMessageItem(
 
 class ChatMessageItemList(
     private val itList: MutableList<ChatMessageItemApi> = mutableListOf()
-) : GenericListAbs<ChatMessageItemApi>(itList),
+) : GenericListApi<ChatMessageItemApi>(itList),
     LoggingApi by Logging {
 
     companion object {

@@ -36,7 +36,7 @@ import walkie.chat.ChatMessageItem
 import walkie.chat.Receiver
 import walkie.chat.Sender
 import walkie.talkie.api.chat.ChatGroupType
-import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.ChatMessageApi
 import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.ui.nav.WTNavNode
@@ -53,9 +53,9 @@ import walkie.talkie.viewmodel.WTViewModel
 import walkie.util.logd
 import walkie.util.randomString
 
-val WTActivity.chatUiTheme: WTUiTheme
+val WTActivity.chatUiTheme: WTUITheme
     get() =
-        WTUiTheme(
+        WTUITheme(
             topTitle = this.viewModel.chatDiscussionId?.groupName,
             bottomTitle = ""
         )
@@ -103,7 +103,7 @@ fun WTActivity.ChatScreen (navNode: WTNavNode? = null) {
 internal fun WTActivity.ChatBox(
     chatVModel: WTViewModel,
     modifier: Modifier,
-    uiTheme: WTUiTheme = chatUiTheme
+    uiTheme: WTUITheme = chatUiTheme
 ) {
     val tag = "ChatBox"
     var textInput by remember { mutableStateOf("") }
@@ -195,8 +195,8 @@ internal fun WTActivity.ChatBox(
 internal fun WTActivity.ChatItem(
     modifier: Modifier,
     chatVModel: WTViewModel,
-    chatMessage: ChatMessageAbs,
-    uiTheme: WTUiTheme = chatUiTheme
+    chatMessage: ChatMessageApi,
+    uiTheme: WTUITheme = chatUiTheme
 ) {
     val tag = "ChatItem/${randomString(2U)}"
     val isMine: Boolean = chatMessage.sender.node.uid() == chatVModel.systemNode.uid()
@@ -226,7 +226,7 @@ internal fun WTActivity.ChatItem(
 internal fun WTActivity.ChatScreen(
     modifier: Modifier,
     chatVModel: WTViewModel,
-    uiTheme: WTUiTheme = chatUiTheme
+    uiTheme: WTUITheme = chatUiTheme
     ) {
     val type = chatVModel.chatDiscussion.discussionId.type
     val tag = "WTActivityChat.Screen"

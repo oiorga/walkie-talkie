@@ -17,7 +17,7 @@ import walkie.util.logging
 import walkie.util.randomString
 
 @Immutable
-class WTUiTheme (
+class WTUITheme (
     val bgColor: Color = DarkGreen,
     val textColor: Color = PaleGreen,
     val bgChatColor: Color = DarkGreen01,

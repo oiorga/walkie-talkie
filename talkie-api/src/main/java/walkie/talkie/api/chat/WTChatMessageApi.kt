@@ -1,17 +1,17 @@
 package walkie.talkie.api.chat
 
 import android.util.Log
-import walkie.util.api.GenericListAbs
+import walkie.util.api.GenericListApi
 import walkie.talkie.api.comm.CommPacketApi
 import walkie.talkie.api.system.NodeIdApi
 import walkie.util.api.LoggingApi
 
-abstract class ChatMessageAbs (
+abstract class ChatMessageApi (
     open val receiver: ReceiverApi,
     open val sender: SenderApi,
     open val groupId: ChatGroupIdApi,
-    private val chatMessageItemList: GenericListAbs<ChatMessageItemApi>,
-) : GenericListAbs<ChatMessageItemApi>(chatMessageItemList),
+    private val chatMessageItemList: GenericListApi<ChatMessageItemApi>,
+) : GenericListApi<ChatMessageItemApi>(chatMessageItemList),
     LoggingApi {
     abstract val creationTimestamp: Long
     abstract fun toCommPacket(): CommPacketApi
@@ -27,7 +27,7 @@ abstract class ChatMessageAbs (
                 "\n  timeStamp: ${this.chatMessageItemList.last().creationTimestamp}")
     }
 
-    open fun getPayload(): GenericListAbs<ChatMessageItemApi> {
+    open fun getPayload(): GenericListApi<ChatMessageItemApi> {
         return chatMessageItemList
     }
 
