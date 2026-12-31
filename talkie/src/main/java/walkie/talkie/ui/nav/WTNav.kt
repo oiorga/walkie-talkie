@@ -82,8 +82,8 @@ data class WTNavGraph (
     val navController: NavHostController,
     val destination: WTNavigation,
     val modifier: Modifier = Modifier,
-    private val _composables: MutableMap<WTNavigation, @Composable () -> Unit> = mutableMapOf(),
-) : MutableMap<WTNavigation, @Composable () ->  Unit> by _composables,
+    private val composables: MutableMap<WTNavigation, @Composable () -> Unit> = mutableMapOf(),
+) : MutableMap<WTNavigation, @Composable () ->  Unit> by composables,
     LoggingApi by Logging {
     companion object {
         const val TAG = "WTNav"
@@ -96,22 +96,22 @@ data class WTNavGraph (
 
     fun node(route: WTNavigation,
              exec: @Composable () -> Unit) {
-        _composables[route] = exec
+        composables[route] = exec
     }
 
     @Composable
     fun Build() {
         val tag = "Build/${randomString(2U)}"
-        logd(tagKClass, tag,  "NavHost Build _composables.forEach Build: ")
+        logd(tagKClass, tag,  "NavHost Build composables.forEach Build: ")
 
         NavHost(
             modifier = Modifier.fillMaxSize(),
             navController = navController,
             startDestination = destination.name
         ) {
-            logd(tagKClass, tag, "NavHost Build _composables Begin NavHost")
+            logd(tagKClass, tag, "NavHost Build composables Begin NavHost")
 
-            _composables.forEach { (dest, exec) ->
+            composables.forEach { (dest, exec) ->
                 logd(tagKClass, tag,  "$dest")
                 composable(dest.name) {
                     exec.invoke()

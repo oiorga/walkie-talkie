@@ -12,7 +12,7 @@ import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.chat.ChatGroupType
 import walkie.talkie.api.debug.WTDebugApi
 import walkie.talkie.api.module.WTModOpMod
-import walkie.talkie.common.UpdateUiLiveData
+import walkie.talkie.common.UpdateUILiveData
 import walkie.talkie.common.WTRoot
 import walkie.talkie.common.InitializationStage
 import walkie.talkie.node.NodeId
@@ -125,7 +125,7 @@ internal fun WalkieTalkie.rootInit(stage: Int) : WTRoot {
 
             1 -> {
                 wifiDInit()
-                root.updateUiLiveData = UpdateUiLiveData()
+                root.updateUiLiveData = UpdateUILiveData()
                 root.initializeChat()
                 root.globalDiscussionMap.updateUiLiveData =
                     root.updateUiLiveData

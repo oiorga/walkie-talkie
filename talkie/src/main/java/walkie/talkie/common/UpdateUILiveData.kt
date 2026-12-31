@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import walkie.talkie.api.WTBusEvent
 
 /** Application-owned UI update source */
-class UpdateUiLiveData {
+class UpdateUILiveData {
     private val eventState = MutableLiveData<WTBusEvent>()
     private val counterState = MutableLiveData<Long>().apply { value = 0L }
 

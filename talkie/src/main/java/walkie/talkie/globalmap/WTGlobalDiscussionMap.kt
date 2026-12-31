@@ -28,7 +28,7 @@ import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.runtime.WTRemoteCall
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.module.WTModOpMod
-import walkie.talkie.common.UpdateUiLiveData
+import walkie.talkie.common.UpdateUILiveData
 import walkie.talkie.node.NodeId
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
@@ -52,7 +52,7 @@ data class DiscussionMap(
     WTModuleOpModApi by _moduleOp,
     WTMessageBusApi by _busMux
 {
-    lateinit var updateUiLiveData: UpdateUiLiveData
+    lateinit var updateUiLiveData: UpdateUILiveData
 
     companion object {
         const val TAG = "GlobalDiscussionMap"

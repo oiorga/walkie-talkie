@@ -78,15 +78,6 @@ class Comm (
         logging(true)
         logd(tag, "Init Entry")
 
-        /*
-        this.registerReceiver(PipeId.ToPRMComm, prmComm.scope, prmComm)
-        prmComm.ipComm.registerReceiver(PipeId.ToComm, scope, this)
-        */
-
-        /*
-        pipeSubscribe(PipeId.ToComm, scope, true, ::onPipeMessage)
-        */
-
         subscribe(
             to = WTModOpMod.To.Comm,
             onEvent = WTModOpMod.OnEvent(
@@ -202,32 +193,3 @@ class Comm (
         chatMessageOut(commPacket)
     }
 }
-
-/*
-@Deprecated("Renamed to Comm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("Comm"))
-typealias WTComm = Comm
-
-@Deprecated("Renamed to CommDispatchEventId", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("CommDispatchEventId"))
-typealias WTCommDispatchEventId = CommDispatchEventId
-
-@Deprecated("Renamed to CommPeerInfo", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("CommPeerInfo"))
-typealias WTCommPeerInfo = CommPeerInfo
-
-@Deprecated("Renamed to IPMesh", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPMesh"))
-typealias WTIpMesh = IPMesh
-
-@Deprecated("Renamed to IPCommStatic", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPCommStatic"))
-typealias WTIpCommStatic = IPCommStatic
-
-@Deprecated("Renamed to IPComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPComm"))
-typealias WTIpComm = IPComm
-
-@Deprecated("Renamed to IPPacketComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPPacketComm"))
-typealias WTIpPacketComm = IPPacketComm
-
-@Deprecated("Renamed to IPCommPacketType", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("IPCommPacketType"))
-typealias WTIpCommPacketType = IPCommPacketType
-
-@Deprecated("Renamed to PrmComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("PrmComm"))
-typealias WTPrmComm = PrmComm
-*/

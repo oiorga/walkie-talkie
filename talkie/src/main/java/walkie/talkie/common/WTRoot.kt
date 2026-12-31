@@ -69,7 +69,7 @@ class WTRoot : LoggingApi by Logging {
     val scope: CoroutineScope
         get() = runtime.scope
 
-    lateinit var updateUiLiveData: UpdateUiLiveData
+    lateinit var updateUiLiveData: UpdateUILiveData
     val chat: WTChat
         get() = requireChat()
     val globalDiscussionMap: DiscussionMap
