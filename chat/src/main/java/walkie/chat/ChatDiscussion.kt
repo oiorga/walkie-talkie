@@ -1,19 +1,19 @@
 package walkie.chat
 
 import walkie.util.api.GenericListAbs
-import walkie.talkie.api.wtchat.ChatGroupIdInt
-import walkie.talkie.api.wtchat.ChatMessageAbs
-import walkie.talkie.api.wtchat.DiscussionAbs
-import walkie.talkie.api.wtchat.DiscussionMapAbs
-import walkie.talkie.api.wtchat.ReceiverInt
-import walkie.talkie.api.wtchat.SenderInt
+import walkie.talkie.api.chat.ChatGroupIdApi
+import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.DiscussionAbs
+import walkie.talkie.api.chat.DiscussionMapAbs
+import walkie.talkie.api.chat.ReceiverApi
+import walkie.talkie.api.chat.SenderApi
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
 import walkie.util.randomString
 
 class ChatDiscussion(
-    override val discussionId: ChatGroupIdInt,
+    override val discussionId: ChatGroupIdApi,
     private val discussionMessageList: DiscussionItemList = DiscussionItemList(),
 ) : DiscussionAbs(discussionId, discussionMessageList),
     LoggingApi by Logging {
@@ -98,7 +98,7 @@ class DiscussionItemList(
 }
 
 class ChatDiscussionMap(
-    discussionMessageMap: MutableMap<ChatGroupIdInt, DiscussionAbs> = mutableMapOf<ChatGroupIdInt, DiscussionAbs>()
+    discussionMessageMap: MutableMap<ChatGroupIdApi, DiscussionAbs> = mutableMapOf<ChatGroupIdApi, DiscussionAbs>()
 ) : DiscussionMapAbs(discussionMessageMap),
     LoggingApi by Logging {
     companion object {

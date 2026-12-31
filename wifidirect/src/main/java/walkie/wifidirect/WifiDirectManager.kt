@@ -24,17 +24,17 @@ import kotlinx.coroutines.sync.Semaphore
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtmodule.WTModuleOpModApi
+import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
-import walkie.talkie.api.wtdebug.wtError
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.debug.wtError
+import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtmodule.WTModOpMod
+import walkie.talkie.api.module.WTModOpMod
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.runtime.WTRemoteCall
-import walkie.talkie.api.wtmodule.getPropVal
+import walkie.talkie.api.module.getPropVal
 import walkie.util.GenericList
 import walkie.util.Logging
 import walkie.util.Mailbox
@@ -57,7 +57,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class WifiDirectManager(
     val manager: WifiP2pManager,
-    val node: NodeIdInt,
+    val node: NodeIdApi,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
     private val _callMap: WTRemoteCall = WTRemoteCall(),

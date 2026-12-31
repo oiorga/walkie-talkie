@@ -1,4 +1,4 @@
-package walkie.talkie.api.wtmisc
+package walkie.talkie.api.misc
 
 import kotlinx.serialization.Serializable
 import walkie.util.api.GenericMapAbs

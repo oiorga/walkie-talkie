@@ -3,23 +3,23 @@ package walkie.comm
 import kotlinx.coroutines.CoroutineScope
 import walkie.comm.ip.ipCommMain
 import walkie.comm.prm.PrmComm
-import walkie.talkie.api.wtmodule.WTModuleOpModApi
+import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtmodule.WTModOpMod
+import walkie.talkie.api.module.WTModOpMod
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
 import walkie.talkie.api.WTMessageBusId
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtcomm.CommPacket
-import walkie.talkie.api.wtcomm.CommPacketInt
-import walkie.talkie.api.wtcomm.WTCommChatMessageIn
-import walkie.talkie.api.wtcomm.WTCommChatMessageOut
-import walkie.talkie.api.wtcomm.WTCommPacketIn
-import walkie.talkie.api.wtcomm.WTCommPacketOut
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.comm.CommPacket
+import walkie.talkie.api.comm.CommPacketApi
+import walkie.talkie.api.comm.WTCommChatMessageIn
+import walkie.talkie.api.comm.WTCommChatMessageOut
+import walkie.talkie.api.comm.WTCommPacketIn
+import walkie.talkie.api.comm.WTCommPacketOut
+import walkie.talkie.api.system.NodeIdApi
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.api.MeshDispatchEventId
@@ -28,7 +28,7 @@ import walkie.util.logging
 import walkie.util.randomString
 
 class Comm (
-    private val nodeId: NodeIdInt,
+    private val nodeId: NodeIdApi,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
     private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
@@ -121,15 +121,15 @@ class Comm (
         prmComm.ipComm.ipCommMain(scope)
     }
 
-    private suspend fun chatMessageLoopback(commPacket: CommPacketInt) {
+    private suspend fun chatMessageLoopback(commPacket: CommPacketApi) {
         chatMessageOut(commPacket)
     }
 
-    override suspend fun chatMessageIn(commPacket: CommPacketInt) {
+    override suspend fun chatMessageIn(commPacket: CommPacketApi) {
         commPacketOut(commPacket)
     }
 
-    override suspend fun chatMessageOut(commPacket: CommPacketInt) {
+    override suspend fun chatMessageOut(commPacket: CommPacketApi) {
         send(
             to = WTModOpMod.To.Chat,
             modMsg = WTModOpMod.Msg(
@@ -138,7 +138,7 @@ class Comm (
         )
     }
 
-    override suspend fun commPacketOut(commPacket: CommPacketInt) {
+    override suspend fun commPacketOut(commPacket: CommPacketApi) {
         val tag = "commPacketOut/${randomString(2U)}"
         val logF = (commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting)
         logd(tag, "Entry", logF)
@@ -195,7 +195,7 @@ class Comm (
         }
     }
 
-    override suspend fun commPacketIn(commPacket: CommPacketInt) {
+    override suspend fun commPacketIn(commPacket: CommPacketApi) {
         val tag = "commPacketIn/${randomString(2U)}"
         /* val logF = (commPacket.groupIdType == ChatGroupType.RemoteChat || commPacket.groupIdType == ChatGroupType.RemoteChatTesting) */
         commPacket.logD(tag)

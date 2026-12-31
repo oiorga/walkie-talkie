@@ -1,7 +1,7 @@
 package walkie.talkie.common
 
-import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.talkie.api.wtchat.ChatGroupIdInt
+import walkie.talkie.api.system.NodeIdApi
+import walkie.talkie.api.chat.ChatGroupIdApi
 
 enum class InitializationStage {
     Core,
@@ -24,9 +24,9 @@ sealed interface InitializationState {
  * Root-owned application state for the Walkie Talkie runtime.
  */
 class WTState {
-    lateinit var systemNodeId: NodeIdInt
+    lateinit var systemNodeId: NodeIdApi
     lateinit var deviceName: String
-    var currentDiscussionId: ChatGroupIdInt? = null
+    var currentDiscussionId: ChatGroupIdApi? = null
 
     private var _initializationState: InitializationState = InitializationState.NotStarted
     private var completedThrough: InitializationStage? = null

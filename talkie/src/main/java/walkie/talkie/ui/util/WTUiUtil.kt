@@ -58,9 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import walkie.talkie.WTActivity
-import walkie.talkie.api.wtchat.ChatMessageAbs
-import walkie.talkie.api.wtchat.ChatMessageItemInt
-import walkie.talkie.api.wtmisc.WTNavigation
+import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.ChatMessageItemApi
+import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.ui.screens.WTUiTheme
 import walkie.talkie.ui.theme.UiTheme
 import walkie.talkie.viewmodel.WTViewModel
@@ -142,7 +142,7 @@ fun WTActivity.ComposableChatItem(
 }
 
 @Composable
-fun WTActivity.ComposableChatItem(modifier: Modifier, item: ChatMessageItemInt, debug: Boolean) {
+fun WTActivity.ComposableChatItem(modifier: Modifier, item: ChatMessageItemApi, debug: Boolean) {
     when (item.type) {
         "String" -> ComposableChatItemString(
             modifier = modifier,

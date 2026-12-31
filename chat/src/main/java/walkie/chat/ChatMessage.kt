@@ -2,13 +2,13 @@ package walkie.chat
 
 import android.util.Log
 import walkie.util.api.GenericListAbs
-import walkie.talkie.api.wtchat.ChatGroupIdInt
-import walkie.talkie.api.wtchat.ChatMessageAbs
-import walkie.talkie.api.wtchat.ChatMessageItemInt
-import walkie.talkie.api.wtchat.ReceiverInt
-import walkie.talkie.api.wtchat.SenderInt
-import walkie.talkie.api.wtcomm.CommPacket
-import walkie.talkie.api.wtcomm.CommPacketInt
+import walkie.talkie.api.chat.ChatGroupIdApi
+import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.ChatMessageItemApi
+import walkie.talkie.api.chat.ReceiverApi
+import walkie.talkie.api.chat.SenderApi
+import walkie.talkie.api.comm.CommPacket
+import walkie.talkie.api.comm.CommPacketApi
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
@@ -17,10 +17,10 @@ import walkie.util.randomString
 import walkie.util.timeNow
 
 class ChatMessage(
-    override val receiver: ReceiverInt,
-    override val sender: SenderInt,
-    override val groupId: ChatGroupIdInt,
-    val chatMessageItemList: GenericListAbs<ChatMessageItemInt> = ChatMessageItemList()
+    override val receiver: ReceiverApi,
+    override val sender: SenderApi,
+    override val groupId: ChatGroupIdApi,
+    val chatMessageItemList: GenericListAbs<ChatMessageItemApi> = ChatMessageItemList()
     ) : ChatMessageAbs(receiver, sender, groupId, chatMessageItemList) {
     override val creationTimestamp: Long
 
@@ -36,7 +36,7 @@ class ChatMessage(
         creationTimestamp = timeNow()
     }
 
-    override fun toCommPacket(): CommPacketInt {
+    override fun toCommPacket(): CommPacketApi {
         val payload = requireNotNull(getPayloadLast()) {
             "$TAG. Cannot create CommPacket: ChatMessage has no payload"
         }
@@ -66,7 +66,7 @@ class ChatMessageItem(
     private var _type: String? = null,
     private var _creationTimestamp: Long = 0,
     private var _timeStampReceived: Long = 0
-) : ChatMessageItemInt {
+) : ChatMessageItemApi {
 
     init {
         _timeStampReceived = creationTimestamp()
@@ -156,8 +156,8 @@ class ChatMessageItem(
 }
 
 class ChatMessageItemList(
-    private val itList: MutableList<ChatMessageItemInt> = mutableListOf()
-) : GenericListAbs<ChatMessageItemInt>(itList),
+    private val itList: MutableList<ChatMessageItemApi> = mutableListOf()
+) : GenericListAbs<ChatMessageItemApi>(itList),
     LoggingApi by Logging {
 
     companion object {
@@ -169,7 +169,7 @@ class ChatMessageItemList(
        logging()
     }
 
-    override fun add(element: ChatMessageItemInt): Boolean {
+    override fun add(element: ChatMessageItemApi): Boolean {
         val tag = "add/${randomString(2U)}"
 
         element.timeStampReceived = timeNow()

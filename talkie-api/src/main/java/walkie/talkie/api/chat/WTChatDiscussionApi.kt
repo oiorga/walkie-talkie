@@ -1,10 +1,10 @@
-package walkie.talkie.api.wtchat
+package walkie.talkie.api.chat
 
 import walkie.util.api.GenericListAbs
 import walkie.util.api.GenericMapAbs
 
 abstract class DiscussionAbs (
-    open val discussionId: ChatGroupIdInt,
+    open val discussionId: ChatGroupIdApi,
     private val discussionMessageList: GenericListAbs<ChatMessageAbs>
 ) : GenericListAbs<ChatMessageAbs>(discussionMessageList) {
     abstract val creationTimestamp: Long
@@ -14,5 +14,5 @@ abstract class DiscussionAbs (
 }
 
 abstract class DiscussionMapAbs (
-    private val discussionMessageMap: MutableMap<ChatGroupIdInt, DiscussionAbs>
-) : GenericMapAbs<ChatGroupIdInt, DiscussionAbs>(discussionMessageMap)
+    private val discussionMessageMap: MutableMap<ChatGroupIdApi, DiscussionAbs>
+) : GenericMapAbs<ChatGroupIdApi, DiscussionAbs>(discussionMessageMap)

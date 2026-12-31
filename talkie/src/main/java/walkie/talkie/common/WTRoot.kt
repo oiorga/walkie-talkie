@@ -7,7 +7,7 @@ import walkie.talkie.api.WTRemoteCallApi
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtmodule.WTModuleOpModApi
+import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.chat.ChatDiscussionMap
 import walkie.chat.ChatGroupMap
 import walkie.comm.Comm
@@ -31,7 +31,7 @@ class WTRoot : LoggingApi by Logging {
     val state: WTState = WTState()
     val debug: WTDebug = WTDebug()
 
-    var systemNodeId: walkie.talkie.api.wtsystem.NodeIdInt
+    var systemNodeId: walkie.talkie.api.system.NodeIdApi
         get() = state.systemNodeId
         set(value) { state.systemNodeId = value }
 
@@ -39,7 +39,7 @@ class WTRoot : LoggingApi by Logging {
         get() = state.deviceName
         set(value) { state.deviceName = value }
 
-    var currentDiscussionId: walkie.talkie.api.wtchat.ChatGroupIdInt?
+    var currentDiscussionId: walkie.talkie.api.chat.ChatGroupIdApi?
         get() = state.currentDiscussionId
         set(value) { state.currentDiscussionId = value }
 
@@ -150,7 +150,7 @@ class WTRoot : LoggingApi by Logging {
         ).also { chatInstance = it }
     }
 
-    suspend fun sendChatMessage(chatMessage: walkie.talkie.api.wtchat.ChatMessageAbs) {
+    suspend fun sendChatMessage(chatMessage: walkie.talkie.api.chat.ChatMessageAbs) {
         chat.sendMessage(chatMessage)
     }
 }

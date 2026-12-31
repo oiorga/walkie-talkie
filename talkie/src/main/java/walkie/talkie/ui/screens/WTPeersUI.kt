@@ -25,7 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import walkie.comm.CommPeerInfo
-import walkie.talkie.api.wtmisc.WTNavigation
+import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode

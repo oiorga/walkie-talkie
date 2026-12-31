@@ -24,8 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import walkie.chat.ChatGroupId
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtmisc.WTNavigation
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode

@@ -1,18 +1,18 @@
 package walkie.chat
 
 import android.util.Log
-import walkie.talkie.api.wtchat.ChatGroupIdInt
-import walkie.talkie.api.wtchat.ChatGroupListAbs
-import walkie.talkie.api.wtchat.ChatGroupMapAbs
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtchat.ReceiverInt
-import walkie.talkie.api.wtchat.SenderInt
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.chat.ChatGroupIdApi
+import walkie.talkie.api.chat.ChatGroupListAbs
+import walkie.talkie.api.chat.ChatGroupMapAbs
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.chat.ReceiverApi
+import walkie.talkie.api.chat.SenderApi
+import walkie.talkie.api.system.NodeIdApi
 import walkie.util.logd
 import walkie.util.logging
 
 class ChatGroupMap(
-    private val groupMap: MutableMap<ChatGroupIdInt, ChatGroupListAbs> = mutableMapOf()
+    private val groupMap: MutableMap<ChatGroupIdApi, ChatGroupListAbs> = mutableMapOf()
 ) : ChatGroupMapAbs(groupMap) {
     private val tag = "ChatGroupMap"
 
@@ -22,13 +22,13 @@ class ChatGroupMap(
         }
     }
 
-    private fun createGroup (chatGroupId: ChatGroupIdInt) : ChatGroupListAbs {
+    private fun createGroup (chatGroupId: ChatGroupIdApi) : ChatGroupListAbs {
         return groupMap.getOrPut(chatGroupId) {
             ChatGroupList(chatGroupId)
         }
     }
 
-    fun addNode (chatGroupId: ChatGroupId, nodeId: NodeIdInt) {
+    fun addNode (chatGroupId: ChatGroupId, nodeId: NodeIdApi) {
         val chatGroupL = createGroup(chatGroupId)
 
         if (nodeId !in chatGroupL) {
@@ -36,19 +36,19 @@ class ChatGroupMap(
         }
     }
 
-    fun removeGroup (chatGroupId: ChatGroupIdInt) : ChatGroupListAbs? {
+    fun removeGroup (chatGroupId: ChatGroupIdApi) : ChatGroupListAbs? {
         val ret = groupMap.remove(chatGroupId)
         return ret
     }
 
-    fun groupExists(chatGroupId: ChatGroupIdInt) : Boolean {
+    fun groupExists(chatGroupId: ChatGroupIdApi) : Boolean {
         return groupMap.containsKey(chatGroupId)
     }
 }
 
 class ChatGroupList(
-    override val groupId: ChatGroupIdInt,
-    private var groupIdList: MutableList<NodeIdInt> = mutableListOf()
+    override val groupId: ChatGroupIdApi,
+    private var groupIdList: MutableList<NodeIdApi> = mutableListOf()
 ) : ChatGroupListAbs(groupId, groupIdList) {
     private val tag = "ChatMessageItemList"
 
@@ -64,7 +64,7 @@ data class ChatGroupId(
     override val groupId: String,
     override var groupName: String? = null,
     override val type: ChatGroupType
-) : ChatGroupIdInt {
+) : ChatGroupIdApi {
     private val tag = "ChatGroupId"
 
     init {
@@ -77,13 +77,13 @@ data class ChatGroupId(
 }
 
 data class Sender (
-    override val node: NodeIdInt
-) : SenderInt
+    override val node: NodeIdApi
+) : SenderApi
 
 data class Receiver (
-    override val node: NodeIdInt,
-    override val discussionId: ChatGroupIdInt
-) : ReceiverInt {
+    override val node: NodeIdApi,
+    override val discussionId: ChatGroupIdApi
+) : ReceiverApi {
 
 }
 

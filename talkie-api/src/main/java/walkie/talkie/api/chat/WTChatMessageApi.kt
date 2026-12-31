@@ -1,20 +1,20 @@
-package walkie.talkie.api.wtchat
+package walkie.talkie.api.chat
 
 import android.util.Log
 import walkie.util.api.GenericListAbs
-import walkie.talkie.api.wtcomm.CommPacketInt
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.comm.CommPacketApi
+import walkie.talkie.api.system.NodeIdApi
 import walkie.util.api.LoggingApi
 
 abstract class ChatMessageAbs (
-    open val receiver: ReceiverInt,
-    open val sender: SenderInt,
-    open val groupId: ChatGroupIdInt,
-    private val chatMessageItemList: GenericListAbs<ChatMessageItemInt>,
-) : GenericListAbs<ChatMessageItemInt>(chatMessageItemList),
+    open val receiver: ReceiverApi,
+    open val sender: SenderApi,
+    open val groupId: ChatGroupIdApi,
+    private val chatMessageItemList: GenericListAbs<ChatMessageItemApi>,
+) : GenericListAbs<ChatMessageItemApi>(chatMessageItemList),
     LoggingApi {
     abstract val creationTimestamp: Long
-    abstract fun toCommPacket(): CommPacketInt
+    abstract fun toCommPacket(): CommPacketApi
 
     override fun logD(tag: String, logF: Boolean) {
         if (logF) Log.d(tag, tag +
@@ -27,25 +27,25 @@ abstract class ChatMessageAbs (
                 "\n  timeStamp: ${this.chatMessageItemList.last().creationTimestamp}")
     }
 
-    open fun getPayload(): GenericListAbs<ChatMessageItemInt> {
+    open fun getPayload(): GenericListAbs<ChatMessageItemApi> {
         return chatMessageItemList
     }
 
-    open fun getPayloadLast(): ChatMessageItemInt? {
+    open fun getPayloadLast(): ChatMessageItemApi? {
         return (chatMessageItemList.last())
     }
 }
 
-interface SenderInt {
-    val node: NodeIdInt
+interface SenderApi {
+    val node: NodeIdApi
 }
 
-interface ReceiverInt {
-    val node: NodeIdInt
-    val discussionId: ChatGroupIdInt?
+interface ReceiverApi {
+    val node: NodeIdApi
+    val discussionId: ChatGroupIdApi?
 }
 
-interface ChatMessageItemInt {
+interface ChatMessageItemApi {
     val valueString: String?
     val byteArrayValue: ByteArray?
     val type: String?

@@ -6,8 +6,8 @@ import walkie.util.api.BusMessageApi
 import walkie.util.api.MessageBusId
 import walkie.util.api.BusMessageType
 import walkie.util.api.MessageBusApi
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtcomm.CommPacket
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.comm.CommPacket
 
 interface WTMessageBusApi: MessageBusApi<WTMessageBusId, WTBusMessageApi, WTBusMessageType, WTBusEvent>
 class WTBusMessage(

@@ -14,20 +14,20 @@ import walkie.chat.Sender
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtmodule.WTModuleOpModApi
+import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtchat.ChatMessageAbs
-import walkie.talkie.api.wtchat.DiscussionAbs
-import walkie.talkie.api.wtchat.DiscussionMapAbs
-import walkie.talkie.api.wtcomm.CommPacket
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.DiscussionAbs
+import walkie.talkie.api.chat.DiscussionMapAbs
+import walkie.talkie.api.comm.CommPacket
+import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.runtime.WTRemoteCall
 import walkie.talkie.api.WTRemoteCallApi
-import walkie.talkie.api.wtmodule.WTModOpMod
+import walkie.talkie.api.module.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData
 import walkie.talkie.node.NodeId
 import walkie.util.Logging
@@ -39,7 +39,7 @@ import walkie.util.randomString
 data class DiscussionMap(
     val discussionMap: DiscussionMapAbs,
     private val groupMap: ChatGroupMap,
-    private val systemNode: NodeIdInt,
+    private val systemNode: NodeIdApi,
     val scope: CoroutineScope,
     private val _callMap: WTRemoteCallApi = WTRemoteCall(),
     private val _busMux: WTMessageBus = WTMessageBus(),
@@ -141,7 +141,7 @@ data class DiscussionMap(
         return chatDiscussion
     }
 
-    suspend fun createDiscussion(chatGroupId: ChatGroupId, nodeId: NodeIdInt) : ChatDiscussion {
+    suspend fun createDiscussion(chatGroupId: ChatGroupId, nodeId: NodeIdApi) : ChatDiscussion {
         var chatDiscussion = ChatDiscussion(chatGroupId)
 
         mutex.withLock {

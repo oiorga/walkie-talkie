@@ -12,12 +12,12 @@ import kotlinx.coroutines.launch
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatMessage
 import walkie.comm.CommPeerInfo
-import walkie.talkie.api.wtchat.ChatGroupIdInt
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtchat.DiscussionAbs
-import walkie.talkie.api.wtchat.DiscussionMapAbs
-import walkie.talkie.api.wtdebug.WTDebugInt
-import walkie.talkie.api.wtmisc.WTNavigation
+import walkie.talkie.api.chat.ChatGroupIdApi
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.chat.DiscussionAbs
+import walkie.talkie.api.chat.DiscussionMapAbs
+import walkie.talkie.api.debug.WTDebugApi
+import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.api.WTBusEvent
 import walkie.talkie.common.WTChat
 import walkie.talkie.common.WTDebug
@@ -51,7 +51,7 @@ class WTViewModel (
     private val state: WTState,
     val chat: WTChat,
     private val debugState: WTDebug,
-) : ViewModel(), WTDebugInt,
+) : ViewModel(), WTDebugApi,
     LoggingApi by Logging{
     companion object {
         const val TAG = "WTViewModel"
@@ -68,14 +68,14 @@ class WTViewModel (
     private var nextScreen: WTNavigation = WTNavigation.WT
     lateinit var discussionMap: DiscussionMapAbs
         private set
-    var nextDiscussionId: ChatGroupIdInt? = null
+    var nextDiscussionId: ChatGroupIdApi? = null
     lateinit var navGraph: WTNavGraph
 
     var textInfoId = ""
 
     /* Needed by WTChatUi */
     lateinit var chatDiscussion: DiscussionAbs
-    var chatDiscussionId: ChatGroupIdInt? = null
+    var chatDiscussionId: ChatGroupIdApi? = null
     lateinit var systemNode: NodeId
 
     init {

@@ -1,11 +1,11 @@
-package walkie.talkie.api.wtcomm
+package walkie.talkie.api.comm
 
 import android.util.Log
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtsystem.nodeUniqueId
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.system.nodeUniqueId
 import walkie.util.api.LoggingApi
 
 enum class CommTransmissionMedium {Bluetooth, WifiDirect}
@@ -19,7 +19,7 @@ enum class WTCommType {
     Data
 }
 
-interface CommPacketInt: LoggingApi {
+interface CommPacketApi: LoggingApi {
     /* val commType: WTCommType */
     val directReceiver: String?
     val receiverId: String?
@@ -50,7 +50,7 @@ data class CommPacket (
     override val payloadType: String,
     override val payloadTimeStampCreation: Long,
     override val payloadValue: ByteArray
-) : CommPacketInt,
+) : CommPacketApi,
     LoggingApi {
 
     fun toJson() : String {
@@ -115,19 +115,19 @@ data class CommPacket (
 }
 
 interface WTCommChatMessageOut {
-    suspend fun chatMessageOut(commPacket: CommPacketInt)
+    suspend fun chatMessageOut(commPacket: CommPacketApi)
 }
 
 interface WTCommChatMessageIn {
-    suspend fun chatMessageIn(commPacket: CommPacketInt)
+    suspend fun chatMessageIn(commPacket: CommPacketApi)
 }
 
 interface WTCommPacketOut {
-    suspend fun commPacketOut(commPacket: CommPacketInt)
+    suspend fun commPacketOut(commPacket: CommPacketApi)
 }
 
 interface WTCommPacketIn {
-    suspend fun commPacketIn(commPacket: CommPacketInt)
+    suspend fun commPacketIn(commPacket: CommPacketApi)
 }
 
 @Serializable
@@ -164,7 +164,7 @@ sealed class WTMedium(open val type: Medium) {
         get() = this.type.name
 }
 
-interface WTPeerInt {
+interface WTPeerApi {
     val id: String
     val unique: String?
     val underlyingMedium: WTMedium

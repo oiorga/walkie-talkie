@@ -3,9 +3,9 @@ package walkie.talkie.common
 import walkie.chat.ChatDiscussion
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatGroupMap
-import walkie.talkie.api.wtchat.ChatMessageAbs
-import walkie.talkie.api.wtchat.DiscussionAbs
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.chat.ChatMessageAbs
+import walkie.talkie.api.chat.DiscussionAbs
+import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.globalmap.DiscussionMap
 
 /**
@@ -26,7 +26,7 @@ class WTChat(
 
     suspend fun createDiscussion(
         chatGroupId: ChatGroupId,
-        nodeId: NodeIdInt,
+        nodeId: NodeIdApi,
     ): ChatDiscussion {
         return discussionMap.createDiscussion(chatGroupId, nodeId)
     }

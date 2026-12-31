@@ -1,10 +1,10 @@
-package walkie.talkie.api.wtchat
+package walkie.talkie.api.chat
 
 import android.util.Log
 import kotlinx.serialization.Serializable
 import walkie.util.api.GenericListAbs
 import walkie.util.api.GenericMapAbs
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.system.NodeIdApi
 import walkie.util.api.LoggingApi
 
 @Serializable
@@ -32,7 +32,7 @@ sealed class ChatGroupType (override val tag: String) : CGType {
     data object Etc : ChatGroupType("Etc")
 }
 
-interface ChatGroupIdInt {
+interface ChatGroupIdApi {
     val groupId: String
     var groupName: String?
     val type: ChatGroupType
@@ -43,11 +43,11 @@ interface ChatGroupIdInt {
 }
 
 abstract class ChatGroupMapAbs (
-    groupIdMap: MutableMap<ChatGroupIdInt, ChatGroupListAbs>
-) : GenericMapAbs<ChatGroupIdInt, ChatGroupListAbs>(groupIdMap)
+    groupIdMap: MutableMap<ChatGroupIdApi, ChatGroupListAbs>
+) : GenericMapAbs<ChatGroupIdApi, ChatGroupListAbs>(groupIdMap)
 
 abstract class ChatGroupListAbs (
-    open val groupId: ChatGroupIdInt,
-    private val groupIdList: MutableList<NodeIdInt>
+    open val groupId: ChatGroupIdApi,
+    private val groupIdList: MutableList<NodeIdApi>
 ) : LoggingApi,
-    GenericListAbs<NodeIdInt>(groupIdList)
+    GenericListAbs<NodeIdApi>(groupIdList)

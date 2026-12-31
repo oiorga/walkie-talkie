@@ -1,4 +1,4 @@
-package walkie.talkie.api;
+package walkie.talkie.api
 
 import walkie.util.api.RemoteCallApi
 import walkie.util.api.RemoteCallId

@@ -9,8 +9,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import walkie.talkie.WTActivity
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtmisc.WTNavigation
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.ui.nav.WTNavGraph.Companion.TAG
 import walkie.talkie.ui.nav.WTNavGraph.Companion.tagKClass
 import walkie.talkie.ui.screens.ChatScreen

@@ -1,8 +1,8 @@
-package walkie.talkie.api.wtsystem
+package walkie.talkie.api.system
 
 import walkie.util.api.LoggingApi
 
-interface NodeIdInt: LoggingApi {
+interface NodeIdApi: LoggingApi {
     val id: String
     val unique: String?
 

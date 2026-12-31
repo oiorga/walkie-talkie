@@ -12,17 +12,17 @@ import walkie.comm.ip.IpCommPacketType
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtmodule.WTModuleOpModApi
+import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtcomm.CommPacket
-import walkie.talkie.api.wtcomm.WTMedium
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.comm.CommPacket
+import walkie.talkie.api.comm.WTMedium
+import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.runtime.WTMessageBus
-import walkie.talkie.api.wtmodule.WTModOpMod
+import walkie.talkie.api.module.WTModOpMod
 import walkie.util.api.MeshDispatchEventId
 import walkie.util.api.MeshKey
 import walkie.util.EventDispatcher
@@ -36,7 +36,7 @@ import walkie.util.randomString
 import java.net.InetAddress
 
 class PrmComm (
-    private val node: NodeIdInt,
+    private val node: NodeIdApi,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
     private val _dispatchEvent: EventDispatcherApi<Any> = EventDispatcher(),

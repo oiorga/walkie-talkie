@@ -3,7 +3,7 @@ package walkie.wifidirect
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pGroup
 import android.net.wifi.p2p.WifiP2pInfo
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.system.NodeIdApi
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.getInterfaceIpv4Address
@@ -181,7 +181,7 @@ sealed class WifiState {
 }
 
 data class WifiDB(
-    val nodeId: NodeIdInt,
+    val nodeId: NodeIdApi,
     val state: WifiState,
     val thisDevice: WifiP2pDevice? = null,
     val p2pInfo: WifiP2pInfo? = null,

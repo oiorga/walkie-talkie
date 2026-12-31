@@ -1,6 +1,6 @@
-package walkie.talkie.api.wtdebug
+package walkie.talkie.api.debug
 
-interface WTDebugInt {
+interface WTDebugApi {
     fun debug(onOff: Boolean? = null): Boolean
 }
 

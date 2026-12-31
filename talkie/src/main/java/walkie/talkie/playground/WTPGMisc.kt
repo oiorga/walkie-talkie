@@ -15,7 +15,7 @@ import walkie.chat.ChatMessageItemList
 import walkie.chat.Receiver
 import walkie.chat.Sender
 import walkie.talkie.WalkieTalkie
-import walkie.talkie.api.wtchat.ChatGroupType
+import walkie.talkie.api.chat.ChatGroupType
 import walkie.talkie.node.NodeId
 import walkie.util.logd
 import walkie.util.randomString

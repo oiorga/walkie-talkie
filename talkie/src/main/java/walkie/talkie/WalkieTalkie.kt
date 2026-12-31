@@ -9,9 +9,9 @@ import kotlinx.coroutines.CoroutineScope
 import walkie.chat.ChatGroupId
 import walkie.chat.ChatGroupList
 import walkie.talkie.api.WTBusMessage
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtdebug.WTDebugInt
-import walkie.talkie.api.wtmodule.WTModOpMod
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.debug.WTDebugApi
+import walkie.talkie.api.module.WTModOpMod
 import walkie.talkie.common.UpdateUiLiveData
 import walkie.talkie.common.WTRoot
 import walkie.talkie.common.InitializationStage
@@ -32,7 +32,7 @@ import kotlin.random.Random
 class WalkieTalkie():
     LoggingApi by Logging,
     Application(),
-    WTDebugInt {
+    WTDebugApi {
 
     companion object {
         const val TAG = "WalkieTalkie"

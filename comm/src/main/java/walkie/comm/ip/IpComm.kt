@@ -13,15 +13,15 @@ import walkie.comm.ip.IpComm.Companion.tagKClass
 import walkie.talkie.api.WTBusMessage
 import walkie.talkie.api.WTBusMessageApi
 import walkie.talkie.api.WTBusEvent
-import walkie.talkie.api.wtmodule.WTModuleOpModApi
+import walkie.talkie.api.module.WTModuleOpModApi
 import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
-import walkie.talkie.api.wtcomm.CommPacket
-import walkie.talkie.api.wtsystem.NodeIdInt
+import walkie.talkie.api.comm.CommPacket
+import walkie.talkie.api.system.NodeIdApi
 import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
-import walkie.talkie.api.wtmodule.WTModOpMod
+import walkie.talkie.api.module.WTModOpMod
 import walkie.util.TcpClient
 import walkie.util.TcpServer
 import walkie.util.exceptionToString
@@ -52,7 +52,7 @@ class IpCommStatic private constructor() {
 }
 
 class IpComm (
-    private val nodeId: NodeIdInt,
+    private val nodeId: NodeIdApi,
     val scope: CoroutineScope,
     private val _busMux: WTMessageBus = WTMessageBus(),
     private val _dispatchEvent: EventDispatcherApi<Any> = EventDispatcher(),

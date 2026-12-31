@@ -24,9 +24,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import walkie.chat.ChatGroupId
-import walkie.talkie.api.wtchat.ChatGroupIdInt
-import walkie.talkie.api.wtchat.ChatGroupType
-import walkie.talkie.api.wtmisc.WTNavigation
+import walkie.talkie.api.chat.ChatGroupIdApi
+import walkie.talkie.api.chat.ChatGroupType
+import walkie.talkie.api.misc.WTNavigation
 import walkie.talkie.WTActivity
 import walkie.talkie.WTActivity.Companion.tagKClass
 import walkie.talkie.ui.nav.WTNavNode
@@ -96,7 +96,7 @@ internal fun WTActivity.MainScreen(navNode: WTNavNode? = null) {
 
 internal fun WTActivity.onDiscussionItemClick(
     mainVModel: WTViewModel,
-    discussionItemId: ChatGroupIdInt
+    discussionItemId: ChatGroupIdApi
 ) {
     val tag = "MainScreen"
     logd(tag, "$tag/onDiscussionItemClick(0): ${mainVModel.currentScreen()} dId: ${mainVModel.nextDiscussionId}")
@@ -110,7 +110,7 @@ internal fun WTActivity.DiscussionItemEntry(
     modifier: Modifier,
     mainVModel: WTViewModel,
     uiTheme: WTUiTheme = WTUiTheme(),
-    discussionItemId: ChatGroupIdInt? = null,
+    discussionItemId: ChatGroupIdApi? = null,
     onClick: (() -> Unit)? = null
 ) {
     val tag = "DiscussionItemEntry/${randomString(2U)}"

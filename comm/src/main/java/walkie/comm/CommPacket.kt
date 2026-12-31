@@ -4,11 +4,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
-import walkie.talkie.api.wtcomm.WTMedium
-import walkie.talkie.api.wtcomm.WTPeerInt
-import walkie.talkie.api.wtsystem.nodeUniqueId
-import walkie.talkie.api.wtsystem.uidToId
-import walkie.talkie.api.wtsystem.uidToUnique
+import walkie.talkie.api.comm.WTMedium
+import walkie.talkie.api.comm.WTPeerApi
+import walkie.talkie.api.system.nodeUniqueId
+import walkie.talkie.api.system.uidToId
+import walkie.talkie.api.system.uidToUnique
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.api.MeshKey
@@ -27,7 +27,7 @@ data class CommPeerInfo (
     @Transient
     /* direct interface delegation does not work properly with Serializable in the init { } block */
     private val logging: LoggingApi = Logging
-) : WTPeerInt,
+) : WTPeerApi,
     LoggingApi by logging {
     companion object {
         private const val TAG = "CommPeerInfo"

@@ -1,9 +1,9 @@
 package walkie.talkie.node
 
-import walkie.talkie.api.wtsystem.NodeIdInt
-import walkie.talkie.api.wtsystem.nodeUniqueId
-import walkie.talkie.api.wtsystem.uidToId
-import walkie.talkie.api.wtsystem.uidToUnique
+import walkie.talkie.api.system.NodeIdApi
+import walkie.talkie.api.system.nodeUniqueId
+import walkie.talkie.api.system.uidToId
+import walkie.talkie.api.system.uidToUnique
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
@@ -13,7 +13,7 @@ import walkie.util.randomString
 data class NodeId (
     override val id: String,
     override val unique: String? = null,
-) : NodeIdInt,
+) : NodeIdApi,
     LoggingApi by Logging {
     private var uid: String
     private var uniq: String
