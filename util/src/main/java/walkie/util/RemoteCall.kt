@@ -4,7 +4,6 @@ import android.util.Log
 import walkie.util.api.LoggingApi
 import walkie.util.api.RemoteCallApi
 import walkie.util.api.RemoteCallBaseApi
-import walkie.util.api.RemoteCallHandlerApi
 import walkie.util.api.RemoteCallHandlerBaseApi
 import walkie.util.api.RemoteCallId
 

@@ -5,12 +5,9 @@ import walkie.talkie.api.chat.ChatGroupIdApi
 import walkie.talkie.api.chat.ChatMessageApi
 import walkie.talkie.api.chat.DiscussionApi
 import walkie.talkie.api.chat.DiscussionMapApi
-import walkie.talkie.api.chat.ReceiverApi
-import walkie.talkie.api.chat.SenderApi
 import walkie.util.Logging
 import walkie.util.api.LoggingApi
 import walkie.util.logd
-import walkie.util.randomString
 
 class ChatDiscussion(
     override val discussionId: ChatGroupIdApi,

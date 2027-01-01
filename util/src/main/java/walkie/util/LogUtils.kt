@@ -23,7 +23,7 @@ internal inline fun <reified T: LoggingApi> T.getDeclaredSimpleNameLog(
 ): String = LoggingApi.getResolvedClassLogName<T>(enclosingClass)
 
 inline fun <reified T: LoggingApi> T.logging(enable: Boolean = true,
-                                 noinline extraCall: ((String, String) -> Unit)? = null) {
+                                             noinline extraCall: ((String, String) -> Unit)? = null) {
     val classTag = getDeclaredSimpleNameLog()
     if (Logging.iLog()) LoggingApi.d(Logging.TAG, "$classTag calling logging $enable")
     Logging.registerLog(classTag, enable, extraCall)

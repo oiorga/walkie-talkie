@@ -3,11 +3,6 @@ package walkie.talkie.api.misc
 import kotlinx.serialization.Serializable
 import walkie.util.api.GenericMapApi
 
-/*
-@Serializable
-object WTNavRoot
-*/
-
 @Serializable
 sealed class WTNavigation(open val route: Node) {
     @Serializable

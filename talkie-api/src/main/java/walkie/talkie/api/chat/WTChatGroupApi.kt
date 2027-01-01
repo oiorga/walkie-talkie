@@ -1,6 +1,5 @@
 package walkie.talkie.api.chat
 
-import android.util.Log
 import kotlinx.serialization.Serializable
 import walkie.util.api.GenericListApi
 import walkie.util.api.GenericMapApi
@@ -8,12 +7,7 @@ import walkie.talkie.api.system.NodeIdApi
 import walkie.util.api.LoggingApi
 
 @Serializable
-sealed interface CGType {
-    val tag: String
-}
-
-@Serializable
-sealed class ChatGroupType (override val tag: String) : CGType {
+sealed class ChatGroupType (val tag: String) {
     @Serializable
     data object Local : ChatGroupType("Local")
     @Serializable

@@ -81,13 +81,5 @@ fun uidToUnique(uId: String): String? {
 
     if ("" != unique) ret = unique
 
-    /*
-    logd(
-        tagKClass,
-        TAG,
-        "$TAG: uidToId: uId: $uId unique: $unique"
-    )
-    */
-
     return ret
 }

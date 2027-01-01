@@ -1,6 +1,5 @@
 package walkie.chat
 
-import android.util.Log
 import walkie.util.api.GenericListApi
 import walkie.talkie.api.chat.ChatGroupIdApi
 import walkie.talkie.api.chat.ChatMessageApi
@@ -126,33 +125,6 @@ class ChatMessageItem(
 
     override val byteArrayValue: ByteArray?
         get() = _byteArrayValue?.copyOf()
-
-    /*
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as ChatMessageItem
-
-        if (_byteArrayValue != null) {
-            if (other._byteArrayValue == null) return false
-            if (!_byteArrayValue.contentEquals(other._byteArrayValue)) return false
-        } else if (other._byteArrayValue != null) return false
-        if (type != other.type) return false
-        if (_creationTimestamp != other._creationTimestamp) return false
-        /* if (valueString != other.valueString) return false */
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = _byteArrayValue?.contentHashCode() ?: 0
-        result = 31 * result + type.hashCode()
-        result = 31 * result + _creationTimestamp.hashCode()
-        /* result = 31 * result + (valueString?.hashCode() ?: 0) */
-        return result
-    }
-    */
 }
 
 class ChatMessageItemList(

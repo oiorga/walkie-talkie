@@ -18,7 +18,6 @@ import walkie.talkie.runtime.WTModuleOpMod
 import walkie.talkie.api.WTMessageBusId
 import walkie.talkie.api.comm.CommPacket
 import walkie.talkie.api.system.NodeIdApi
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.api.module.WTModOpMod

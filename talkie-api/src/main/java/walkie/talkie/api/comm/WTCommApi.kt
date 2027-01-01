@@ -2,7 +2,6 @@ package walkie.talkie.api.comm
 
 import android.util.Log
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import walkie.talkie.api.chat.ChatGroupType
 import walkie.talkie.api.system.nodeUniqueId

@@ -19,7 +19,6 @@ import walkie.talkie.api.chat.ChatGroupType
 import walkie.talkie.api.comm.CommPacket
 import walkie.talkie.api.comm.WTMedium
 import walkie.talkie.api.system.NodeIdApi
-import walkie.talkie.api.WTBusMessageType
 import walkie.talkie.api.WTMessageBusApi
 import walkie.talkie.runtime.WTMessageBus
 import walkie.talkie.api.module.WTModOpMod
@@ -33,7 +32,6 @@ import walkie.util.inetToIpString
 import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
-import java.net.InetAddress
 
 class PrmComm (
     private val node: NodeIdApi,
