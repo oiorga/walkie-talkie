@@ -36,16 +36,16 @@ import walkie.util.randomString
 class PrmComm (
     private val node: NodeIdApi,
     val scope: CoroutineScope,
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _dispatchEvent: EventDispatcherApi<Any> = EventDispatcher(),
-    private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
-        messageBus = _busMux,
+    private val busMux: WTMessageBus = WTMessageBus(),
+    private val dispatchEvent: EventDispatcherApi<Any> = EventDispatcher(),
+    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(
+        messageBus = busMux,
         remoteCall = null),
 ) :
     LoggingApi by Logging,
-    WTMessageBusApi by _busMux,
-    WTModuleOpModApi by _moduleOp,
-    EventDispatcherApi<Any> by _dispatchEvent {
+    WTMessageBusApi by busMux,
+    WTModuleOpModApi by moduleOp,
+    EventDispatcherApi<Any> by dispatchEvent {
     val ipComm: IPComm = IPComm(node, scope)
 
     @Deprecated("Renamed to ipComm", level = DeprecationLevel.WARNING, replaceWith = ReplaceWith("ipComm"))

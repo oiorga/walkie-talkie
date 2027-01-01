@@ -43,15 +43,15 @@ import walkie.util.logging
  */
 class WifiDirectBroadcastReceiver (
     val scope: CoroutineScope,
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
-        messageBus = _busMux,
+    private val busMux: WTMessageBus = WTMessageBus(),
+    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(
+        messageBus = busMux,
         remoteCall = null,
         busMessageFactory = { _, event -> WTBusMessage(event!!) }),
 ) : BroadcastReceiver(),
     LoggingApi by Logging,
-    WTModuleOpModApi by _moduleOp,
-    WTMessageBusApi by _busMux
+    WTModuleOpModApi by moduleOp,
+    WTMessageBusApi by busMux
 {
     companion object {
         const val TAG = "WifiDirectBroadcastReceiver"

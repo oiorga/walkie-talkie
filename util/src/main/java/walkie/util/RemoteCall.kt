@@ -11,7 +11,7 @@ abstract class RemoteCallBase<CallId, CallInput, CallResult> :
     RemoteCallBaseApi<CallId, RemoteCallHandlerBaseApi<*, *>, CallInput, CallResult>,
     LoggingApi by Logging {
     private var _callMap: MutableMap<CallId, RemoteCallHandlerBaseApi<*, *>> = mutableMapOf()
-    override val callMap: Map<CallId, RemoteCallHandlerBaseApi<*, *>>
+    override val internalRemoteCallMap: Map<CallId, RemoteCallHandlerBaseApi<*, *>>
         get() = _callMap
 
     private val tag = "RemoteCallBaseMux"
@@ -71,11 +71,11 @@ abstract class RemoteCallBase<CallId, CallInput, CallResult> :
     }
 
     override fun remoteCallAdd(callImpl: RemoteCallBaseApi<CallId, RemoteCallHandlerBaseApi<*, *>, CallInput, CallResult>) {
-        callMapMergeIn(callImpl.callMap)
+        callMapMergeIn(callImpl.internalRemoteCallMap)
     }
 
     override fun remoteCallJoin(callImpl: RemoteCallBaseApi<CallId, RemoteCallHandlerBaseApi<*, *>, CallInput, CallResult>) {
-        callImpl.callMapMergeIn(callMap)
+        callImpl.callMapMergeIn(internalRemoteCallMap)
     }
 
     fun <CallId, CallInput, CallResult> RemoteCallBaseApi<CallId, RemoteCallHandlerBaseApi<*, *>, CallInput, CallResult>.typedCall(

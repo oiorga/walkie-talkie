@@ -71,15 +71,16 @@ import kotlin.getValue
 import kotlin.system.exitProcess
 
 class WTActivity(
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _callMap: WTRemoteCall = WTRemoteCall(),
-    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(_busMux, _callMap),
+    val busMap: WTMessageBus = WTMessageBus(),
+    val callMap: WTRemoteCall = WTRemoteCall(),
+    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(busMap, callMap),
 ) :
     ComponentActivity(),
     LoggingApi by Logging,
     WTModuleOpModApi by moduleOp,
-    WTMessageBusApi by _busMux,
-    WTRemoteCallApi by _callMap {
+    WTMessageBusApi by busMap,
+    WTRemoteCallApi by callMap
+{
 
         companion object {
             const val TAG = "WTActivity"

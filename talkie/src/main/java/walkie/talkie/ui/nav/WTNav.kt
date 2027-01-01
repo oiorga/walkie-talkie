@@ -24,7 +24,7 @@ import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
 
-data class WTNavNode (
+class WTNavNode (
     val route: WTNavigation,
     val value: Any? = null,
     val onClick: (() -> Unit)? = null,
@@ -78,7 +78,7 @@ data class WTNavNode (
     }
 }
 
-data class WTNavGraph (
+class WTNavGraph (
     val navController: NavHostController,
     val destination: WTNavigation,
     val modifier: Modifier = Modifier,

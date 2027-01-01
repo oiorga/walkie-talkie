@@ -30,13 +30,13 @@ import walkie.util.randomString
 class Comm (
     private val nodeId: NodeIdApi,
     val scope: CoroutineScope,
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
-        messageBus = _busMux,
+    private val busMux: WTMessageBus = WTMessageBus(),
+    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(
+        messageBus = busMux,
         remoteCall = null),
 ) :
-    WTMessageBusApi by _busMux,
-    WTModuleOpModApi by _moduleOp,
+    WTMessageBusApi by busMux,
+    WTModuleOpModApi by moduleOp,
     LoggingApi by Logging,
     WTCommChatMessageIn,
     WTCommChatMessageOut,

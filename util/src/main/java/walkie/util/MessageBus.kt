@@ -22,7 +22,7 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
     private var _busMap: MutableMap<BusId, MutableSharedFlow<Message>> = mutableMapOf()
     private var _scopeMap: MutableMap<BusId, CoroutineScope> = mutableMapOf()
     private val subscriberMap: MutableMap<BusId, Job> = mutableMapOf()
-    override val busMap: MutableMap<BusId, MutableSharedFlow<Message>>
+    override val internalBusMap: MutableMap<BusId, MutableSharedFlow<Message>>
         get() = _busMap
     override val scopeMap: MutableMap<BusId, CoroutineScope>
         get() = _scopeMap
@@ -61,7 +61,7 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
         val tag = "subscribe/${randomString(2u)}"
 
         synchronized(lock) {
-            if (null == busMap[busId]) {
+            if (null == internalBusMap[busId]) {
                 if (autoCreate) {
                     busCreate(busId, scope)
                 } else {
@@ -97,7 +97,7 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
         val tag = "unsubscribe/${randomString(2u)}"
 
         synchronized(lock) {
-            if (null == busMap[busId]) {
+            if (null == internalBusMap[busId]) {
                 logd(tag, "Bus $busId is not registered")
                 error("$tag: Bus $busId is not registered")
             }
@@ -108,7 +108,7 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
     }
 
     override fun busGet(busId: BusId) : MutableSharedFlow<Message>? = synchronized(lock) {
-        busMap[busId]
+        internalBusMap[busId]
     }
 
     override fun scopeGet(busId: BusId) : CoroutineScope? = synchronized(lock) {
@@ -119,9 +119,9 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
         val tag = "busCreate/${randomString(2u)}"
 
         synchronized(lock) {
-            if (null == busMap[busId]) {
+            if (null == internalBusMap[busId]) {
                 logd(tag, "Creating bus $busId")
-                busMap[busId] = MutableSharedFlow<Message>(
+                internalBusMap[busId] = MutableSharedFlow<Message>(
                     replay = 10,
                     extraBufferCapacity = 100,
                     onBufferOverflow = BufferOverflow.SUSPEND
@@ -129,18 +129,18 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
             }
             scopeMap[busId] = scope
         }
-        return busMap[busId]
+        return internalBusMap[busId]
     }
 
     override fun busAdd(busImpl: MessageBusBaseApi<BusId, Message, MessageType, DataType>) {
         synchronized(lock) {
-            busImpl.busMapImport(busMap, scopeMap)
+            busImpl.busMapImport(internalBusMap, scopeMap)
         }
     }
 
     override fun busJoin(busImpl: MessageBusBaseApi<BusId, Message, MessageType, DataType>) {
         synchronized(lock) {
-            busMapImport(busImpl.busMap, busImpl.scopeMap)
+            busMapImport(busImpl.internalBusMap, busImpl.scopeMap)
         }
     }
 
@@ -150,9 +150,9 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
 
         logd(tag, "busSend: busId ${busId.toString()} data: ${if (null != data) data::class else null}  type: ${msg.type}")
 
-        val bus = synchronized(lock) { busMap[busId] } ?: run {
-            logd(tag, "busSend: bus for $busMap $busId -> ${busMap[busId]} does not exist")
-            throw (NoSuchElementException("${this}: busSend: bus for $busMap $busId -> ${busMap[busId]} does not exist"))
+        val bus = synchronized(lock) { internalBusMap[busId] } ?: run {
+            logd(tag, "busSend: bus for $internalBusMap $busId -> ${internalBusMap[busId]} does not exist")
+            throw (NoSuchElementException("${this}: busSend: bus for $internalBusMap $busId -> ${internalBusMap[busId]} does not exist"))
         }
 
         bus.emit(msg)
@@ -164,9 +164,9 @@ abstract class BaseMessageBus<BusId, Message: BusMessageBaseApi<MessageType, Dat
 
         logd(tag, "busSend: busId ${busId.toString()} data: ${if (null != data) data::class else null}  type: ${msg.type}")
 
-        val bus = synchronized(lock) { busMap[busId] } ?: run {
-            logd(tag, "busSend: bus for $busMap $busId -> ${busMap[busId]} does not exist")
-            throw (NoSuchElementException("${this}: busSend: bus for $busMap $busId -> ${busMap[busId]} does not exist"))
+        val bus = synchronized(lock) { internalBusMap[busId] } ?: run {
+            logd(tag, "busSend: bus for $internalBusMap $busId -> ${internalBusMap[busId]} does not exist")
+            throw (NoSuchElementException("${this}: busSend: bus for $internalBusMap $busId -> ${internalBusMap[busId]} does not exist"))
         }
 
         synchronized(lock) {

@@ -12,7 +12,7 @@ interface BusMessageBaseApi<MessageType, DataType> {
 }
 
 interface MessageBusBaseApi<BusId, Message: BusMessageBaseApi<MessageType, DataType>, MessageType, DataType> {
-    val busMap: Map<BusId, MutableSharedFlow<Message>>
+    val internalBusMap: Map<BusId, MutableSharedFlow<Message>>
     val scopeMap: Map<BusId, CoroutineScope>
     fun busMapImport(busMap: Map<BusId, MutableSharedFlow<Message>>, scopeMap: Map<BusId, CoroutineScope>)
     fun busSubscribe(busId: BusId, scope: CoroutineScope, autoCreate: Boolean = true, onReceive: suspend (BusId, Message) -> Unit)

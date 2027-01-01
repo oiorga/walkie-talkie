@@ -59,13 +59,13 @@ class WifiDirectManager(
     val manager: WifiP2pManager,
     val node: NodeIdApi,
     val scope: CoroutineScope,
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _callMap: WTRemoteCall = WTRemoteCall(),
-    private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(_busMux, _callMap),
+    private val busMux: WTMessageBus = WTMessageBus(),
+    private val callMap: WTRemoteCall = WTRemoteCall(),
+    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(busMux, callMap),
 ) : LoggingApi by Logging,
-    WTModuleOpModApi by _moduleOp,
-    WTMessageBusApi by _busMux,
-    WTRemoteCallApi by _callMap {
+    WTModuleOpModApi by moduleOp,
+    WTMessageBusApi by busMux,
+    WTRemoteCallApi by callMap {
 
     companion object {
         const val TAG = "WifiDirectManager"

@@ -7,16 +7,8 @@ fun interface RemoteCallHandlerBaseApi<CallInput, CallResult> {
     fun call(input: CallInput?): CallResult? = execute(input)
 }
 
-/*
-typealias RemoteRemoteCallHandler<CallInput, CallResult><CallInput, CallResult> = (CallInput) -> CallResult?
-
-interface RemoteRemoteCallHandler<CallInput, CallResult> {
-    fun <CallInput, CallResult> execute(input: CallInput): CallResult?
-}
-*/
-
 interface RemoteCallBaseApi<CallId, RemoteHandler: RemoteCallHandlerBaseApi<*, *>, CallInput, CallResult> {
-    val callMap: Map<CallId, RemoteHandler>
+    val internalRemoteCallMap: Map<CallId, RemoteHandler>
     fun callMapMergeIn (callMap: Map<CallId, RemoteHandler>)
     fun registerRemoteCall(remoteCallId: CallId, remoteHandler: RemoteHandler)
     fun remoteCall (remoteCallId: CallId, input: CallInput) : CallResult

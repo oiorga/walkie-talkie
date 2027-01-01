@@ -10,3 +10,5 @@ import walkie.util.MessageBus
 class WTMessageBus :
     MessageBus<WTMessageBusId, WTBusMessageApi, WTBusMessageType, WTBusEvent>(),
     WTMessageBusApi
+
+//Map<WTMessageBusId, MutableSharedFlow<WTBusMessageApi>>

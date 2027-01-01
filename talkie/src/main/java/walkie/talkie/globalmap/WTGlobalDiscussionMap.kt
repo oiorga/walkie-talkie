@@ -36,21 +36,21 @@ import walkie.util.logd
 import walkie.util.logging
 import walkie.util.randomString
 
-data class DiscussionMap(
+class DiscussionMap(
     val discussionMap: DiscussionMapApi,
     private val groupMap: ChatGroupMap,
     private val systemNode: NodeIdApi,
     val scope: CoroutineScope,
-    private val _callMap: WTRemoteCallApi = WTRemoteCall(),
-    private val _busMux: WTMessageBus = WTMessageBus(),
-    private val _moduleOp: WTModuleOpModApi = WTModuleOpMod(
-        messageBus = _busMux,
-        remoteCall = _callMap)
+    private val callMap: WTRemoteCallApi = WTRemoteCall(),
+    private val busMux: WTMessageBus = WTMessageBus(),
+    private val moduleOp: WTModuleOpModApi = WTModuleOpMod(
+        messageBus = busMux,
+        remoteCall = callMap)
 ) :
     LoggingApi by Logging,
-    WTRemoteCallApi by _callMap,
-    WTModuleOpModApi by _moduleOp,
-    WTMessageBusApi by _busMux
+    WTRemoteCallApi by callMap,
+    WTModuleOpModApi by moduleOp,
+    WTMessageBusApi by busMux
 {
     lateinit var updateUiLiveData: UpdateUILiveData
 
